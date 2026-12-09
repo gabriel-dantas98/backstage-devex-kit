@@ -14,18 +14,26 @@ Dev app: from the repo root, `yarn start` (the ui-kit dev app mounts this plugin
 
 `storageApiRef.forBucket('theme-customizer').set('preferences', theme)`.
 
-When `@backstage/plugin-user-settings` replaces `StorageApi`, that bucket is stored per user on the user-settings backend. Otherwise Backstage `WebStorage` writes `localStorage['/theme-customizer/preferences']`. Importing the plugin calls `installThemeBoot()`, which reads that key and applies the theme before React renders.
+When `@backstage/plugin-user-settings` replaces `StorageApi`, a signed-in `UserSettingsStorage.set` stores the bucket on the user-settings backend and does not write the localStorage fallback. Every save and every present snapshot also mirrors the theme to `localStorage['/theme-customizer/preferences']`. `installThemeBoot()` reads that key and applies the theme before React renders. Reset deletes the bucket and the mirror.
 
 ## Share string
 
 Twelve hex colors (light palette, then dark), then font, scale, radius, density:
 
 ```text
-#1164a3,#ffffff,#f8f8f8,#1d1c1d,#3f0e40,#ffffff,#7ec8ea,#1a1d21,#222529,#e8e8e8,#3f0e40,#ffffff,inter,md,md,comfortable
+#0969da,#ffffff,#f6f8fa,#1f2328,#f6f8fa,#1f2328,#4493f8,#0d1117,#151b23,#f0f6fc,#010409,#f0f6fc,inter,md,md,comfortable
 ```
 
-A 6-color string updates the palette you are editing. A JSON object of the theme is accepted too. Invalid input is rejected by zod and not applied.
+A 6-color string updates the palette you are editing. A JSON object of the theme is accepted too (`#RRGGBB` is normalized). `presetId` is `^[a-z0-9-]{1,64}$`. Input longer than 2048 characters is rejected. Invalid input is not applied.
+
+## Presets
+
+Backstage and High contrast, plus MIT editor themes. The picker says `Inspired by X (MIT)`. A light palette we derived is marked `Light derivado / derived`. Credits and sources are in the ui-kit README. No logos or trademarks.
+
+## Fonts
+
+Loaded for the selected family only. SIL Open Font License 1.1: Inter (https://github.com/rsms/inter), IBM Plex Sans (https://github.com/IBM/plex), Atkinson Hyperlegible (https://www.brailleinstitute.org/freefont/), JetBrains Mono (https://github.com/JetBrains/JetBrainsMono).
 
 ## Accessibility
 
-Each palette shows text/background, text/surface, accent/background, and sidebar contrast. Ratios under 4.5:1 warn. Saving under 3:1 is blocked until the confirmation switch is on. Controls are buttons, radios, and native color inputs. Motion is disabled under `prefers-reduced-motion`.
+Each palette shows text/background, text/surface, accent/background, accent/surface, secondary/surface, and sidebar contrast. Secondary text is the strongest mute of the text color (at most 38% toward the background) that stays at least 4.5:1 on both background and surface. Ratios under 4.5:1 warn. Saving under 3:1 is blocked until the confirmation switch is on. Badges say Pass, Warn, or Fail in addition to color. Controls are buttons, radios, and native color inputs. Motion is disabled under `prefers-reduced-motion`.

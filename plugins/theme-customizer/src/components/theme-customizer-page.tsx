@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   storageApiRef,
   useApi,
@@ -23,12 +23,15 @@ import {
   DEFAULT_THEME,
   FontPicker,
   PRESETS,
+  THEME_INPUT_MAX,
   ThemePreviewCard,
   applyThemeDocument,
+  clearStoredTheme,
   cloneTheme,
   contrastPairs,
   isThemePreviewHeld,
   presetById,
+  presetCreditText,
   readStoredTheme,
   serializeTheme,
   tryParseThemeInput,
@@ -83,6 +86,7 @@ const bucketStorage = (api: StorageApi): ThemeStorage => {
     set: async (key, data) => {
       await bucket.set(key, JSON.parse(JSON.stringify(data)));
     },
+    remove: key => bucket.remove(key),
     observe$: key => bucket.observe$(key),
   };
 };
@@ -101,16 +105,24 @@ export const ThemeCustomizer = ({ storage }: ThemeCustomizerProps) => {
   const [confirmLow, setConfirmLow] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string>();
+  const [saveStatus, setSaveStatus] = useState<string>();
+  const edited = useRef(false);
 
   useThemePreview(draft, saved);
 
   useEffect(() => {
     let active = true;
     const apply = (snapshot: ThemeStorageSnapshot<unknown>) => {
-      if (!active || snapshot.presence === 'unknown') return;
+      if (!active) return;
+      if (snapshot.presence === 'unknown') {
+        const fallback = cloneTheme(DEFAULT_THEME);
+        setSaved(current => current ?? fallback);
+        setDraft(current => current ?? fallback);
+        return;
+      }
       const theme = readStoredTheme(snapshot) ?? cloneTheme(DEFAULT_THEME);
       setSaved(theme);
-      setDraft(current => current ?? theme);
+      if (!edited.current) setDraft(theme);
     };
     apply(storage.snapshot(THEME_KEY));
     const subscription = storage.observe$?.(THEME_KEY).subscribe(apply);
@@ -152,6 +164,8 @@ export const ThemeCustomizer = ({ storage }: ThemeCustomizerProps) => {
   }
 
   const update = (recipe: (current: ThemePreferences) => ThemePreferences) => {
+    edited.current = true;
+    setSaveStatus(undefined);
     setDraft(current => (current ? recipe(current) : current));
   };
 
@@ -171,8 +185,10 @@ export const ThemeCustomizer = ({ storage }: ThemeCustomizerProps) => {
     setSaveError(undefined);
     try {
       const stored = await writeStoredTheme(storage, draft);
+      edited.current = false;
       setSaved(stored);
       setDraft(stored);
+      setSaveStatus('Saved');
     } catch (error) {
       setSaveError(error instanceof Error ? error.message : 'Could not save');
     } finally {
@@ -199,15 +215,12 @@ export const ThemeCustomizer = ({ storage }: ThemeCustomizerProps) => {
             </Radio>
           ))}
         </RadioGroup>
-        {draft.presetId === 'custom' ? (
-          <Text variant="body-small" color="secondary">
-            Custom theme
-          </Text>
-        ) : (
-          <Text variant="body-small" color="secondary">
-            {presetById(draft.presetId)?.description}
-          </Text>
-        )}
+        <Text variant="body-small" color="secondary">
+          {(() => {
+            const preset = presetById(draft.presetId);
+            return preset ? presetCreditText(preset) : 'Custom theme';
+          })()}
+        </Text>
 
         <RadioGroup
           label="Editing palette"
@@ -350,17 +363,34 @@ export const ThemeCustomizer = ({ storage }: ThemeCustomizerProps) => {
           </Button>
           <Button
             variant="secondary"
-            onPress={() => setDraft(cloneTheme(saved))}
+            onPress={() => {
+              edited.current = false;
+              setSaveStatus(undefined);
+              setDraft(cloneTheme(saved));
+            }}
           >
             Cancel
           </Button>
           <Button
             variant="tertiary"
-            onPress={() => setDraft(cloneTheme(DEFAULT_THEME))}
+            onPress={() => {
+              void clearStoredTheme(storage).then(() => {
+                const next = cloneTheme(DEFAULT_THEME);
+                edited.current = false;
+                setSaved(next);
+                setDraft(next);
+                setSaveStatus('Reset. Saved theme cleared.');
+              });
+            }}
           >
             Reset
           </Button>
         </div>
+        {saveStatus ? (
+          <Text variant="body-small" data-testid="theme-save-status">
+            {saveStatus}
+          </Text>
+        ) : null}
         {saveError ? (
           <Text color="danger" variant="body-small">
             {saveError}
@@ -371,6 +401,7 @@ export const ThemeCustomizer = ({ storage }: ThemeCustomizerProps) => {
           label="Theme string"
           description="Paste 6 colors, a 16-field theme, or JSON. Apply to preview."
           value={stringValue}
+          maxLength={THEME_INPUT_MAX}
           onChange={setStringValue}
           onFocus={() => setStringFocused(true)}
           onBlur={() => setStringFocused(false)}

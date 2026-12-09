@@ -18,6 +18,17 @@
   gap: var(--bui-space-2, 0.5rem);
 }
 
+/* Secondary and tertiary actions stay at primary-text contrast, including disabled. */
+.devex-theme-actions .bui-Button[data-variant='secondary'],
+.devex-theme-actions .bui-Button[data-variant='tertiary'] {
+  --fg: var(--bui-fg-primary);
+}
+
+.devex-theme-actions .bui-Button[data-disabled='true'] {
+  --fg: var(--bui-fg-secondary);
+  opacity: 1;
+}
+
 .devex-theme-warning {
   border: 1px solid var(--bui-border-warning, #e36d05);
   background: var(--bui-bg-warning, #ffedd5);

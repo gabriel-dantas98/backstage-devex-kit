@@ -47,6 +47,23 @@ describe('theme storage', () => {
     expect(readStoredTheme(storage.snapshot(THEME_KEY))).toBeUndefined();
   });
 
+  it('mirrors a boot cache when storage does not write through', async () => {
+    const storage = memoryStorage();
+    const theme = cloneTheme(DEFAULT_THEME);
+    theme.light = { ...theme.light, accent: '#0969da' };
+    await writeStoredTheme(storage, theme);
+    expect(storage.values.get(THEME_KEY)).toEqual(theme);
+    expect(
+      JSON.parse(localStorage.getItem(themeWebStorageKey()) ?? ''),
+    ).toEqual(theme);
+
+    localStorage.clear();
+    expect(readStoredTheme(storage.snapshot(THEME_KEY))?.light.accent).toBe(
+      '#0969da',
+    );
+    expect(localStorage.getItem(themeWebStorageKey())).toContain('#0969da');
+  });
+
   it('boots from the WebStorage key before paint', () => {
     const theme = cloneTheme(DEFAULT_THEME);
     theme.light = { ...theme.light, accent: '#e01e5a' };

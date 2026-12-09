@@ -1,5 +1,3 @@
-import './theme/fonts';
-
 export { uiKitPlugin as default } from './plugin';
 export { CicdTable } from './blocks/cicd-table/cicd-table';
 export type {
@@ -23,6 +21,7 @@ export { ThemeShowcase } from './theme/components/theme-showcase';
 export {
   CONTRAST_AA,
   CONTRAST_SAVE_MIN,
+  deriveSecondary,
   contrastLevel,
   contrastPairs,
   contrastRatio,
@@ -31,6 +30,7 @@ export {
 } from './theme/contrast';
 export type { ContrastLevel, ContrastPair } from './theme/contrast';
 export {
+  THEME_INPUT_MAX,
   ThemeParseError,
   cloneTheme,
   parseThemeInput,
@@ -44,21 +44,30 @@ export {
   clearThemeDocument,
   holdThemePreview,
   isThemePreviewHeld,
+  syncDocumentThemeMode,
   themeToCss,
 } from './theme/apply-theme';
 export { useThemePreview } from './theme/use-theme-preview';
 export {
   THEME_BUCKET,
   THEME_KEY,
+  clearStoredTheme,
+  clearThemeBootCache,
   installThemeBoot,
   readStoredTheme,
   themeWebStorageKey,
   writeStoredTheme,
+  writeThemeBootCache,
 } from './theme/storage';
 export type { ThemeStorage, ThemeStorageSnapshot } from './theme/storage';
-export { DEFAULT_THEME, PRESETS, presetById } from './theme/presets';
-export type { ThemePreset } from './theme/presets';
-export { UI_FONTS, fontById, MONO_STACK } from './theme/fonts';
+export {
+  DEFAULT_THEME,
+  PRESETS,
+  presetById,
+  presetCreditText,
+} from './theme/presets';
+export type { ThemeCredit, ThemePreset } from './theme/presets';
+export { UI_FONTS, ensureFont, fontById, MONO_STACK } from './theme/fonts';
 export { COLOR_MODES } from './theme/types';
 export type {
   ColorMode,

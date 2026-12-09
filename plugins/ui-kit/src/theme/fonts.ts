@@ -1,11 +1,3 @@
-import '@fontsource/atkinson-hyperlegible/latin-400.css';
-import '@fontsource/atkinson-hyperlegible/latin-700.css';
-import '@fontsource/ibm-plex-sans/latin-400.css';
-import '@fontsource/ibm-plex-sans/latin-600.css';
-import '@fontsource/inter/latin-400.css';
-import '@fontsource/inter/latin-600.css';
-import '@fontsource/jetbrains-mono/latin-400.css';
-import '@fontsource/jetbrains-mono/latin-500.css';
 import type { FontId } from './types';
 
 export const MONO_STACK =
@@ -51,4 +43,42 @@ export const fontById = (id: FontId): UiFont => {
     throw new Error(`Unknown font: ${id}`);
   }
   return font;
+};
+
+const loaded = new Set<FontId>();
+
+/**
+ * One stylesheet per selected family. Dynamic import is the load boundary so
+ * importing the ui-kit barrel does not download every face.
+ */
+const loaders: Record<Exclude<FontId, 'system'>, () => Promise<unknown>> = {
+  inter: () =>
+    Promise.all([
+      import('@fontsource/inter/latin-400.css'),
+      import('@fontsource/inter/latin-600.css'),
+    ]),
+  'ibm-plex-sans': () =>
+    Promise.all([
+      import('@fontsource/ibm-plex-sans/latin-400.css'),
+      import('@fontsource/ibm-plex-sans/latin-600.css'),
+    ]),
+  'atkinson-hyperlegible': () =>
+    Promise.all([
+      import('@fontsource/atkinson-hyperlegible/latin-400.css'),
+      import('@fontsource/atkinson-hyperlegible/latin-700.css'),
+    ]),
+  'jetbrains-mono': () =>
+    Promise.all([
+      import('@fontsource/jetbrains-mono/latin-400.css'),
+      import('@fontsource/jetbrains-mono/latin-500.css'),
+    ]),
+};
+
+/** Start loading `id` if it is a bundled face. System UI is a no-op. */
+export const ensureFont = (id: FontId): void => {
+  if (id === 'system' || loaded.has(id)) return;
+  loaded.add(id);
+  void loaders[id]().catch(() => {
+    loaded.delete(id);
+  });
 };

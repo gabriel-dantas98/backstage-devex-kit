@@ -1,141 +1,185 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import fs from 'fs';
 import path from 'path';
 import { loginAsGuest } from './utils';
 
-const customizer = '[data-testid="theme-customizer"]';
-
-const cssVar = (page: Page, name: string) =>
+const cssVar = (page: Page, name: string, element: 'body' | 'html' = 'body') =>
   page.evaluate(
-    prop =>
-      getComputedStyle(document.body)
-        .getPropertyValue(prop)
-        .trim()
-        .toLowerCase(),
-    name,
+    ([prop, target]) => {
+      const node = target === 'html' ? document.documentElement : document.body;
+      return getComputedStyle(node).getPropertyValue(prop).trim().toLowerCase();
+    },
+    [name, element] as const,
   );
 
 const fontFamily = (page: Page) =>
   page.evaluate(() => getComputedStyle(document.body).fontFamily.toLowerCase());
 
 const expectAccessible = async (page: Page) => {
-  const results = await new AxeBuilder({ page }).include(customizer).analyze();
+  const results = await new AxeBuilder({ page })
+    .include('body')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
   expect(
     results.violations,
     JSON.stringify(results.violations, null, 2),
   ).toEqual([]);
 };
 
-const shot = async (page: Page, name: string) => {
+const shot = async (page: Page, name: string, target?: Locator) => {
   const dir = process.env.THEME_SCREENSHOT_DIR;
   if (!dir) return;
   fs.mkdirSync(dir, { recursive: true });
-  await page.screenshot({
-    path: path.join(dir, `${name}.png`),
-  });
+  await (target ?? page).screenshot({ path: path.join(dir, `${name}.png`) });
 };
 
-const ensureGuest = async (page: Page) => {
-  const enter = page.getByRole('button', { name: 'Enter' });
-  if (await enter.isVisible().catch(() => false)) {
-    await loginAsGuest(page);
-  }
-};
-
-test.use({ colorScheme: 'light' });
-
-test('theme customizer previews, persists, and stays accessible', async ({
-  page,
-}) => {
-  test.setTimeout(120_000);
-
+const openCustomizer = async (page: Page) => {
   await page.goto('/theme-customizer');
   await loginAsGuest(page);
   await expect(page.getByTestId('theme-customizer')).toBeVisible();
+};
 
-  await expect(
-    page
-      .getByTestId('sidebar-root')
-      .getByRole('link', { name: 'Theme', exact: true }),
-  ).toBeVisible();
-  await page.getByText('Aubergine', { exact: true }).click();
-  await expect.poll(() => cssVar(page, '--bui-accent-bg')).toBe('#1164a3');
-  await shot(page, 'customizer-preset-light');
-  await page.evaluate(() => {
-    document.body.setAttribute('data-theme-mode', 'dark');
+test.describe('theme customizer', () => {
+  test.use({ colorScheme: 'light' });
+
+  test('preset list, live accent, font, and html mode', async ({ page }) => {
+    await openCustomizer(page);
+    await expect(
+      page
+        .getByTestId('sidebar-root')
+        .getByRole('link', { name: 'Theme', exact: true }),
+    ).toBeVisible();
+    await expect(page.getByRole('radio', { name: 'GitHub' })).toBeVisible();
+    await expect(page.getByRole('radio', { name: 'Dracula' })).toBeVisible();
+    await expect(page.getByRole('radio', { name: 'Catppuccin' })).toBeVisible();
+    await shot(
+      page,
+      'customizer-presets-light',
+      page.getByRole('radiogroup', { name: 'Presets' }),
+    );
+
+    await page.getByText('Dracula', { exact: true }).click();
+    await expect(page.getByText('Inspired by Dracula (MIT).')).toBeVisible();
+    await expect.poll(() => cssVar(page, '--bui-accent-bg')).toBe('#6c4bc0');
+
+    await page.evaluate(() => {
+      document.body.setAttribute('data-theme-mode', 'dark');
+    });
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          document.documentElement.getAttribute('data-theme-mode'),
+        ),
+      )
+      .toBe('dark');
+    await expect
+      .poll(() => cssVar(page, '--bui-bg-app', 'html'))
+      .toBe('#282a36');
+    await expect
+      .poll(() => cssVar(page, '--bui-accent-bg', 'html'))
+      .toBe('#bd93f9');
+    await shot(
+      page,
+      'customizer-presets-dark',
+      page.getByRole('radiogroup', { name: 'Presets' }),
+    );
+    await page.evaluate(() => {
+      document.body.setAttribute('data-theme-mode', 'light');
+    });
+    await expect
+      .poll(() => cssVar(page, '--bui-bg-app', 'html'))
+      .toBe('#f8f8f2');
+
+    await page
+      .getByRole('button', { name: 'Accent #e01e5a', exact: true })
+      .click();
+    await page.getByText('Atkinson Hyperlegible', { exact: true }).click();
+    await expect.poll(() => cssVar(page, '--bui-accent-bg')).toBe('#e01e5a');
+    await expect
+      .poll(() => fontFamily(page))
+      .toContain('atkinson hyperlegible');
   });
-  await expect.poll(() => cssVar(page, '--bui-bg-app')).toBe('#1a1d21');
-  await shot(page, 'customizer-preset-dark');
-  await page.evaluate(() => {
-    document.body.setAttribute('data-theme-mode', 'light');
+
+  test('save persists across reload and the pipelines page', async ({
+    page,
+  }) => {
+    await openCustomizer(page);
+    await page.getByText('GitHub', { exact: true }).click();
+    await page
+      .getByRole('button', { name: 'Accent #e01e5a', exact: true })
+      .click();
+    await page.getByText('Atkinson Hyperlegible', { exact: true }).click();
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByTestId('theme-save-status')).toHaveText('Saved');
+
+    await page.goto('/ui-kit/pipelines');
+    await expect(page.getByText('api / build-and-test')).toBeVisible();
+    await expect.poll(() => cssVar(page, '--bui-accent-bg')).toBe('#e01e5a');
+    await expect
+      .poll(() => fontFamily(page))
+      .toContain('atkinson hyperlegible');
+    await shot(page, 'app-custom-theme-light');
+
+    await page.reload();
+    await expect(page.getByText('api / build-and-test')).toBeVisible();
+    await expect.poll(() => cssVar(page, '--bui-accent-bg')).toBe('#e01e5a');
+    await expect
+      .poll(() => fontFamily(page))
+      .toContain('atkinson hyperlegible');
   });
-  await expect.poll(() => cssVar(page, '--bui-bg-app')).toBe('#ffffff');
 
-  await page
-    .getByRole('button', { name: 'Accent #e01e5a', exact: true })
-    .click();
-  await page.getByText('Atkinson Hyperlegible', { exact: true }).click();
-  await page.getByText('Dark', { exact: true }).click();
-  await page
-    .getByRole('button', { name: 'Accent #e01e5a', exact: true })
-    .click();
-  await page.getByText('Light', { exact: true }).click();
+  test('contrast warning blocks save until confirmed, and cancel restores', async ({
+    page,
+  }) => {
+    await openCustomizer(page);
+    await page.getByText('GitHub', { exact: true }).click();
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByTestId('theme-save-status')).toHaveText('Saved');
 
-  await expect.poll(() => cssVar(page, '--bui-accent-bg')).toBe('#e01e5a');
-  await expect.poll(() => fontFamily(page)).toContain('atkinson hyperlegible');
+    await page
+      .getByRole('button', { name: 'Text #ffffff', exact: true })
+      .click();
+    await page
+      .getByRole('button', { name: 'Background #ffffff', exact: true })
+      .click();
+    const warning = page.getByTestId('contrast-warning');
+    await expect(warning).toBeVisible();
+    await expect(warning).toHaveAttribute('data-severity', 'block');
+    await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled();
+    await warning.scrollIntoViewIfNeeded();
+    await shot(page, 'contrast-warning-light');
 
-  await page.getByRole('button', { name: 'Save' }).click();
-  await page.goto('/ui-kit/pipelines');
-  await ensureGuest(page);
-  await expect(page.getByText('api / build-and-test')).toBeVisible();
-  await expect.poll(() => cssVar(page, '--bui-accent-bg')).toBe('#e01e5a');
-  await expect.poll(() => fontFamily(page)).toContain('atkinson hyperlegible');
-  await shot(page, 'app-custom-theme-light');
+    await page.evaluate(() => {
+      document.body.setAttribute('data-theme-mode', 'dark');
+    });
+    await expect(warning).toBeVisible();
+    await warning.scrollIntoViewIfNeeded();
+    await shot(page, 'contrast-warning-dark');
 
-  await page.goto('/theme-customizer');
-  await ensureGuest(page);
-  await page.reload();
-  await ensureGuest(page);
-  await expect(page.getByTestId('theme-customizer')).toBeVisible();
-  await expect.poll(() => cssVar(page, '--bui-accent-bg')).toBe('#e01e5a');
-  await expect.poll(() => fontFamily(page)).toContain('atkinson hyperlegible');
-  await expectAccessible(page);
-
-  await page.getByRole('button', { name: 'Text #ffffff', exact: true }).click();
-  await page
-    .getByRole('button', { name: 'Background #ffffff', exact: true })
-    .click();
-  await expect(page.getByTestId('contrast-warning')).toBeVisible();
-  await expect(page.getByTestId('contrast-warning')).toHaveAttribute(
-    'data-severity',
-    'block',
-  );
-  await page.getByTestId('contrast-warning').scrollIntoViewIfNeeded();
-  await shot(page, 'contrast-warning-light');
-
-  await page.evaluate(() => {
-    document.body.setAttribute('data-theme-mode', 'dark');
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await expect(warning).toHaveCount(0);
+    await expect(page.getByLabel('Accent custom color')).toHaveValue('#0969da');
   });
-  await expect(page.getByTestId('contrast-warning')).toBeVisible();
-  await page.getByTestId('contrast-warning').scrollIntoViewIfNeeded();
-  await shot(page, 'contrast-warning-dark');
-  await page.evaluate(() => {
-    document.body.setAttribute('data-theme-mode', 'light');
+
+  test('axe on the page in light mode', async ({ page }) => {
+    await openCustomizer(page);
+    await expectAccessible(page);
   });
-  await page.getByRole('button', { name: 'Cancel' }).click();
 
-  await page.emulateMedia({ colorScheme: 'dark' });
-  await page.reload();
-  await ensureGuest(page);
-  await expect(page.getByTestId('theme-customizer')).toBeVisible();
-  await expect.poll(() => cssVar(page, '--bui-accent-bg')).toBe('#e01e5a');
-  await expect.poll(() => cssVar(page, '--bui-bg-app')).toBe('#1a1d21');
-  await expectAccessible(page);
-
-  await page.goto('/ui-kit/pipelines');
-  await ensureGuest(page);
-  await expect(page.getByText('api / build-and-test')).toBeVisible();
-  await expect.poll(() => cssVar(page, '--bui-accent-bg')).toBe('#e01e5a');
-  await shot(page, 'app-custom-theme-dark');
+  test('axe on the page in dark mode', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await openCustomizer(page);
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          document.documentElement.getAttribute('data-theme-mode'),
+        ),
+      )
+      .toBe('dark');
+    await expectAccessible(page);
+    await page.goto('/ui-kit/pipelines');
+    await expect(page.getByText('api / build-and-test')).toBeVisible();
+    await shot(page, 'app-custom-theme-dark');
+  });
 });

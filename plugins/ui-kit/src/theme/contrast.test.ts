@@ -4,6 +4,7 @@ import {
   contrastLevel,
   contrastPairs,
   contrastRatio,
+  deriveSecondary,
   relativeLuminance,
   worstContrast,
 } from './contrast';
@@ -36,7 +37,20 @@ describe('contrast', () => {
     expect(bestForeground('#9cc9ff')).toBe('#000000');
   });
 
-  it('reports the four pairs and the worst ratio', () => {
+  it('derives the most muted secondary that still clears AA', () => {
+    const open = deriveSecondary({
+      accent: '#000000',
+      background: '#ffffff',
+      surface: '#ffffff',
+      text: '#000000',
+      sidebar: '#000000',
+      sidebarText: '#ffffff',
+    });
+    expect(open).not.toBe('#000000');
+    expect(contrastRatio(open, '#ffffff')).toBeGreaterThanOrEqual(CONTRAST_AA);
+  });
+
+  it('reports the pairs and the worst ratio', () => {
     const palette = {
       accent: '#ffffff',
       background: '#ffffff',
@@ -50,6 +64,8 @@ describe('contrast', () => {
       'text-background',
       'text-surface',
       'accent-background',
+      'accent-surface',
+      'secondary-surface',
       'sidebar',
     ]);
     expect(pairs[0].ratio).toBe(21);

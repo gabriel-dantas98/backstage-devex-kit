@@ -58,11 +58,11 @@ All of these exit. They do not watch.
 
 Run from the repo root. One frontend at a time.
 
-| command                   | process                                                                        | URL                                                                            |
-| ------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| `yarn start-backend`      | platform-bots backend                                                          | http://localhost:7007 (`/api/platform-bots/health`, `/api/platform-bots/bots`) |
-| `yarn start:bots`         | platform-bots dev app                                                          | http://localhost:3000/platform-bots                                            |
-| `yarn start` / `yarn dev` | theme-customizer dev app (`dev` also starts the backend). Mounts ui-kit.      | http://localhost:3000/theme-customizer and `/ui-kit/pipelines`                 |
+| command                   | process                                                                   | URL                                                                            |
+| ------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `yarn start-backend`      | platform-bots backend                                                     | http://localhost:7007 (`/api/platform-bots/health`, `/api/platform-bots/bots`) |
+| `yarn start:bots`         | platform-bots dev app                                                     | http://localhost:3000/platform-bots                                            |
+| `yarn start` / `yarn dev` | theme-customizer dev app (`dev` also starts the backend). Mounts ui-kit. | http://localhost:3000/theme-customizer and `/ui-kit/pipelines`                 |
 
 Auth is the guest provider (`app-config.yaml`). The dev app shows a sign-in page; click **Enter**. Seeded bots: Deploy, Docs, Custo, Drift, Plantão (groups Entrega, FinOps, Plataforma). Bot state is in-memory in the plugin router; Backstage itself still uses sqlite `:memory:`.
 

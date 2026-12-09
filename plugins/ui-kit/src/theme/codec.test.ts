@@ -1,4 +1,5 @@
 import {
+  THEME_INPUT_MAX,
   parseThemeInput,
   serializeTheme,
   serializeThemeJson,
@@ -66,5 +67,30 @@ describe('theme codec', () => {
       ok: false,
       error: expect.stringMatching(/JSON/i),
     });
+  });
+
+  it('rejects a preset id that could break out of a CSS comment', () => {
+    const payload = '*/@import url(//e.co/a);/*';
+    const body = JSON.stringify({ ...DEFAULT_THEME, presetId: payload });
+    expect(() => parseThemeInput(body, DEFAULT_THEME, 'light')).toThrow(
+      ThemeParseError,
+    );
+  });
+
+  it('rejects input over 2 KB', () => {
+    expect(() =>
+      parseThemeInput('x'.repeat(THEME_INPUT_MAX + 1), DEFAULT_THEME, 'light'),
+    ).toThrow(/2048/);
+  });
+
+  it('normalizes uppercase hex in JSON', () => {
+    const json = serializeThemeJson(DEFAULT_THEME).replace(
+      /#[0-9a-f]{6}/gu,
+      value => value.toUpperCase(),
+    );
+    expect(json).toContain('#1F5493');
+    const parsed = parseThemeInput(json, DEFAULT_THEME, 'light');
+    expect(parsed.light).toEqual(DEFAULT_THEME.light);
+    expect(parsed.dark).toEqual(DEFAULT_THEME.dark);
   });
 });

@@ -12,7 +12,19 @@ export const PALETTE_KEYS = [
 
 export type PaletteKey = (typeof PALETTE_KEYS)[number];
 
-const hex = z.string().regex(/^#[0-9a-f]{6}$/u, 'Expected #rrggbb');
+export const THEME_INPUT_MAX = 2048;
+
+const hex = z.string().transform((value, ctx) => {
+  const normalized = normalizeHex(value);
+  if (!normalized) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'Expected #rrggbb',
+    });
+    return z.NEVER;
+  }
+  return normalized;
+});
 
 export const paletteSchema = z.object({
   accent: hex,
@@ -25,7 +37,12 @@ export const paletteSchema = z.object({
 
 export const themeSchema = z.object({
   version: z.literal(1),
-  presetId: z.string().min(1).max(64),
+  presetId: z
+    .string()
+    .regex(
+      /^[a-z0-9-]{1,64}$/u,
+      'presetId must be lowercase letters, digits, or hyphens',
+    ),
   fontId: z.enum([
     'system',
     'inter',
@@ -112,6 +129,11 @@ export const parseThemeInput = (
   base: ThemePreferences,
   mode: ColorMode,
 ): ThemePreferences => {
+  if (input.length > THEME_INPUT_MAX) {
+    throw new ThemeParseError(
+      `Theme string is longer than ${THEME_INPUT_MAX} characters`,
+    );
+  }
   const trimmed = input.trim();
   if (!trimmed) {
     throw new ThemeParseError('Theme string is empty');

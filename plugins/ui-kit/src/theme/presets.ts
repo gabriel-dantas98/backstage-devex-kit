@@ -14,12 +14,36 @@ const theme = (
   dark,
 });
 
+const comfortable = {
+  fontId: 'inter' as const,
+  fontScale: 'md' as const,
+  radius: 'md' as const,
+  density: 'comfortable' as const,
+};
+
+export interface ThemeCredit {
+  name: string;
+  license: 'MIT';
+  sourceUrl: string;
+  /** Modes we derived rather than taking from the upstream theme. */
+  derivedVariants?: readonly ('light' | 'dark')[];
+}
+
 export interface ThemePreset {
   id: string;
   name: string;
   description: string;
+  credit?: ThemeCredit;
   theme: ThemePreferences;
 }
+
+export const presetCreditText = (preset: ThemePreset): string => {
+  if (!preset.credit) return preset.description;
+  const derived = preset.credit.derivedVariants?.includes('light')
+    ? ' Light derivado / derived.'
+    : '';
+  return `Inspired by ${preset.credit.name} (${preset.credit.license}).${derived}`;
+};
 
 export const PRESETS: readonly ThemePreset[] = [
   {
@@ -53,88 +77,215 @@ export const PRESETS: readonly ThemePreset[] = [
     ),
   },
   {
-    id: 'aubergine',
-    name: 'Aubergine',
-    description: 'Slack-style purple sidebar and blue accent.',
+    id: 'github',
+    name: 'GitHub',
+    description: 'Inspired by GitHub (MIT).',
+    credit: {
+      name: 'GitHub',
+      license: 'MIT',
+      sourceUrl: 'https://github.com/primer/primitives',
+    },
     theme: theme(
-      'aubergine',
+      'github',
       {
-        accent: '#1164a3',
+        accent: '#0969da',
         background: '#ffffff',
-        surface: '#f8f8f8',
-        text: '#1d1c1d',
-        sidebar: '#3f0e40',
-        sidebarText: '#ffffff',
+        surface: '#f6f8fa',
+        text: '#1f2328',
+        sidebar: '#f6f8fa',
+        sidebarText: '#1f2328',
       },
       {
-        accent: '#7ec8ea',
-        background: '#1a1d21',
-        surface: '#222529',
-        text: '#e8e8e8',
-        sidebar: '#3f0e40',
-        sidebarText: '#ffffff',
+        accent: '#4493f8',
+        background: '#0d1117',
+        surface: '#151b23',
+        text: '#f0f6fc',
+        sidebar: '#010409',
+        sidebarText: '#f0f6fc',
       },
-      {
-        fontId: 'inter',
-        fontScale: 'md',
-        radius: 'md',
-        density: 'comfortable',
-      },
+      comfortable,
     ),
   },
   {
-    id: 'hoth',
-    name: 'Hoth',
-    description: 'Cool blue, light chrome in day and a deep navy at night.',
+    id: 'one-dark-pro',
+    name: 'One Dark Pro',
+    description: 'Inspired by One Dark Pro (MIT). Light derivado / derived.',
+    credit: {
+      name: 'One Dark Pro',
+      license: 'MIT',
+      sourceUrl: 'https://github.com/Binaryify/OneDark-Pro',
+      derivedVariants: ['light'],
+    },
     theme: theme(
-      'hoth',
+      'one-dark-pro',
       {
-        accent: '#1264a3',
-        background: '#f4f7fb',
+        accent: '#2f66e0',
+        background: '#fafafa',
         surface: '#ffffff',
-        text: '#1d1c1d',
-        sidebar: '#d6e6f5',
-        sidebarText: '#0b3a5b',
+        text: '#383a42',
+        sidebar: '#eaeaeb',
+        sidebarText: '#383a42',
       },
       {
-        accent: '#8ecaff',
-        background: '#0e1c2c',
-        surface: '#173049',
-        text: '#f4f7fb',
-        sidebar: '#0b1520',
-        sidebarText: '#e8eef5',
+        accent: '#61afef',
+        background: '#282c34',
+        surface: '#2c313a',
+        text: '#abb2bf',
+        sidebar: '#21252b',
+        sidebarText: '#abb2bf',
       },
-      {
-        fontId: 'ibm-plex-sans',
-        fontScale: 'md',
-        radius: 'lg',
-        density: 'comfortable',
-      },
+      comfortable,
     ),
   },
   {
-    id: 'monument',
-    name: 'Monument',
-    description: 'Warm gold accent on a near-black sidebar.',
+    id: 'dracula',
+    name: 'Dracula',
+    description: 'Inspired by Dracula (MIT).',
+    credit: {
+      name: 'Dracula',
+      license: 'MIT',
+      sourceUrl: 'https://github.com/dracula/visual-studio-code',
+    },
     theme: theme(
-      'monument',
+      'dracula',
       {
-        accent: '#9a6700',
-        background: '#ffffff',
-        surface: '#f8f8f8',
-        text: '#1d1c1d',
-        sidebar: '#1a1d21',
-        sidebarText: '#f8f8f8',
+        accent: '#6c4bc0',
+        background: '#f8f8f2',
+        surface: '#ffffff',
+        text: '#282a36',
+        sidebar: '#282a36',
+        sidebarText: '#f8f8f2',
       },
       {
-        accent: '#ecb22e',
-        background: '#1a1d21',
-        surface: '#222529',
-        text: '#f8f8f8',
-        sidebar: '#0e1114',
-        sidebarText: '#ffffff',
+        accent: '#bd93f9',
+        background: '#282a36',
+        surface: '#343746',
+        text: '#f8f8f2',
+        sidebar: '#21222c',
+        sidebarText: '#f8f8f2',
       },
-      { fontId: 'inter', fontScale: 'md', radius: 'sm', density: 'compact' },
+      comfortable,
+    ),
+  },
+  {
+    id: 'tokyo-night',
+    name: 'Tokyo Night',
+    description: 'Inspired by Tokyo Night (MIT).',
+    credit: {
+      name: 'Tokyo Night',
+      license: 'MIT',
+      sourceUrl: 'https://github.com/enkia/tokyo-night-vscode-theme',
+    },
+    theme: theme(
+      'tokyo-night',
+      {
+        accent: '#2959aa',
+        background: '#e6e7ed',
+        surface: '#f0f1f5',
+        text: '#343b59',
+        sidebar: '#d6d8df',
+        sidebarText: '#363c4d',
+      },
+      {
+        accent: '#7aa2f7',
+        background: '#1a1b26',
+        surface: '#202330',
+        text: '#a9b1d6',
+        sidebar: '#16161e',
+        sidebarText: '#a9b1d6',
+      },
+      comfortable,
+    ),
+  },
+  {
+    id: 'catppuccin',
+    name: 'Catppuccin',
+    description: 'Inspired by Catppuccin (MIT).',
+    credit: {
+      name: 'Catppuccin',
+      license: 'MIT',
+      sourceUrl: 'https://github.com/catppuccin/palette',
+    },
+    theme: theme(
+      'catppuccin',
+      {
+        accent: '#1d63ee',
+        background: '#eff1f5',
+        surface: '#ffffff',
+        text: '#4c4f69',
+        sidebar: '#dce0e8',
+        sidebarText: '#4c4f69',
+      },
+      {
+        accent: '#89b4fa',
+        background: '#1e1e2e',
+        surface: '#313244',
+        text: '#cdd6f4',
+        sidebar: '#181825',
+        sidebarText: '#cdd6f4',
+      },
+      comfortable,
+    ),
+  },
+  {
+    id: 'nord',
+    name: 'Nord',
+    description: 'Inspired by Nord (MIT). Light derivado / derived.',
+    credit: {
+      name: 'Nord',
+      license: 'MIT',
+      sourceUrl: 'https://github.com/nordtheme/nord',
+      derivedVariants: ['light'],
+    },
+    theme: theme(
+      'nord',
+      {
+        accent: '#4c6a8f',
+        background: '#eceff4',
+        surface: '#ffffff',
+        text: '#2e3440',
+        sidebar: '#2e3440',
+        sidebarText: '#eceff4',
+      },
+      {
+        accent: '#88c0d0',
+        background: '#2e3440',
+        surface: '#3b4252',
+        text: '#eceff4',
+        sidebar: '#292e39',
+        sidebarText: '#e5e9f0',
+      },
+      comfortable,
+    ),
+  },
+  {
+    id: 'gruvbox',
+    name: 'Gruvbox',
+    description: 'Inspired by Gruvbox (MIT). Original palette by morhetz.',
+    credit: {
+      name: 'Gruvbox',
+      license: 'MIT',
+      sourceUrl: 'https://github.com/jdinhify/vscode-theme-gruvbox',
+    },
+    theme: theme(
+      'gruvbox',
+      {
+        accent: '#076678',
+        background: '#fbf1c7',
+        surface: '#f2e5bc',
+        text: '#3c3836',
+        sidebar: '#ebdbb2',
+        sidebarText: '#3c3836',
+      },
+      {
+        accent: '#83a598',
+        background: '#282828',
+        surface: '#32302f',
+        text: '#ebdbb2',
+        sidebar: '#1d2021',
+        sidebarText: '#ebdbb2',
+      },
+      comfortable,
     ),
   },
   {

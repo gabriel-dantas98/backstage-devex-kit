@@ -1,6 +1,6 @@
-import { bestForeground, contrastRatio } from './contrast';
+import { bestForeground, contrastRatio, deriveSecondary } from './contrast';
 import { mixHex } from './colors';
-import { fontById, MONO_STACK } from './fonts';
+import { ensureFont, fontById, MONO_STACK } from './fonts';
 import type {
   Density,
   FontScale,
@@ -57,7 +57,7 @@ const paletteDeclarations = (palette: Palette): string => {
   const accentFg = bestForeground(palette.accent);
   const accentHover = hoverAccent(palette.accent);
   const accentDisabled = mixHex(palette.accent, palette.background, 0.45);
-  const secondary = mixHex(palette.text, palette.background, 0.38);
+  const secondary = deriveSecondary(palette);
   const border = mixHex(palette.background, palette.text, 0.18);
   const raised = mixHex(palette.surface, palette.background, 0.4);
   // @backstage/ui@0.20 primary Button still paints from the solid tokens.
@@ -111,59 +111,95 @@ const sharedDeclarations = (theme: ThemePreferences): string => {
   ].join('\n  ');
 };
 
-/** Unlayered CSS so it wins over BUI's `@layer tokens` rules. */
+/**
+ * Token overrides join BUI's empty `theme` layer, which is ordered after
+ * `tokens` and `base`. Shell colors that MUI paints with unlayered JSS still
+ * need `!important` inside that layer; everything else does not.
+ * Colors are not set on bare `:root`. `html` gets `data-theme-mode` so it
+ * follows the same mode Backstage puts on `body`.
+ */
 export const themeToCss = (theme: ThemePreferences): string => {
   const shared = sharedDeclarations(theme);
-  return `/* devex-kit theme ${theme.presetId} */
-:root,
-[data-theme-mode='light'] {
-  ${paletteDeclarations(theme.light)}
-  ${shared}
-}
-[data-theme-mode='dark'] {
-  ${paletteDeclarations(theme.dark)}
-  ${shared}
-}
-html,
-body,
-[class*='BackstageSidebarPage-root'] {
-  background: var(--bui-bg-app);
-  color: var(--bui-fg-primary);
-  font-family: var(--bui-font-regular);
-}
-code,
-kbd,
-pre,
-samp {
-  font-family: var(--bui-font-monospace);
-}
-[class*='BackstageSidebar-drawer'] {
-  background: var(--devex-sidebar-bg) !important;
-  color: var(--devex-sidebar-fg) !important;
-}
-[class*='BackstageSidebar-drawer'] [class*='BackstageSidebarItem'] {
-  color: var(--devex-sidebar-fg) !important;
-}
-[class*='BackstageSidebarItem-selected'] {
-  border-left-color: var(--bui-accent-bg) !important;
-}
-[class*='BackstageHeader-header'] {
-  background-color: var(--bui-accent-bg) !important;
-  background-image: none !important;
-  color: var(--bui-accent-fg) !important;
-}
-[class*='BackstageHeader-header'] * {
-  color: var(--bui-accent-fg) !important;
+  return `@layer theme {
+  :root {
+    ${shared}
+  }
+  [data-theme-mode='light'] {
+    ${paletteDeclarations(theme.light)}
+    ${shared}
+  }
+  [data-theme-mode='dark'] {
+    ${paletteDeclarations(theme.dark)}
+    ${shared}
+  }
+  html,
+  body,
+  [class*='BackstageSidebarPage-root'] {
+    background: var(--bui-bg-app);
+    color: var(--bui-fg-primary);
+    font-family: var(--bui-font-regular);
+  }
+  code,
+  kbd,
+  pre,
+  samp {
+    font-family: var(--bui-font-monospace);
+  }
+  [class*='BackstageSidebar-drawer'] {
+    background: var(--devex-sidebar-bg) !important;
+    color: var(--devex-sidebar-fg) !important;
+  }
+  [class*='BackstageSidebar-drawer'] [class*='BackstageSidebarItem'] {
+    color: var(--devex-sidebar-fg) !important;
+  }
+  [class*='BackstageSidebarItem-selected'] {
+    border-left-color: var(--bui-accent-bg) !important;
+  }
+  [class*='BackstageHeader-header'] {
+    background-color: var(--bui-accent-bg) !important;
+    background-image: none !important;
+    color: var(--bui-accent-fg) !important;
+  }
+  [class*='BackstageHeader-header'] :is(h1, h2, h3, p, a, span) {
+    color: inherit !important;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   [class*='BackstageSidebar-drawer'],
-  [class*='BackstageSidebarPage-root'],
   .devex-swatch,
   .devex-preview {
-    transition: none !important;
+    transition: none;
   }
 }
 `;
+};
+
+const activeThemeMode = (): 'light' | 'dark' => {
+  const explicit = document.body?.getAttribute('data-theme-mode');
+  if (explicit === 'dark' || explicit === 'light') return explicit;
+  if (window.matchMedia?.('(prefers-color-scheme: dark)').matches)
+    return 'dark';
+  return 'light';
+};
+
+let modeObserver: MutationObserver | undefined;
+
+/** Copy the active mode onto `html` so the document element is not stuck on light. */
+export const syncDocumentThemeMode = (): void => {
+  if (typeof document === 'undefined') return;
+  const mode = activeThemeMode();
+  if (document.documentElement.getAttribute('data-theme-mode') !== mode) {
+    document.documentElement.setAttribute('data-theme-mode', mode);
+  }
+  if (modeObserver || !document.body) return;
+  modeObserver = new MutationObserver(() => syncDocumentThemeMode());
+  modeObserver.observe(document.body, {
+    attributes: true,
+    attributeFilter: ['data-theme-mode'],
+  });
+  window
+    .matchMedia?.('(prefers-color-scheme: dark)')
+    .addEventListener?.('change', () => syncDocumentThemeMode());
 };
 
 const themeStyleElement = (): HTMLStyleElement | null => {
@@ -193,7 +229,9 @@ export const writeThemeStyleText = (css: string): void => {
 
 /** Apply a theme to the document immediately. Safe to call on every edit. */
 export const applyThemeDocument = (theme: ThemePreferences): void => {
+  ensureFont(theme.fontId);
   writeThemeStyleText(themeToCss(theme));
+  syncDocumentThemeMode();
 };
 
 export const clearThemeDocument = (): void => {

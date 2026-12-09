@@ -1,8 +1,9 @@
-import { THEME_STYLE_ID, themeToCss } from './apply-theme';
+import { themeToCss } from './apply-theme';
 import { DEFAULT_THEME } from './presets';
+import type { ThemePreferences } from './types';
 
 describe('themeToCss', () => {
-  it('sets both palettes, the font, and the shell overrides', () => {
+  it('sets both palettes, the font, and the shell overrides in the theme layer', () => {
     const css = themeToCss({
       ...DEFAULT_THEME,
       fontId: 'atkinson-hyperlegible',
@@ -10,7 +11,7 @@ describe('themeToCss', () => {
       radius: 'none',
       density: 'compact',
     });
-    expect(css).toContain(':root');
+    expect(css.startsWith('@layer theme')).toBe(true);
     expect(css).toContain("[data-theme-mode='light']");
     expect(css).toContain("[data-theme-mode='dark']");
     expect(css).toContain(`--bui-accent-bg: ${DEFAULT_THEME.light.accent};`);
@@ -22,6 +23,17 @@ describe('themeToCss', () => {
     expect(css).toContain('calc(0.875rem * 1.125)');
     expect(css).toContain('prefers-reduced-motion: reduce');
     expect(css).toContain('BackstageSidebar-drawer');
-    expect(css).not.toContain(THEME_STYLE_ID);
+    expect(css).not.toContain(DEFAULT_THEME.presetId);
+  });
+
+  it('does not interpolate presetId, so a hostile id cannot inject CSS', () => {
+    const evil = {
+      ...DEFAULT_THEME,
+      presetId: '*/@import url(//e.co/a);/*',
+    } as ThemePreferences;
+    const css = themeToCss(evil);
+    expect(css).not.toContain('@import');
+    expect(css).not.toContain('e.co');
+    expect(css).not.toContain('*/');
   });
 });

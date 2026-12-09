@@ -1,4 +1,4 @@
-import { hexToRgb, normalizeHex } from './colors';
+import { hexToRgb, mixHex, normalizeHex } from './colors';
 import type { Palette } from './types';
 
 const linearize = (channel: number): number => {
@@ -39,6 +39,29 @@ export const bestForeground = (background: string): '#000000' | '#ffffff' =>
 
 export const CONTRAST_AA = 4.5;
 export const CONTRAST_SAVE_MIN = 3;
+/** Most muted secondary we will try. Lower weights stay closer to the text color. */
+export const SECONDARY_MAX_WEIGHT = 0.38;
+
+/**
+ * Largest mix of `text` toward `background` that is still at least 4.5:1
+ * against both the background and the surface. Falls back to the text color.
+ */
+export const deriveSecondary = (palette: Palette): string => {
+  for (
+    let step = Math.round(SECONDARY_MAX_WEIGHT * 100);
+    step >= 0;
+    step -= 2
+  ) {
+    const color = mixHex(palette.text, palette.background, step / 100);
+    if (
+      contrastRatio(color, palette.background) >= CONTRAST_AA &&
+      contrastRatio(color, palette.surface) >= CONTRAST_AA
+    ) {
+      return color;
+    }
+  }
+  return palette.text;
+};
 
 export type ContrastLevel = 'pass' | 'warn' | 'fail';
 
@@ -49,7 +72,13 @@ export const contrastLevel = (ratio: number): ContrastLevel => {
 };
 
 export interface ContrastPair {
-  id: 'text-background' | 'text-surface' | 'accent-background' | 'sidebar';
+  id:
+    | 'text-background'
+    | 'text-surface'
+    | 'accent-background'
+    | 'accent-surface'
+    | 'secondary-surface'
+    | 'sidebar';
   label: string;
   foreground: string;
   background: string;
@@ -58,6 +87,7 @@ export interface ContrastPair {
 }
 
 export const contrastPairs = (palette: Palette): ContrastPair[] => {
+  const secondary = deriveSecondary(palette);
   const specs: Array<Omit<ContrastPair, 'ratio' | 'level'>> = [
     {
       id: 'text-background',
@@ -76,6 +106,18 @@ export const contrastPairs = (palette: Palette): ContrastPair[] => {
       label: 'Accent on background',
       foreground: palette.accent,
       background: palette.background,
+    },
+    {
+      id: 'accent-surface',
+      label: 'Accent on surface',
+      foreground: palette.accent,
+      background: palette.surface,
+    },
+    {
+      id: 'secondary-surface',
+      label: 'Secondary on surface',
+      foreground: secondary,
+      background: palette.surface,
     },
     {
       id: 'sidebar',

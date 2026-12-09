@@ -26,10 +26,14 @@ const memoryStorage = (): ThemeStorage & {
       listener({ presence: 'present', value: data }),
     );
   };
+  const remove = async (key: string) => {
+    values.delete(key);
+  };
   return {
     values,
     snapshot,
     set,
+    remove,
     observe$: () => ({
       subscribe: next => {
         listeners.add(next);
@@ -53,6 +57,9 @@ describe('ThemeCustomizer', () => {
     };
     expect(stored.light.accent).toBe('#e01e5a');
     expect(stored.presetId).toBe('custom');
+    expect(await screen.findByTestId('theme-save-status')).toHaveTextContent(
+      'Saved',
+    );
     unmount();
 
     render(<ThemeCustomizer storage={storage} />);
@@ -84,11 +91,36 @@ describe('ThemeCustomizer', () => {
     const storage = memoryStorage();
     storage.values.set(THEME_KEY, cloneTheme(DEFAULT_THEME));
     render(<ThemeCustomizer storage={storage} />);
-    await userEvent.click(screen.getByRole('radio', { name: 'Aubergine' }));
-    expect(screen.getByLabelText('Accent custom color')).toHaveValue('#1164a3');
+    await userEvent.click(screen.getByRole('radio', { name: 'Dracula' }));
+    expect(screen.getByLabelText('Accent custom color')).toHaveValue('#6c4bc0');
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.getByLabelText('Accent custom color')).toHaveValue(
       DEFAULT_THEME.light.accent,
     );
+  });
+
+  it('reset clears the saved preference', async () => {
+    const storage = memoryStorage();
+    storage.values.set(THEME_KEY, cloneTheme(DEFAULT_THEME));
+    render(<ThemeCustomizer storage={storage} />);
+    await userEvent.click(screen.getByRole('radio', { name: 'Nord' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(storage.values.has(THEME_KEY)).toBe(false);
+    expect(screen.getByLabelText('Accent custom color')).toHaveValue(
+      DEFAULT_THEME.light.accent,
+    );
+    expect(await screen.findByTestId('theme-save-status')).toHaveTextContent(
+      'Reset. Saved theme cleared.',
+    );
+  });
+
+  it('renders the editor when the snapshot is still unknown', () => {
+    const storage: ThemeStorage = {
+      snapshot: () => ({ presence: 'unknown' }),
+      set: async () => undefined,
+    };
+    render(<ThemeCustomizer storage={storage} />);
+    expect(screen.queryByTestId('theme-customizer-loading')).toBeNull();
+    expect(screen.getByRole('radio', { name: 'Backstage' })).toBeChecked();
   });
 });

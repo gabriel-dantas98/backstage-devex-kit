@@ -1,5 +1,6 @@
+import { useEffect } from 'react';
 import { Radio, RadioGroup } from '@backstage/ui';
-import { fontById, UI_FONTS } from '../fonts';
+import { ensureFont, fontById, UI_FONTS } from '../fonts';
 import type { FontId, FontScale } from '../types';
 import '../theme-controls.css';
 
@@ -27,36 +28,46 @@ export const FontPicker = ({
   fontScale,
   onFontChange,
   onScaleChange,
-}: FontPickerProps) => (
-  <div className="devex-font-picker">
-    <RadioGroup
-      label="Font"
-      value={fontId}
-      onChange={value => {
-        const next = asFontId(value);
-        if (next) onFontChange(next);
-      }}
-    >
-      {UI_FONTS.map(font => (
-        <Radio key={font.id} value={font.id} style={{ fontFamily: font.stack }}>
-          {font.label}
-        </Radio>
-      ))}
-    </RadioGroup>
-    <RadioGroup
-      label="Base size"
-      value={fontScale}
-      onChange={value => {
-        const next = asScale(value);
-        if (next) onScaleChange(next);
-      }}
-    >
-      {SCALES.map(scale => (
-        <Radio key={scale.id} value={scale.id}>
-          {scale.label}
-        </Radio>
-      ))}
-    </RadioGroup>
-    <span className="devex-swatch-hex">{fontById(fontId).stack}</span>
-  </div>
-);
+}: FontPickerProps) => {
+  useEffect(() => {
+    ensureFont(fontId);
+  }, [fontId]);
+
+  return (
+    <div className="devex-font-picker">
+      <RadioGroup
+        label="Font"
+        value={fontId}
+        onChange={value => {
+          const next = asFontId(value);
+          if (next) onFontChange(next);
+        }}
+      >
+        {UI_FONTS.map(font => (
+          <Radio
+            key={font.id}
+            value={font.id}
+            style={font.id === fontId ? { fontFamily: font.stack } : undefined}
+          >
+            {font.label}
+          </Radio>
+        ))}
+      </RadioGroup>
+      <RadioGroup
+        label="Base size"
+        value={fontScale}
+        onChange={value => {
+          const next = asScale(value);
+          if (next) onScaleChange(next);
+        }}
+      >
+        {SCALES.map(scale => (
+          <Radio key={scale.id} value={scale.id}>
+            {scale.label}
+          </Radio>
+        ))}
+      </RadioGroup>
+      <span className="devex-swatch-hex">{fontById(fontId).stack}</span>
+    </div>
+  );
+};

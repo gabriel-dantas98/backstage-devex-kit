@@ -1,5 +1,6 @@
 import { createApp } from '@backstage/frontend-defaults';
 import { createRoot } from 'react-dom/client';
+import homePlugin from '@backstage/plugin-home/alpha';
 import authPlugin from '@backstage/plugin-auth';
 import uiKitPlugin from '@devex-kit/backstage-plugin-ui-kit';
 import plugin from '../src';
@@ -8,7 +9,7 @@ import plugin from '../src';
 import '@backstage/ui/css/styles.css';
 
 const app = createApp({
-  features: [plugin, uiKitPlugin, authPlugin],
+  features: [plugin, uiKitPlugin, homePlugin, authPlugin],
 });
 
 const container = document.getElementById('root');

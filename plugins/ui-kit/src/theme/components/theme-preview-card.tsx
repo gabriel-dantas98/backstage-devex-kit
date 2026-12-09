@@ -1,5 +1,6 @@
+import { useEffect } from 'react';
 import { bestForeground } from '../contrast';
-import { fontById, MONO_STACK } from '../fonts';
+import { ensureFont, fontById, MONO_STACK } from '../fonts';
 import type { Palette, RadiusScale, ThemePreferences } from '../types';
 import '../theme-controls.css';
 
@@ -25,6 +26,9 @@ export const ThemePreviewCard = ({
 }: ThemePreviewCardProps) => {
   const font = fontById(fontId).stack;
   const corner = PREVIEW_RADIUS[radius];
+  useEffect(() => {
+    ensureFont('jetbrains-mono');
+  }, []);
   return (
     <div
       className="devex-preview"
