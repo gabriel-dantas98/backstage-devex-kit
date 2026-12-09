@@ -13,10 +13,13 @@ Plugin pack **for Backstage**. Not affiliated with or endorsed by the Backstage 
 yarn install
 yarn dev          # ui-kit dev app on :3000 and platform-bots backend on :7007
 yarn start:bots   # platform-bots frontend dev app (needs yarn start-backend)
-yarn tsc && yarn test && yarn build
+yarn verify       # lint, prettier, tsc, build, unit tests, registry:build (no watch)
+yarn test         # unit tests, one shot; yarn test:watch for Jest watch
 yarn test:e2e     # Playwright
 yarn registry:build && npx shadcn@latest add ./public/r/cicd-table.json   # see docs/registry.md
 ```
 
 Requires Node 24.15+ (Backstage create-app requirement as of 1.57) and Yarn 4 (vendored in `.yarn/releases`).
+`yarn test` does not enter watch mode; use `yarn test:watch` locally if you want that.
 Releases use changesets: `yarn changeset`. Publishing is manual (`.github/workflows/release.yml`) and needs an owner OK.
+Cloud agents: see `AGENTS.md`.
