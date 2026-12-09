@@ -6,14 +6,15 @@
 
 # backstage-devex-kit
 
-Plugin monorepo for Backstage. Not a Backstage app scaffold (`packages/app` does not exist). Four workspaces, dev apps live inside each plugin (same shape as `drodil/backstage-plugin-qeta`).
+Plugin monorepo for Backstage. Not a Backstage app scaffold (`packages/app` does not exist). Plugin workspaces, dev apps live inside each plugin (same shape as `drodil/backstage-plugin-qeta`).
 
-| package                                             | path                            | role                                                                |
-| --------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------- |
-| `@devex-kit/backstage-plugin-ui-kit`                | `plugins/ui-kit`                | Blocks on `@backstage/ui`, also a shadcn registry (`registry.json`) |
-| `@devex-kit/backstage-plugin-platform-bots`         | `plugins/platform-bots`         | Frontend. Page `/platform-bots`                                     |
-| `@devex-kit/backstage-plugin-platform-bots-backend` | `plugins/platform-bots-backend` | Backend plugin. Guest auth in dev                                   |
-| `@devex-kit/backstage-plugin-platform-bots-common`  | `plugins/platform-bots-common`  | Shared types                                                        |
+| package                                             | path                            | role                                                       |
+| --------------------------------------------------- | ------------------------------- | ---------------------------------------------------------- |
+| `@devex-kit/backstage-plugin-ui-kit`                | `plugins/ui-kit`                | Blocks on `@backstage/ui`, theme controls, shadcn registry |
+| `@devex-kit/backstage-plugin-theme-customizer`      | `plugins/theme-customizer`      | Frontend. Page `/theme-customizer`                         |
+| `@devex-kit/backstage-plugin-platform-bots`         | `plugins/platform-bots`         | Frontend. Page `/platform-bots`                            |
+| `@devex-kit/backstage-plugin-platform-bots-backend` | `plugins/platform-bots-backend` | Backend plugin. Guest auth in dev                          |
+| `@devex-kit/backstage-plugin-platform-bots-common`  | `plugins/platform-bots-common`  | Shared types                                               |
 
 Requires **Node 24.15+** (`.nvmrc` is `24`, `engines` is `^24.15.0 || ^26.13.0`) and **Yarn 4.18.1** (vendored at `.yarn/releases/yarn-4.18.1.cjs`, `packageManager` field). Node 22 breaks current Backstage CLI / create-app.
 
@@ -57,15 +58,15 @@ All of these exit. They do not watch.
 
 Run from the repo root. One frontend at a time.
 
-| command                   | process                                        | URL                                                                            |
-| ------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------ |
-| `yarn start-backend`      | platform-bots backend                          | http://localhost:7007 (`/api/platform-bots/health`, `/api/platform-bots/bots`) |
-| `yarn start:bots`         | platform-bots dev app                          | http://localhost:3000/platform-bots                                            |
-| `yarn start` / `yarn dev` | ui-kit dev app (`dev` also starts the backend) | http://localhost:3000/ui-kit/pipelines                                         |
+| command                   | process                                                                        | URL                                                                            |
+| ------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| `yarn start-backend`      | platform-bots backend                                                          | http://localhost:7007 (`/api/platform-bots/health`, `/api/platform-bots/bots`) |
+| `yarn start:bots`         | platform-bots dev app                                                          | http://localhost:3000/platform-bots                                            |
+| `yarn start` / `yarn dev` | theme-customizer dev app (`dev` also starts the backend). Mounts ui-kit.      | http://localhost:3000/theme-customizer and `/ui-kit/pipelines`                 |
 
 Auth is the guest provider (`app-config.yaml`). The dev app shows a sign-in page; click **Enter**. Seeded bots: Deploy, Docs, Custo, Drift, Plantão (groups Entrega, FinOps, Plataforma). Bot state is in-memory in the plugin router; Backstage itself still uses sqlite `:memory:`.
 
-Browser check for platform-bots: backend + `yarn start:bots`, open `/platform-bots`, Enter. The workspace lists those bots. Open Deploy to see the chat, the activity stream, and the info panel (click the bot name). ui-kit e2e is `e2e-tests/ui-kit.spec.ts`. Platform bots e2e is `e2e-tests/platform-bots.spec.ts` and runs from `playwright.bots.config.ts` because that dev app also binds :3000. `yarn test:e2e` runs both configs.
+Browser check for platform-bots: backend + `yarn start:bots`, open `/platform-bots`, Enter. The workspace lists those bots. Open Deploy to see the chat, the activity stream, and the info panel (click the bot name). ui-kit e2e is `e2e-tests/ui-kit.spec.ts`. Theme e2e is `e2e-tests/theme-customizer.spec.ts`. Platform bots e2e is `e2e-tests/platform-bots.spec.ts` and runs from `playwright.bots.config.ts` because that dev app also binds :3000. `yarn test:e2e` runs both configs.
 
 ## Agent packages (APM)
 

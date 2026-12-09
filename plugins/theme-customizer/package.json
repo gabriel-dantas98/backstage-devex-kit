@@ -1,0 +1,63 @@
+{
+  "name": "@devex-kit/backstage-plugin-theme-customizer",
+  "version": "0.0.0",
+  "description": "Per-user Backstage theme customizer. Composes theme controls from @devex-kit/backstage-plugin-ui-kit and persists the choice with StorageApi.",
+  "license": "Apache-2.0",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "publishConfig": {
+    "access": "public",
+    "main": "dist/index.esm.js",
+    "types": "dist/index.d.ts"
+  },
+  "backstage": {
+    "role": "frontend-plugin",
+    "pluginId": "theme-customizer",
+    "pluginPackages": [
+      "@devex-kit/backstage-plugin-theme-customizer"
+    ]
+  },
+  "sideEffects": true,
+  "scripts": {
+    "start": "backstage-cli package start",
+    "build": "backstage-cli package build",
+    "lint": "backstage-cli package lint",
+    "test": "backstage-cli package test",
+    "clean": "backstage-cli package clean",
+    "prepack": "backstage-cli package prepack",
+    "postpack": "backstage-cli package postpack"
+  },
+  "dependencies": {
+    "@backstage/frontend-plugin-api": "^1.0.0",
+    "@backstage/ui": "^0.20.0",
+    "@devex-kit/backstage-plugin-ui-kit": "workspace:^"
+  },
+  "peerDependencies": {
+    "react": "^18.0.2",
+    "react-dom": "^18.0.2",
+    "react-router-dom": "^6.30.2"
+  },
+  "devDependencies": {
+    "@backstage/cli": "^0.36.8",
+    "@backstage/frontend-defaults": "^0.5.8",
+    "@backstage/plugin-auth": "^0.1.14",
+    "@testing-library/dom": "^9.0.0",
+    "@testing-library/jest-dom": "^6.0.0",
+    "@testing-library/react": "^14.0.0",
+    "@testing-library/user-event": "^14.0.0",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "react": "^18.0.2",
+    "react-dom": "^18.0.2",
+    "react-router-dom": "^6.30.2"
+  },
+  "files": [
+    "dist"
+  ],
+  "homepage": "https://github.com/gabriel-dantas98/backstage-devex-kit",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gabriel-dantas98/backstage-devex-kit.git",
+    "directory": "plugins/theme-customizer"
+  }
+}

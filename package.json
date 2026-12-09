@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "concurrently \"yarn start\" \"yarn start-backend\"",
-    "start": "yarn workspace @devex-kit/backstage-plugin-ui-kit start",
+    "start": "yarn workspace @devex-kit/backstage-plugin-theme-customizer start",
     "start:bots": "yarn workspace @devex-kit/backstage-plugin-platform-bots start",
     "start-backend": "yarn workspace @devex-kit/backstage-plugin-platform-bots-backend start",
     "build": "backstage-cli repo build --all",

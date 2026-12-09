@@ -1,0 +1,94 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { cloneTheme } from '@devex-kit/backstage-plugin-ui-kit';
+import { DEFAULT_THEME } from '@devex-kit/backstage-plugin-ui-kit';
+import {
+  THEME_KEY,
+  type ThemeStorage,
+  type ThemeStorageSnapshot,
+} from '@devex-kit/backstage-plugin-ui-kit';
+import { ThemeCustomizer } from './theme-customizer-page';
+
+const memoryStorage = (): ThemeStorage & {
+  values: Map<string, unknown>;
+} => {
+  const values = new Map<string, unknown>();
+  const listeners = new Set<
+    (snapshot: ThemeStorageSnapshot<unknown>) => void
+  >();
+  const snapshot = (key: string): ThemeStorageSnapshot<unknown> => {
+    if (!values.has(key)) return { presence: 'absent' };
+    return { presence: 'present', value: values.get(key) };
+  };
+  const set = async (key: string, data: unknown) => {
+    values.set(key, data);
+    listeners.forEach(listener =>
+      listener({ presence: 'present', value: data }),
+    );
+  };
+  return {
+    values,
+    snapshot,
+    set,
+    observe$: () => ({
+      subscribe: next => {
+        listeners.add(next);
+        return { unsubscribe: () => listeners.delete(next) };
+      },
+    }),
+  };
+};
+
+describe('ThemeCustomizer', () => {
+  it('saves an edited accent and restores it from storage', async () => {
+    const storage = memoryStorage();
+    const { unmount } = render(<ThemeCustomizer storage={storage} />);
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Accent #e01e5a' }),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    const stored = storage.values.get(THEME_KEY) as {
+      light: { accent: string };
+      presetId: string;
+    };
+    expect(stored.light.accent).toBe('#e01e5a');
+    expect(stored.presetId).toBe('custom');
+    unmount();
+
+    render(<ThemeCustomizer storage={storage} />);
+    expect(screen.getByLabelText('Accent custom color')).toHaveValue('#e01e5a');
+  });
+
+  it('blocks a save under 3:1 until it is confirmed', async () => {
+    const storage = memoryStorage();
+    render(<ThemeCustomizer storage={storage} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Text #ffffff' }));
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Background #ffffff' }),
+    );
+    const warning = screen.getByTestId('contrast-warning');
+    expect(warning).toHaveAttribute('data-severity', 'block');
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+    expect(storage.values.has(THEME_KEY)).toBe(false);
+
+    await userEvent.click(
+      screen.getByRole('switch', {
+        name: 'Save anyway. I understand this theme is below 3:1.',
+      }),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(storage.values.has(THEME_KEY)).toBe(true);
+  });
+
+  it('cancel restores the saved theme', async () => {
+    const storage = memoryStorage();
+    storage.values.set(THEME_KEY, cloneTheme(DEFAULT_THEME));
+    render(<ThemeCustomizer storage={storage} />);
+    await userEvent.click(screen.getByRole('radio', { name: 'Aubergine' }));
+    expect(screen.getByLabelText('Accent custom color')).toHaveValue('#1164a3');
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByLabelText('Accent custom color')).toHaveValue(
+      DEFAULT_THEME.light.accent,
+    );
+  });
+});
