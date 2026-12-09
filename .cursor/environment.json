@@ -1,0 +1,10 @@
+{
+  "name": "backstage-devex-kit",
+  "user": "ubuntu",
+  "baseInstall": "[ ! -d '/agent/repos/backstage-devex-kit' ] || cd '/agent/repos/backstage-devex-kit' || exit $?\nbash .cursor/cloud-agent-base.sh",
+  "install": "[ ! -d '/agent/repos/backstage-devex-kit' ] || cd '/agent/repos/backstage-devex-kit' || exit $?\nbash .cursor/cloud-agent-install.sh",
+  "ports": [
+    { "name": "dev-app", "port": 3000 },
+    { "name": "backend", "port": 7007 }
+  ]
+}
