@@ -1,9 +1,42 @@
-import { BOT_STATUSES, isBotStatus } from './index';
+import {
+  BOT_STATUSES,
+  grantsFor,
+  isActivityStatus,
+  isBotStatus,
+  isKnownModel,
+  isKnownTool,
+  isReactionEmoji,
+  modelLabel,
+} from './index';
 
 describe('platform-bots-common', () => {
   it('accepts only known statuses', () => {
-    for (const s of BOT_STATUSES) expect(isBotStatus(s)).toBe(true);
+    for (const status of BOT_STATUSES) expect(isBotStatus(status)).toBe(true);
     expect(isBotStatus('nope')).toBe(false);
     expect(isBotStatus(undefined)).toBe(false);
+  });
+
+  it('guards activity and reactions', () => {
+    expect(isActivityStatus('done')).toBe(true);
+    expect(isActivityStatus('streaming')).toBe(false);
+    expect(isReactionEmoji('👍')).toBe(true);
+    expect(isReactionEmoji('🔥')).toBe(false);
+  });
+
+  it('knows models and tools', () => {
+    expect(isKnownModel('grok-4')).toBe(true);
+    expect(isKnownModel('local-llm')).toBe(false);
+    expect(isKnownTool('catalog.search')).toBe(true);
+    expect(modelLabel('grok-4')).toBe('Grok 4');
+    expect(modelLabel('custom')).toBe('custom');
+  });
+
+  it('marks only the requested tools as enabled', () => {
+    const grants = grantsFor(['catalog.search']);
+    expect(grants.find(tool => tool.id === 'catalog.search')?.enabled).toBe(
+      true,
+    );
+    expect(grants.find(tool => tool.id === 'github.prs')?.enabled).toBe(false);
+    expect(grants).toHaveLength(6);
   });
 });

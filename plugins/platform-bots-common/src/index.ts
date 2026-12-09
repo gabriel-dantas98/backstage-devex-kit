@@ -3,18 +3,234 @@ export const PLATFORM_BOTS_PLUGIN_ID = 'platform-bots';
 export const BOT_STATUSES = ['active', 'paused', 'error'] as const;
 export type BotStatus = (typeof BOT_STATUSES)[number];
 
-export interface PlatformBot {
+export const ACTIVITY_STATUSES = ['running', 'done', 'error'] as const;
+export type ActivityStatus = (typeof ACTIVITY_STATUSES)[number];
+
+export const MESSAGE_AUTHORS = ['user', 'bot'] as const;
+export type MessageAuthor = (typeof MESSAGE_AUTHORS)[number];
+
+export const ARTIFACT_KINDS = ['markdown', 'code'] as const;
+export type ArtifactKind = (typeof ARTIFACT_KINDS)[number];
+
+export const CONNECTION_STATUSES = ['connected', 'disconnected'] as const;
+export type ConnectionStatus = (typeof CONNECTION_STATUSES)[number];
+
+export const REACTION_EMOJIS = ['👍', '👀', '✅'] as const;
+export type ReactionEmoji = (typeof REACTION_EMOJIS)[number];
+
+export interface BotModelOption {
+  id: string;
+  label: string;
+}
+
+export const BOT_MODELS: readonly BotModelOption[] = [
+  { id: 'grok-4', label: 'Grok 4' },
+  { id: 'claude-sonnet', label: 'Claude Sonnet' },
+  { id: 'gpt-4.1', label: 'GPT-4.1' },
+  { id: 'gemini-2.5', label: 'Gemini 2.5' },
+];
+
+export interface BotToolDefinition {
   id: string;
   name: string;
   description: string;
+}
+
+export const BOT_TOOL_CATALOG: readonly BotToolDefinition[] = [
+  {
+    id: 'catalog.search',
+    name: 'Catálogo',
+    description: 'Lê componentes, owners e sistemas no catálogo.',
+  },
+  {
+    id: 'github.prs',
+    name: 'Pull requests',
+    description: 'Consulta e comenta pull requests.',
+  },
+  {
+    id: 'k8s.rollout',
+    name: 'Rollout',
+    description: 'Vê deploys e o estado do rollout.',
+  },
+  {
+    id: 'cost.query',
+    name: 'Custos',
+    description: 'Lê o digest de custo de cloud.',
+  },
+  {
+    id: 'pagerduty.incidents',
+    name: 'Incidentes',
+    description: 'Lê e reconhece incidentes.',
+  },
+  {
+    id: 'docs.write',
+    name: 'Docs',
+    description: 'Propõe alterações em TechDocs.',
+  },
+];
+
+export interface BotToolGrant {
+  id: string;
+  name: string;
+  description: string;
+  enabled: boolean;
+}
+
+export interface PlatformBot {
+  id: string;
+  name: string;
+  role: string;
+  description: string;
+  instructions: string;
+  model: string;
   status: BotStatus;
+  tools: BotToolGrant[];
+  unreadCount: number;
+  groupId: string;
   lastRunAt?: string;
+}
+
+export interface BotGroup {
+  id: string;
+  name: string;
 }
 
 export interface ListBotsResponse {
   items: PlatformBot[];
+  groups: BotGroup[];
+}
+
+export interface ChatAttachment {
+  id: string;
+  name: string;
+  mediaType: string;
+}
+
+export interface ChatAttachmentInput {
+  name: string;
+  mediaType: string;
+}
+
+export interface MessageReaction {
+  emoji: ReactionEmoji;
+  count: number;
+  reactedByMe: boolean;
+}
+
+export interface ActivityEvent {
+  id: string;
+  label: string;
+  detail: string;
+  status: ActivityStatus;
+  technical?: string;
+}
+
+export interface ChatArtifact {
+  id: string;
+  title: string;
+  kind: ArtifactKind;
+  language?: string;
+  body: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  botId: string;
+  author: MessageAuthor;
+  text: string;
+  createdAt: string;
+  attachments: ChatAttachment[];
+  reactions: MessageReaction[];
+  activity: ActivityEvent[];
+  artifacts: ChatArtifact[];
+}
+
+export interface ListMessagesResponse {
+  items: ChatMessage[];
+}
+
+export interface SendMessageInput {
+  text: string;
+  attachments?: ChatAttachmentInput[];
+}
+
+export interface SendMessageResponse {
+  userMessage: ChatMessage;
+  botMessage: ChatMessage;
+}
+
+export interface BotMemory {
+  id: string;
+  botId: string;
+  text: string;
+  createdAt: string;
+}
+
+export interface ListMemoryResponse {
+  items: BotMemory[];
+}
+
+export interface BotRoutine {
+  id: string;
+  botId: string;
+  name: string;
+  scheduleLabel: string;
+  prompt: string;
+  enabled: boolean;
+  nextRunAt?: string;
+}
+
+export interface ListRoutinesResponse {
+  items: BotRoutine[];
+}
+
+export interface BotConnection {
+  id: string;
+  botId: string;
+  name: string;
+  kind: string;
+  status: ConnectionStatus;
+}
+
+export interface ListConnectionsResponse {
+  items: BotConnection[];
+}
+
+export interface CreateBotInput {
+  name: string;
+  role: string;
+  instructions: string;
+  model: string;
+  toolIds: string[];
 }
 
 export const isBotStatus = (value: unknown): value is BotStatus =>
   typeof value === 'string' &&
   (BOT_STATUSES as readonly string[]).includes(value);
+
+export const isActivityStatus = (value: unknown): value is ActivityStatus =>
+  typeof value === 'string' &&
+  (ACTIVITY_STATUSES as readonly string[]).includes(value);
+
+export const isReactionEmoji = (value: unknown): value is ReactionEmoji =>
+  typeof value === 'string' &&
+  (REACTION_EMOJIS as readonly string[]).includes(value);
+
+export const isKnownModel = (id: string): boolean =>
+  BOT_MODELS.some(model => model.id === id);
+
+export const isKnownTool = (id: string): boolean =>
+  BOT_TOOL_CATALOG.some(tool => tool.id === id);
+
+export const modelLabel = (id: string): string =>
+  BOT_MODELS.find(model => model.id === id)?.label ?? id;
+
+export const grantsFor = (enabledIds: readonly string[]): BotToolGrant[] => {
+  const enabled = new Set(enabledIds);
+  return BOT_TOOL_CATALOG.map(tool => ({
+    id: tool.id,
+    name: tool.name,
+    description: tool.description,
+    enabled: enabled.has(tool.id),
+  }));
+};

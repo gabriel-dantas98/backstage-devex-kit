@@ -1,0 +1,279 @@
+import { InputError, NotFoundError } from '@backstage/errors';
+import {
+  grantsFor,
+  isKnownModel,
+  isKnownTool,
+  isReactionEmoji,
+} from '@devex-kit/backstage-plugin-platform-bots-common';
+import type {
+  BotConnection,
+  BotGroup,
+  BotMemory,
+  BotRoutine,
+  ChatAttachment,
+  ChatMessage,
+  CreateBotInput,
+  ListBotsResponse,
+  ListConnectionsResponse,
+  ListMemoryResponse,
+  ListMessagesResponse,
+  ListRoutinesResponse,
+  PlatformBot,
+  ReactionEmoji,
+  SendMessageResponse,
+} from '@devex-kit/backstage-plugin-platform-bots-common';
+import { draftReply } from './reply';
+import { createSeed, type PlatformBotsSeed } from './seed';
+
+const clone = <T>(value: T): T => structuredClone(value);
+
+const requireText = (value: unknown, label: string): string => {
+  if (typeof value !== 'string' || value.trim().length === 0) {
+    throw new InputError(`${label} é obrigatório.`);
+  }
+  return value.trim();
+};
+
+const toggleEmoji = (
+  reactions: ChatMessage['reactions'],
+  emoji: ReactionEmoji,
+): ChatMessage['reactions'] => {
+  const current = reactions.find(reaction => reaction.emoji === emoji);
+  if (!current) {
+    return [...reactions, { emoji, count: 1, reactedByMe: true }];
+  }
+  const reactedByMe = !current.reactedByMe;
+  const count = Math.max(0, current.count + (reactedByMe ? 1 : -1));
+  const next = reactions
+    .map(reaction =>
+      reaction.emoji === emoji ? { ...reaction, count, reactedByMe } : reaction,
+    )
+    .filter(reaction => reaction.count > 0);
+  return next;
+};
+
+export class PlatformBotsStore {
+  private bots: PlatformBot[];
+  private groups: BotGroup[];
+  private messages: ChatMessage[];
+  private memories: BotMemory[];
+  private routines: BotRoutine[];
+  private connections: BotConnection[];
+  private seq = 100;
+
+  constructor(seed: PlatformBotsSeed = createSeed()) {
+    this.bots = seed.bots;
+    this.groups = seed.groups;
+    this.messages = seed.messages;
+    this.memories = seed.memories;
+    this.routines = seed.routines;
+    this.connections = seed.connections;
+  }
+
+  listWorkspace(): ListBotsResponse {
+    return { items: clone(this.bots), groups: clone(this.groups) };
+  }
+
+  getBot(id: string): PlatformBot {
+    const bot = this.bots.find(item => item.id === id);
+    if (!bot) throw new NotFoundError(`Bot ${id} not found`);
+    return clone(bot);
+  }
+
+  createBot(input: CreateBotInput): PlatformBot {
+    const name = requireText(input.name, 'Nome');
+    const role = requireText(input.role, 'Cargo');
+    const instructions = requireText(input.instructions, 'Instruções');
+    if (!isKnownModel(input.model)) {
+      throw new InputError(`Modelo desconhecido: ${input.model}`);
+    }
+    const toolIds = Array.isArray(input.toolIds) ? input.toolIds : [];
+    const unknown = toolIds.find(id => !isKnownTool(id));
+    if (unknown) throw new InputError(`Ferramenta desconhecida: ${unknown}`);
+
+    const groupId = 'meus';
+    if (!this.groups.some(group => group.id === groupId)) {
+      this.groups.push({ id: groupId, name: 'Meus bots' });
+    }
+
+    const bot: PlatformBot = {
+      id: `bot-${this.seq++}`,
+      name,
+      role,
+      description: instructions.slice(0, 90),
+      instructions,
+      model: input.model,
+      status: 'active',
+      tools: grantsFor(toolIds),
+      unreadCount: 0,
+      groupId,
+    };
+    this.bots.push(bot);
+    return clone(bot);
+  }
+
+  listMessages(botId: string): ListMessagesResponse {
+    this.getBot(botId);
+    return {
+      items: clone(this.messages.filter(message => message.botId === botId)),
+    };
+  }
+
+  sendMessage(
+    botId: string,
+    text: unknown,
+    attachments: unknown,
+  ): SendMessageResponse {
+    const bot = this.bots.find(item => item.id === botId);
+    if (!bot) throw new NotFoundError(`Bot ${botId} not found`);
+    const body = typeof text === 'string' ? text.trim() : '';
+    const files = this.normalizeAttachments(attachments);
+    if (!body && files.length === 0) {
+      throw new InputError('Mensagem vazia.');
+    }
+    if (body.length > 4000) {
+      throw new InputError('Mensagem passa de 4000 caracteres.');
+    }
+
+    const userMessage = this.stamp({
+      botId,
+      author: 'user',
+      text: body,
+      attachments: files,
+      reactions: [],
+      activity: [],
+      artifacts: [],
+    });
+    const draft = draftReply(
+      bot,
+      body || files.map(file => file.name).join(', '),
+    );
+    const botMessage = this.stamp({ botId, ...draft });
+    this.messages.push(userMessage, botMessage);
+    bot.lastRunAt = botMessage.createdAt;
+    return { userMessage: clone(userMessage), botMessage: clone(botMessage) };
+  }
+
+  toggleReaction(
+    botId: string,
+    messageId: string,
+    emoji: unknown,
+  ): ChatMessage {
+    this.getBot(botId);
+    if (!isReactionEmoji(emoji)) {
+      throw new InputError('Reação não suportada.');
+    }
+    const message = this.messages.find(
+      item => item.id === messageId && item.botId === botId,
+    );
+    if (!message) throw new NotFoundError(`Message ${messageId} not found`);
+    message.reactions = toggleEmoji(message.reactions, emoji);
+    return clone(message);
+  }
+
+  markRead(botId: string): PlatformBot {
+    const bot = this.bots.find(item => item.id === botId);
+    if (!bot) throw new NotFoundError(`Bot ${botId} not found`);
+    bot.unreadCount = 0;
+    return clone(bot);
+  }
+
+  listMemory(botId: string, query?: string): ListMemoryResponse {
+    this.getBot(botId);
+    const q = query?.trim().toLowerCase() ?? '';
+    const items = this.memories.filter(memory => {
+      if (memory.botId !== botId) return false;
+      return q.length === 0 || memory.text.toLowerCase().includes(q);
+    });
+    return { items: clone(items) };
+  }
+
+  deleteMemory(botId: string, memoryId: string): void {
+    this.getBot(botId);
+    const index = this.memories.findIndex(
+      memory => memory.id === memoryId && memory.botId === botId,
+    );
+    if (index < 0) throw new NotFoundError(`Memory ${memoryId} not found`);
+    this.memories.splice(index, 1);
+  }
+
+  listRoutines(botId: string): ListRoutinesResponse {
+    this.getBot(botId);
+    return {
+      items: clone(this.routines.filter(routine => routine.botId === botId)),
+    };
+  }
+
+  setRoutineEnabled(
+    botId: string,
+    routineId: string,
+    enabled: unknown,
+  ): BotRoutine {
+    this.getBot(botId);
+    if (typeof enabled !== 'boolean') {
+      throw new InputError('enabled precisa ser boolean.');
+    }
+    const routine = this.routines.find(
+      item => item.id === routineId && item.botId === botId,
+    );
+    if (!routine) throw new NotFoundError(`Routine ${routineId} not found`);
+    routine.enabled = enabled;
+    return clone(routine);
+  }
+
+  listConnections(botId: string): ListConnectionsResponse {
+    this.getBot(botId);
+    return {
+      items: clone(
+        this.connections.filter(connection => connection.botId === botId),
+      ),
+    };
+  }
+
+  private stamp(message: Omit<ChatMessage, 'id' | 'createdAt'>): ChatMessage {
+    const id = `msg-${this.seq++}`;
+    return {
+      ...message,
+      id,
+      createdAt: new Date().toISOString(),
+      attachments: message.attachments.map(file => ({
+        ...file,
+        id: file.id || `file-${this.seq++}`,
+      })),
+      activity: message.activity.map(event => ({
+        ...event,
+        id: `act-${this.seq++}`,
+      })),
+      artifacts: message.artifacts.map(artifact => ({
+        ...artifact,
+        id: `art-${this.seq++}`,
+      })),
+    };
+  }
+
+  private normalizeAttachments(attachments: unknown): ChatAttachment[] {
+    if (attachments === undefined) return [];
+    if (!Array.isArray(attachments)) {
+      throw new InputError('Anexos inválidos.');
+    }
+    if (attachments.length > 4) {
+      throw new InputError('No máximo 4 anexos.');
+    }
+    return attachments.map(file => {
+      if (typeof file !== 'object' || file === null) {
+        throw new InputError('Anexo inválido.');
+      }
+      const record = file as { name?: unknown; mediaType?: unknown };
+      const name = requireText(record.name, 'Nome do anexo');
+      const mediaType =
+        typeof record.mediaType === 'string' && record.mediaType.trim()
+          ? record.mediaType.trim()
+          : 'application/octet-stream';
+      return {
+        id: '',
+        name: name.slice(0, 120),
+        mediaType: mediaType.slice(0, 120),
+      };
+    });
+  }
+}

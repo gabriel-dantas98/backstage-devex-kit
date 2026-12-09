@@ -5,7 +5,7 @@ Plugin pack **for Backstage**. Not affiliated with or endorsed by the Backstage 
 | package                                                               | role                                                                                                                               |
 | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `@devex-kit/backstage-plugin-ui-kit`                                  | UI blocks on top of `@backstage/ui` (CI/CD table, homepage widgets); also distributed as a shadcn-style registry (`registry.json`) |
-| `@devex-kit/backstage-plugin-platform-bots` (+ `-backend`, `-common`) | Platform Bots (skeleton)                                                                                                           |
+| `@devex-kit/backstage-plugin-platform-bots` (+ `-backend`, `-common`) | Platform Bots workspace: sidebar, chat, activity stream, bot info. Dev data is in-memory.                                          |
 
 ## Develop
 
