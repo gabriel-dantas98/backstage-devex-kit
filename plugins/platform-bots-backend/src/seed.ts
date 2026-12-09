@@ -1,4 +1,5 @@
 import { grantsFor } from '@devex-kit/backstage-plugin-platform-bots-common';
+import { richDeployMessage } from './rich-thread';
 import type {
   BotConnection,
   BotGroup,
@@ -278,6 +279,7 @@ export const createSeed = (): PlatformBotsSeed => {
       ],
       artifacts: [],
     },
+    richDeployMessage(),
   ];
 
   const memories: BotMemory[] = [
@@ -421,7 +423,10 @@ export const createSeed = (): PlatformBotsSeed => {
   return {
     bots: bots.map(withRuntime),
     groups,
-    messages,
+    messages: messages.map(message => ({
+      ...message,
+      parts: message.parts ?? (message.text ? [{ text: message.text }] : []),
+    })),
     memories,
     routines,
     connections,

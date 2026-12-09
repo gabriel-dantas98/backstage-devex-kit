@@ -5,8 +5,10 @@ import {
   isReactionEmoji,
   type BotAttachmentInput,
   type CreateBotInput,
+  type UiActionInput,
 } from '@devex-kit/backstage-plugin-platform-bots-common';
 import type { NextFunction, Request, Response } from 'express';
+import { sendMedia } from './media';
 import type { BotsProvider } from './provider';
 import { PlatformBotsStore } from './store';
 
@@ -51,6 +53,29 @@ const parseAttachments = (value: unknown): BotAttachmentInput[] => {
   });
 };
 
+const parseAction = (value: unknown): UiActionInput | undefined => {
+  if (value === undefined) return undefined;
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new InputError('Ação inválida.');
+  }
+  const record = value as { type?: unknown; payload?: unknown };
+  if (typeof record.type !== 'string' || record.type.trim().length === 0) {
+    throw new InputError('Ação inválida.');
+  }
+  if (
+    record.payload !== undefined &&
+    (typeof record.payload !== 'object' ||
+      record.payload === null ||
+      Array.isArray(record.payload))
+  ) {
+    throw new InputError('Ação inválida.');
+  }
+  return {
+    type: record.type.trim(),
+    payload: record.payload as Record<string, unknown> | undefined,
+  };
+};
+
 const settle =
   (handle: (req: Request, res: Response) => Promise<void>) =>
   (req: Request, res: Response, next: NextFunction) => {
@@ -68,6 +93,13 @@ export async function createRouter(
 
   router.get('/health', (_req, res) => {
     res.json({ status: 'ok' });
+  });
+
+  router.get('/media/:name', (req, res) => {
+    sendMedia(
+      typeof req.params.name === 'string' ? req.params.name : undefined,
+      res,
+    );
   });
 
   router.get(
@@ -126,6 +158,7 @@ export async function createRouter(
         idOf(req.params.id, 'Bot'),
         text,
         parseAttachments(body.attachments),
+        parseAction(body.action),
       );
       res.status(201).json(sent);
     }),

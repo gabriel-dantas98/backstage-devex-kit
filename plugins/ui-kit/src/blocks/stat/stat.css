@@ -1,0 +1,19 @@
+.dk-stat {
+  min-width: 0;
+}
+
+.dk-stat[data-tone='info'] {
+  box-shadow: inset 3px 0 0 var(--bui-fg-info);
+}
+
+.dk-stat[data-tone='success'] {
+  box-shadow: inset 3px 0 0 var(--bui-fg-success);
+}
+
+.dk-stat[data-tone='warning'] {
+  box-shadow: inset 3px 0 0 var(--bui-fg-warning);
+}
+
+.dk-stat[data-tone='danger'] {
+  box-shadow: inset 3px 0 0 var(--bui-fg-danger);
+}

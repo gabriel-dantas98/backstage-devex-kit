@@ -6,3 +6,34 @@ export type {
   PipelineStatus,
 } from './blocks/cicd-table/cicd-table';
 export { PipelinesSummary } from './blocks/pipelines-widget/pipelines-widget';
+export { MarkdownView } from './blocks/markdown/markdown-view';
+export type { MarkdownViewProps } from './blocks/markdown/markdown-view';
+export {
+  sanitizeHref,
+  sanitizeMediaSrc,
+  rawMediaSrc,
+} from './blocks/markdown/sanitize-href';
+export { MediaView } from './blocks/media/media-view';
+export type { MediaViewProps, MediaCaption } from './blocks/media/media-view';
+export { Chart } from './blocks/chart/chart';
+export type {
+  ChartProps,
+  ChartKind,
+  ChartPoint,
+  ChartSeries,
+} from './blocks/chart/chart';
+export { Stat } from './blocks/stat/stat';
+export type { StatProps, StatTone } from './blocks/stat/stat';
+export { DataTable } from './blocks/data-table/data-table';
+export type { DataTableProps } from './blocks/data-table/data-table';
+export { GenerativeUi } from './blocks/generative-ui/registry';
+export type {
+  GenerativeUiProps,
+  UiExtension,
+} from './blocks/generative-ui/registry';
+export {
+  parseUiSpec,
+  uiSpecSchema,
+  catalogPath,
+} from './blocks/generative-ui/schema';
+export type { UiAction, UiSpec } from './blocks/generative-ui/schema';

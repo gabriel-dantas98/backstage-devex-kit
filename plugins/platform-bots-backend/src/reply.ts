@@ -7,7 +7,13 @@ import type {
 
 export type BotReplyDraft = Pick<
   ChatMessage,
-  'author' | 'text' | 'attachments' | 'reactions' | 'activity' | 'artifacts'
+  | 'author'
+  | 'text'
+  | 'attachments'
+  | 'reactions'
+  | 'activity'
+  | 'artifacts'
+  | 'parts'
 >;
 
 const clip = (text: string) => text.trim().slice(0, 80);
@@ -57,14 +63,16 @@ export const draftReply = (bot: PlatformBot, text: string): BotReplyDraft => {
     });
   }
 
+  const reply = `Registrei o pedido. ${
+    bot.name
+  } segue a partir daqui: ${text.trim()}`;
   return {
     author: 'bot',
-    text: `Registrei o pedido. ${
-      bot.name
-    } segue a partir daqui: ${text.trim()}`,
+    text: reply,
     attachments: [],
     reactions: [],
     activity,
     artifacts,
+    parts: [{ text: reply }],
   };
 };

@@ -16,6 +16,10 @@ export const platformBotsPlugin = createBackendPlugin({
       async init({ httpRouter, logger }) {
         httpRouter.use(await createRouter({ logger }));
         httpRouter.addAuthPolicy({ path: '/health', allow: 'unauthenticated' });
+        httpRouter.addAuthPolicy({
+          path: '/media/:name',
+          allow: 'unauthenticated',
+        });
       },
     });
   },

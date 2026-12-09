@@ -18,6 +18,18 @@ describe('platform-bots router', () => {
     );
   });
 
+  it('GET /media serves the local gif and rejects other names', async () => {
+    const gif = await request(app).get('/media/rollout.gif');
+    expect(gif.status).toBe(200);
+    expect(gif.headers['content-type']).toMatch(/image\/gif/);
+    expect(gif.body.length).toBeGreaterThan(10);
+    const missing = await request(app).get('/media/../package.json');
+    expect(missing.status).toBe(404);
+    const mp4 = await request(app).get('/media/rollout.mp4');
+    expect(mp4.status).toBe(200);
+    expect(mp4.headers['content-type']).toMatch(/video\/mp4/);
+  });
+
   it('GET /health', async () => {
     const res = await request(app).get('/health');
     expect(res.status).toBe(200);

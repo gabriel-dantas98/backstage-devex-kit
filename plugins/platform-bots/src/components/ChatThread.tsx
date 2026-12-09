@@ -9,11 +9,46 @@ import {
   type MessageAuthor,
   type PlatformBot,
   type ReactionEmoji,
+  type UiActionInput,
 } from '@devex-kit/backstage-plugin-platform-bots-common';
 import { ActivityList } from './ActivityList';
 import { BotAvatar } from './BotAvatar';
 import { IconArrowUp, IconChevron, IconFile, IconPlus } from './icons';
-import { useRevealedText } from './useRevealedText';
+import { MessageParts } from './parts/MessageParts';
+
+const MessageBody = ({
+  message,
+  streaming,
+  mediaBase,
+  onOpenArtifact,
+  onSend,
+}: {
+  message: ChatMessage;
+  streaming: boolean;
+  mediaBase: string;
+  onOpenArtifact: (artifact: ChatArtifact) => void;
+  onSend: (
+    text: string,
+    attachments: ChatAttachmentInput[],
+    action?: UiActionInput,
+  ) => Promise<void>;
+}) => {
+  if (message.author === 'bot') {
+    return (
+      <MessageParts
+        message={message}
+        streaming={streaming}
+        mediaBase={mediaBase}
+        onOpenArtifact={onOpenArtifact}
+        onAction={(action, label) => {
+          void onSend(label, [], action);
+        }}
+      />
+    );
+  }
+  if (!message.text) return null;
+  return <p className="pb-message-text">{message.text}</p>;
+};
 
 const messageClass = (author: MessageAuthor): string => {
   switch (author) {
@@ -28,23 +63,6 @@ const messageClass = (author: MessageAuthor): string => {
   }
 };
 
-const MessageText = ({
-  message,
-  streaming,
-}: {
-  message: ChatMessage;
-  streaming: boolean;
-}) => {
-  const shown = useRevealedText(message.text, streaming);
-  const caret = streaming && shown.length < message.text.length;
-  return (
-    <p className="pb-message-text">
-      {shown}
-      {caret ? <span className="pb-caret" /> : null}
-    </p>
-  );
-};
-
 export const ChatThread = ({
   bot,
   messages,
@@ -53,6 +71,7 @@ export const ChatThread = ({
   notice,
   loading = false,
   infoOpen = false,
+  mediaBase = '',
   onSend,
   onReact,
   onOpenArtifact,
@@ -65,7 +84,12 @@ export const ChatThread = ({
   notice?: string;
   loading?: boolean;
   infoOpen?: boolean;
-  onSend: (text: string, attachments: ChatAttachmentInput[]) => Promise<void>;
+  mediaBase?: string;
+  onSend: (
+    text: string,
+    attachments: ChatAttachmentInput[],
+    action?: UiActionInput,
+  ) => Promise<void>;
   onReact: (messageId: string, emoji: ReactionEmoji) => void;
   onOpenArtifact: (artifact: ChatArtifact) => void;
   onOpenInfo: () => void;
@@ -147,6 +171,9 @@ export const ChatThread = ({
       <div
         className="pb-log"
         data-testid="chat-log"
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={0}
+        aria-label="Histórico da conversa"
         role="log"
         aria-live="polite"
         aria-relevant="additions"
@@ -184,12 +211,13 @@ export const ChatThread = ({
                     ))}
                   </ul>
                 ) : null}
-                {message.text ? (
-                  <MessageText
-                    message={message}
-                    streaming={message.id === streamingMessageId}
-                  />
-                ) : null}
+                <MessageBody
+                  message={message}
+                  streaming={message.id === streamingMessageId}
+                  mediaBase={mediaBase}
+                  onOpenArtifact={onOpenArtifact}
+                  onSend={onSend}
+                />
                 {message.artifacts.length > 0 ? (
                   <div className="pb-artifacts">
                     {message.artifacts.map(artifact => (
