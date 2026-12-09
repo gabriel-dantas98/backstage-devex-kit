@@ -1,0 +1,10 @@
+dist
+dist-types
+coverage
+.vscode
+.yarn
+public
+playwright-report
+test-results
+CHANGELOG.md
+yarn.lock

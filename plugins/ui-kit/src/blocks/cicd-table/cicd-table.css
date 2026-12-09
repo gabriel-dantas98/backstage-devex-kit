@@ -1,0 +1,19 @@
+/* Pure CSS on top of @backstage/ui tokens (--bui-*). No Tailwind required. */
+@layer theme {
+  .bui-Badge[data-status='success'] {
+    background: var(--bui-bg-success);
+    color: var(--bui-fg-success-on-bg);
+  }
+  .bui-Badge[data-status='failed'] {
+    background: var(--bui-bg-danger);
+    color: var(--bui-fg-danger-on-bg);
+  }
+  .bui-Badge[data-status='running'] {
+    background: var(--bui-bg-info);
+    color: var(--bui-fg-info-on-bg);
+  }
+  .bui-Badge[data-status='queued'] {
+    background: var(--bui-bg-warning);
+    color: var(--bui-fg-warning-on-bg);
+  }
+}
