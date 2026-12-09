@@ -10,6 +10,7 @@ import type {
   BotGroup,
   BotMemory,
   BotRoutine,
+  BotToolSource,
   ChatAttachment,
   ChatMessage,
   CreateBotInput,
@@ -22,17 +23,42 @@ import type {
   ReactionEmoji,
   SendMessageResponse,
 } from '@devex-kit/backstage-plugin-platform-bots-common';
+import type { BotsProvider } from './provider';
 import { draftReply } from './reply';
 import { createSeed, type PlatformBotsSeed } from './seed';
 
 const clone = <T>(value: T): T => structuredClone(value);
 
-const requireText = (value: unknown, label: string): string => {
+const LIMIT = { name: 80, role: 80, instructions: 4000 } as const;
+
+const requireText = (value: unknown, label: string, max: number): string => {
   if (typeof value !== 'string' || value.trim().length === 0) {
     throw new InputError(`${label} é obrigatório.`);
   }
-  return value.trim();
+  const text = value.trim();
+  if (text.length > max) {
+    throw new InputError(`${label} passa de ${max} caracteres.`);
+  }
+  return text;
 };
+
+const DEV_PLACEMENT = { cluster: 'dev', namespace: 'platform-bots' } as const;
+
+const toolSourcesFor = (
+  botId: string,
+  toolIds: readonly string[],
+): BotToolSource[] =>
+  toolIds.length === 0
+    ? []
+    : [
+        {
+          id: `${botId}-mcp`,
+          kind: 'mcp',
+          name: 'backstage',
+          serverKind: 'RemoteMCPServer',
+          toolNames: [...toolIds],
+        },
+      ];
 
 const toggleEmoji = (
   reactions: ChatMessage['reactions'],
@@ -52,7 +78,7 @@ const toggleEmoji = (
   return next;
 };
 
-export class PlatformBotsStore {
+export class PlatformBotsStore implements BotsProvider {
   private bots: PlatformBot[];
   private groups: BotGroup[];
   private messages: ChatMessage[];
@@ -81,9 +107,13 @@ export class PlatformBotsStore {
   }
 
   createBot(input: CreateBotInput): PlatformBot {
-    const name = requireText(input.name, 'Nome');
-    const role = requireText(input.role, 'Cargo');
-    const instructions = requireText(input.instructions, 'Instruções');
+    const name = requireText(input.name, 'Nome', LIMIT.name);
+    const role = requireText(input.role, 'Cargo', LIMIT.role);
+    const instructions = requireText(
+      input.instructions,
+      'Instruções',
+      LIMIT.instructions,
+    );
     if (!isKnownModel(input.model)) {
       throw new InputError(`Modelo desconhecido: ${input.model}`);
     }
@@ -96,13 +126,17 @@ export class PlatformBotsStore {
       this.groups.push({ id: groupId, name: 'Meus bots' });
     }
 
+    const id = `bot-${this.seq++}`;
     const bot: PlatformBot = {
-      id: `bot-${this.seq++}`,
+      id,
       name,
       role,
       description: instructions.slice(0, 90),
       instructions,
       model: input.model,
+      modelConfig: { name: input.model },
+      placement: { ...DEV_PLACEMENT },
+      toolSources: toolSourcesFor(id, toolIds),
       status: 'active',
       tools: grantsFor(toolIds),
       unreadCount: 0,
@@ -264,7 +298,7 @@ export class PlatformBotsStore {
         throw new InputError('Anexo inválido.');
       }
       const record = file as { name?: unknown; mediaType?: unknown };
-      const name = requireText(record.name, 'Nome do anexo');
+      const name = requireText(record.name, 'Nome do anexo', 120);
       const mediaType =
         typeof record.mediaType === 'string' && record.mediaType.trim()
           ? record.mediaType.trim()

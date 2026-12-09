@@ -49,6 +49,11 @@
   border-right: 1px solid var(--bui-border-1);
 }
 
+/* BUI SearchField is flex:1 and would eat the space above the groups. */
+.pb-sidebar > .bui-SearchField {
+  flex: 0 0 auto;
+}
+
 .pb-side-head {
   display: flex;
   flex-direction: column;
@@ -274,9 +279,22 @@
 }
 
 .pb-activity-item {
+  position: relative;
   display: flex;
   gap: var(--bui-space-2);
   align-items: flex-start;
+}
+
+.pb-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .pb-activity-dot {
@@ -598,7 +616,7 @@
     border-bottom: 1px solid var(--bui-border-1);
   }
 
-  .pb-drawer {
+  .pb-shell > .pb-drawer {
     position: absolute;
     top: 0;
     right: 0;
@@ -606,4 +624,23 @@
     width: min(22rem, 100%);
     z-index: 2;
   }
+}
+
+.bui-DialogOverlay:has(.pb-drawer-dialog) {
+  justify-content: flex-end;
+  align-items: stretch;
+  padding: 0;
+}
+
+.pb-drawer-dialog {
+  height: 100dvh;
+  max-height: 100dvh;
+  width: min(22rem, 100vw);
+  margin: 0;
+  border-radius: 0;
+}
+
+.pb-drawer-dialog .pb-drawer {
+  height: 100%;
+  border-left: 0;
 }

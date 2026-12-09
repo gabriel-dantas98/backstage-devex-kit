@@ -76,14 +76,58 @@ export interface BotToolGrant {
   enabled: boolean;
 }
 
+/** ObjectReference to a kagent ModelConfig. */
+export interface BotModelConfigRef {
+  name: string;
+  namespace?: string;
+}
+
+/**
+ * Where the agent object lives.
+ * `cluster` is a Backstage kubernetes cluster name (clusterLocatorMethods).
+ * `namespace` is the Agent metadata.namespace.
+ */
+export interface BotPlacement {
+  cluster: string;
+  namespace: string;
+}
+
+export const BOT_TOOL_SOURCE_KINDS = ['mcp', 'agent'] as const;
+export type BotToolSourceKind = (typeof BOT_TOOL_SOURCE_KINDS)[number];
+
+/**
+ * One kagent ToolBinding.
+ * `mcp` is an MCP server. `agent` is a sub-agent reached over A2A.
+ * An empty `toolNames` list means every tool on that server.
+ */
+export interface BotToolSource {
+  id: string;
+  kind: BotToolSourceKind;
+  name: string;
+  namespace?: string;
+  serverKind?: string;
+  toolNames: string[];
+}
+
 export interface PlatformBot {
   id: string;
   name: string;
   role: string;
   description: string;
+  /**
+   * AgentTemplate.spec.systemPrompt in kagent 1.0.
+   * Older kagent docs call the same text systemMessage.
+   */
   instructions: string;
+  /**
+   * Model id shown in the UI (ModelConfig.spec.model).
+   * The CR to resolve is `modelConfig`.
+   */
   model: string;
   status: BotStatus;
+  modelConfig?: BotModelConfigRef;
+  placement?: BotPlacement;
+  toolSources?: BotToolSource[];
   tools: BotToolGrant[];
   unreadCount: number;
   groupId: string;
@@ -158,6 +202,16 @@ export interface SendMessageResponse {
   userMessage: ChatMessage;
   botMessage: ChatMessage;
 }
+
+/**
+ * One delta of an agent turn. The dev API returns a finished SendMessageResponse.
+ * A KagentProvider can stream these over A2A (`/agents/{namespace}/{name}`)
+ * and the client folds them into the same ChatMessage.
+ */
+export type BotTurnEvent =
+  | { type: 'activity'; activity: ActivityEvent }
+  | { type: 'text'; text: string }
+  | { type: 'message'; message: ChatMessage };
 
 export interface BotMemory {
   id: string;

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { ButtonIcon, Text } from '@backstage/ui';
 import {
   REACTION_EMOJIS,
@@ -70,7 +71,10 @@ export const ChatThread = ({
   onOpenInfo: () => void;
 }) => {
   const [draft, setDraft] = useState('');
-  const [files, setFiles] = useState<ChatAttachmentInput[]>([]);
+  const [files, setFiles] = useState<
+    Array<ChatAttachmentInput & { id: string }>
+  >([]);
+  const draftSeq = useRef(0);
   const fileRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -88,7 +92,10 @@ export const ChatThread = ({
     const text = draft.trim();
     if (pending || (!text && files.length === 0)) return;
     try {
-      await onSend(text, files);
+      await onSend(
+        text,
+        files.map(({ name, mediaType }) => ({ name, mediaType })),
+      );
       setDraft('');
       setFiles([]);
     } catch {
@@ -103,6 +110,7 @@ export const ChatThread = ({
       [
         ...current,
         ...picked.map(file => ({
+          id: `draft-${(draftSeq.current += 1)}`,
           name: file.name,
           mediaType: file.type || 'application/octet-stream',
         })),
@@ -136,7 +144,13 @@ export const ChatThread = ({
           </Text>
         </div>
       </header>
-      <div className="pb-log" data-testid="chat-log">
+      <div
+        className="pb-log"
+        data-testid="chat-log"
+        role="log"
+        aria-live="polite"
+        aria-relevant="additions"
+      >
         {loading ? (
           <Text as="p" variant="body-small" color="secondary">
             Carregando a conversa…
@@ -245,14 +259,14 @@ export const ChatThread = ({
         {files.length > 0 ? (
           <ul className="pb-draft-files">
             {files.map(file => (
-              <li key={file.name}>
+              <li key={file.id}>
                 <span>{file.name}</span>
                 <button
                   type="button"
                   aria-label={`Remover ${file.name}`}
                   onClick={() =>
                     setFiles(current =>
-                      current.filter(item => item.name !== file.name),
+                      current.filter(item => item.id !== file.id),
                     )
                   }
                 >
@@ -277,8 +291,12 @@ export const ChatThread = ({
             value={draft}
             disabled={pending}
             onChange={event => setDraft(event.target.value)}
-            onKeyDown={event => {
-              if (event.key === 'Enter' && !event.shiftKey) {
+            onKeyDown={(event: ReactKeyboardEvent<HTMLTextAreaElement>) => {
+              if (
+                event.key === 'Enter' &&
+                !event.shiftKey &&
+                !event.nativeEvent.isComposing
+              ) {
                 event.preventDefault();
                 void submit();
               }

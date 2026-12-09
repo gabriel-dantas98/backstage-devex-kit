@@ -66,11 +66,30 @@ describe('platform-bots router', () => {
         (tool: { id: string }) => tool.id === 'catalog.search',
       ).enabled,
     ).toBe(true);
+    expect(res.body.placement).toEqual({
+      cluster: 'dev',
+      namespace: 'platform-bots',
+    });
+    expect(res.body.modelConfig).toEqual({ name: 'grok-4' });
+    expect(res.body.toolSources[0].kind).toBe('mcp');
 
     const list = await request(app).get('/bots');
     expect(list.body.groups.map((group: { id: string }) => group.id)).toContain(
       'meus',
     );
+  });
+
+  it('POST /bots rejects a name that is too long', async () => {
+    const res = await request(app)
+      .post('/bots')
+      .send({
+        name: 'A'.repeat(81),
+        role: 'Cargo',
+        instructions: 'Instruções curtas.',
+        model: 'grok-4',
+        toolIds: [],
+      });
+    expect(res.status).toBe(400);
   });
 
   it('POST /bots rejects an unknown model', async () => {

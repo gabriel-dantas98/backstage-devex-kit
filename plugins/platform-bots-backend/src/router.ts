@@ -2,11 +2,15 @@ import express from 'express';
 import type { LoggerService } from '@backstage/backend-plugin-api';
 import { InputError } from '@backstage/errors';
 import type { CreateBotInput } from '@devex-kit/backstage-plugin-platform-bots-common';
+import type { BotsProvider } from './provider';
 import { PlatformBotsStore } from './store';
 
 export interface RouterOptions {
   logger: LoggerService;
-  store?: PlatformBotsStore;
+  /** Runtime. Defaults to the in-memory mock. Swap for a KagentProvider later. */
+  provider?: BotsProvider;
+  /** @deprecated Pass `provider`. Still accepted so callers keep working. */
+  store?: BotsProvider;
 }
 
 const asRecord = (value: unknown): Record<string, unknown> => {
@@ -23,12 +27,12 @@ const idOf = (value: string | string[] | undefined, label: string): string => {
   return value;
 };
 
-/** In-memory bots for the dev backend. Replace the store with a real runtime. */
+/** Dev routes. The provider is the mock store until a KagentProvider exists. */
 export async function createRouter(
   options: RouterOptions,
 ): Promise<express.Router> {
   const { logger } = options;
-  const store = options.store ?? new PlatformBotsStore();
+  const store = options.provider ?? options.store ?? new PlatformBotsStore();
   const router = express.Router();
   router.use(express.json());
 

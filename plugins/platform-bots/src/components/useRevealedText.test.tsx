@@ -20,6 +20,19 @@ describe('useRevealedText', () => {
     expect(screen.getByText('abcdef')).toBeInTheDocument();
   });
 
+  it('skips the stream when reduced motion is set', () => {
+    const original = window.matchMedia;
+    window.matchMedia = jest.fn().mockImplementation((query: string) => ({
+      matches: query.includes('prefers-reduced-motion'),
+      media: query,
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+    }));
+    render(<Probe active />);
+    expect(screen.getByText('abcdef')).toBeInTheDocument();
+    window.matchMedia = original;
+  });
+
   it('reveals the text while active', () => {
     render(<Probe active />);
     expect(screen.queryByText('abcdef')).not.toBeInTheDocument();

@@ -1,12 +1,31 @@
 import { useState } from 'react';
 import { Text } from '@backstage/ui';
-import type { ActivityEvent } from '@devex-kit/backstage-plugin-platform-bots-common';
+import type {
+  ActivityEvent,
+  ActivityStatus,
+} from '@devex-kit/backstage-plugin-platform-bots-common';
+
+const statusText = (status: ActivityStatus): string => {
+  switch (status) {
+    case 'running':
+      return 'em andamento';
+    case 'done':
+      return 'feito';
+    case 'error':
+      return 'falhou';
+    default: {
+      const exhaustive: never = status;
+      return exhaustive;
+    }
+  }
+};
 
 const ActivityItem = ({ event }: { event: ActivityEvent }) => {
   const [open, setOpen] = useState(false);
   return (
     <li className="pb-activity-item" data-status={event.status}>
-      <span className="pb-activity-dot" />
+      <span className="pb-sr">{statusText(event.status)}</span>
+      <span className="pb-activity-dot" aria-hidden="true" />
       <div className="pb-activity-copy">
         <Text as="span" variant="body-small" weight="bold">
           {event.label}
@@ -23,9 +42,7 @@ const ActivityItem = ({ event }: { event: ActivityEvent }) => {
           >
             Detalhes
           </button>
-        ) : (
-          <span />
-        )}
+        ) : null}
         {open && event.technical ? (
           <pre className="pb-technical">{event.technical}</pre>
         ) : null}

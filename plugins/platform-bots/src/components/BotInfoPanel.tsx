@@ -98,6 +98,11 @@ export const BotInfoPanel = ({
           Modelo
         </Text>
         <Badge>{modelLabel(bot.model)}</Badge>
+        {bot.placement ? (
+          <Text as="p" variant="body-x-small" color="secondary">
+            {bot.placement.cluster} / {bot.placement.namespace}
+          </Text>
+        ) : null}
         {bot.lastRunAt ? (
           <Text as="p" variant="body-x-small" color="secondary">
             Última execução {formatWhen(bot.lastRunAt)}

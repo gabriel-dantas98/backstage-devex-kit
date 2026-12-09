@@ -27,12 +27,18 @@ export class PlatformBotsApiError extends Error {
 
 /**
  * HTTP contract for platform-bots. Chat replies arrive whole; the UI reveals
- * them as a stream. Replace this class when a real bot runtime exists.
+ * them as a stream. A KagentProvider later streams `BotTurnEvent`s over A2A
+ * into the same `SendMessageResponse`.
  */
 export interface PlatformBotsApi {
   listWorkspace(): Promise<ListBotsResponse>;
   createBot(input: CreateBotInput): Promise<PlatformBot>;
   listMessages(botId: string): Promise<ListMessagesResponse>;
+  /**
+   * One finished turn. The dev backend returns the whole reply.
+   * A KagentProvider streams `BotTurnEvent`s over A2A and this client
+   * folds them into the same `SendMessageResponse`.
+   */
   sendMessage(
     botId: string,
     input: SendMessageInput,

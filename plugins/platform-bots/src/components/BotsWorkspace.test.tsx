@@ -1,8 +1,9 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type {
   ChatMessage,
   PlatformBot,
+  SendMessageResponse,
 } from '@devex-kit/backstage-plugin-platform-bots-common';
 import type { PlatformBotsApi } from '../api/PlatformBotsClient';
 import { BotsWorkspace } from './BotsWorkspace';
@@ -133,5 +134,195 @@ describe('BotsWorkspace', () => {
     expect(panel).toHaveTextContent('Instruções');
     expect(panel).toHaveTextContent('sexta');
     expect(await screen.findByText(/promote na sexta/)).toBeInTheDocument();
+    expect(document.activeElement?.closest('[role="dialog"]')).toBeTruthy();
+
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByTestId('bot-info-panel')).not.toBeInTheDocument();
+  });
+
+  it('does not paint a reply onto the bot selected afterwards', async () => {
+    let resolveSend: (value: SendMessageResponse) => void = () => undefined;
+    const custo: PlatformBot = {
+      ...deploy,
+      id: 'cost-bot',
+      name: 'Custo',
+      role: 'FinOps',
+      groupId: 'finops',
+    };
+    const api: PlatformBotsApi = {
+      ...client,
+      listWorkspace: async () => ({
+        items: [deploy, custo],
+        groups: [
+          { id: 'entrega', name: 'Entrega' },
+          { id: 'finops', name: 'FinOps' },
+        ],
+      }),
+      listMessages: async id => ({
+        items: id === 'deploy-bot' ? thread : [],
+      }),
+      markRead: async id => (id === 'cost-bot' ? custo : deploy),
+      sendMessage: () =>
+        new Promise(resolve => {
+          resolveSend = resolve;
+        }),
+    };
+    render(<BotsWorkspace client={api} />);
+    expect(await screen.findByText('Criou o relatório')).toBeInTheDocument();
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Mensagem' }),
+      'ping',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar' }));
+    await userEvent.click(screen.getByTestId('bot-cost-bot'));
+    expect(
+      await screen.findByText(/Pronto para falar com Custo/),
+    ).toBeInTheDocument();
+
+    const leaked: SendMessageResponse = {
+      userMessage: {
+        id: 'u-late',
+        botId: 'deploy-bot',
+        author: 'user',
+        text: 'ping',
+        createdAt: '2026-12-09T00:00:00.000Z',
+        attachments: [],
+        reactions: [],
+        activity: [],
+        artifacts: [],
+      },
+      botMessage: {
+        id: 'b-late',
+        botId: 'deploy-bot',
+        author: 'bot',
+        text: 'Registrei o pedido. vazou',
+        createdAt: '2026-12-09T00:00:01.000Z',
+        attachments: [],
+        reactions: [],
+        activity: [],
+        artifacts: [],
+      },
+    };
+    await act(async () => {
+      resolveSend(leaked);
+      await Promise.resolve();
+    });
+    expect(screen.queryByText(/vazou/)).not.toBeInTheDocument();
+  });
+
+  it('keeps the draft and shows the error when send fails', async () => {
+    const api: PlatformBotsApi = {
+      ...client,
+      sendMessage: async () => {
+        throw new Error('não enviou');
+      },
+    };
+    render(<BotsWorkspace client={api} />);
+    expect(await screen.findByText('Criou o relatório')).toBeInTheDocument();
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Mensagem' }),
+      'ping',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar' }));
+    expect(await screen.findByText('não enviou')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Mensagem' })).toHaveValue(
+      'ping',
+    );
+  });
+
+  it('creates a bot and opens its empty chat', async () => {
+    const created: PlatformBot[] = [];
+    const api: PlatformBotsApi = {
+      ...client,
+      listWorkspace: async () => ({
+        items: [deploy, ...created],
+        groups: [
+          { id: 'entrega', name: 'Entrega' },
+          { id: 'meus', name: 'Meus bots' },
+        ],
+      }),
+      createBot: async input => {
+        const bot: PlatformBot = {
+          ...deploy,
+          id: 'bot-new',
+          name: input.name,
+          role: input.role,
+          instructions: input.instructions,
+          groupId: 'meus',
+        };
+        created.push(bot);
+        return bot;
+      },
+      listMessages: async id => ({
+        items: id === 'deploy-bot' ? thread : [],
+      }),
+      markRead: async id => created.find(bot => bot.id === id) ?? deploy,
+    };
+    render(<BotsWorkspace client={api} />);
+    expect(await screen.findByText('Criou o relatório')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Novo bot' }));
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Nome' }),
+      'Auditor',
+    );
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Cargo' }),
+      'Segurança',
+    );
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Instruções' }),
+      'Revisa permissões novas.',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Criar bot' }));
+    expect(
+      await screen.findByText(/Pronto para falar com Auditor/),
+    ).toBeInTheDocument();
+  });
+
+  it('reports a memory delete failure and leaves the note', async () => {
+    const api: PlatformBotsApi = {
+      ...client,
+      deleteMemory: async () => {
+        throw new Error('não apagou');
+      },
+    };
+    render(<BotsWorkspace client={api} />);
+    expect(await screen.findByText('Criou o relatório')).toBeInTheDocument();
+    await userEvent.click(screen.getByTestId('open-bot-info'));
+    expect(await screen.findByText(/promote na sexta/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Apagar' }));
+    expect(await screen.findByText('não apagou')).toBeInTheDocument();
+    expect(screen.getByText(/promote na sexta/)).toBeInTheDocument();
+  });
+
+  it('reverts a routine switch when the save fails', async () => {
+    const api: PlatformBotsApi = {
+      ...client,
+      listRoutines: async () => ({
+        items: [
+          {
+            id: 'rot-1',
+            botId: 'deploy-bot',
+            name: 'Janela de sexta',
+            scheduleLabel: 'Sexta, 16:00',
+            prompt: 'Lista promotes.',
+            enabled: true,
+          },
+        ],
+      }),
+      setRoutineEnabled: async () => {
+        throw new Error('não salvou');
+      },
+    };
+    render(<BotsWorkspace client={api} />);
+    expect(await screen.findByText('Criou o relatório')).toBeInTheDocument();
+    await userEvent.click(screen.getByTestId('open-bot-info'));
+    const toggle = await screen.findByRole('switch', {
+      name: 'Janela de sexta',
+    });
+    expect(toggle).toBeChecked();
+    await userEvent.click(toggle);
+    expect(await screen.findByText('não salvou')).toBeInTheDocument();
+    expect(toggle).toBeChecked();
   });
 });

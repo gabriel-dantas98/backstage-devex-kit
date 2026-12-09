@@ -18,6 +18,7 @@ import { BotInfoPanel } from './BotInfoPanel';
 import { BotSidebar } from './BotSidebar';
 import { ChatThread } from './ChatThread';
 import { CreateBotDialog } from './CreateBotDialog';
+import { SideSheet } from './SideSheet';
 import './platform-bots.css';
 
 type Panel =
@@ -51,6 +52,8 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
   const [createPending, setCreatePending] = useState(false);
   const [createError, setCreateError] = useState<string>();
   const ticket = useRef(0);
+  const selectedIdRef = useRef(selectedId);
+  selectedIdRef.current = selectedId;
   const streamTimer = useRef<number>();
 
   const openBot = useCallback(
@@ -59,7 +62,9 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
       setSelectedId(botId);
       setPanel({ type: 'none' });
       setStreamingId(undefined);
+      setPendingSend(false);
       setNotice(undefined);
+      setInfoError(undefined);
       setMemoryQuery('');
       setThreadLoading(true);
       try {
@@ -157,12 +162,18 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
 
   const selected = bots.find(bot => bot.id === selectedId);
 
+  const stillOn = (botId: string, generation: number) =>
+    generation === ticket.current && selectedIdRef.current === botId;
+
   const send = async (text: string, attachments: ChatAttachmentInput[]) => {
-    if (!selectedId) return;
+    const botId = selectedIdRef.current;
+    if (!botId) return;
+    const generation = ticket.current;
     setPendingSend(true);
     setNotice(undefined);
     try {
-      const sent = await client.sendMessage(selectedId, { text, attachments });
+      const sent = await client.sendMessage(botId, { text, attachments });
+      if (!stillOn(botId, generation)) return;
       setMessages(current => [...current, sent.userMessage, sent.botMessage]);
       setStreamingId(sent.botMessage.id);
       if (streamTimer.current !== undefined) {
@@ -175,41 +186,58 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
         );
       }, 400);
     } catch (err) {
-      setNotice(messageOf(err));
+      if (stillOn(botId, generation)) setNotice(messageOf(err));
       throw err;
     } finally {
-      setPendingSend(false);
+      if (stillOn(botId, generation)) setPendingSend(false);
     }
   };
 
   const react = async (messageId: string, emoji: ReactionEmoji) => {
-    if (!selectedId) return;
+    const botId = selectedIdRef.current;
+    if (!botId) return;
+    const generation = ticket.current;
     try {
-      const updated = await client.toggleReaction(selectedId, messageId, emoji);
+      const updated = await client.toggleReaction(botId, messageId, emoji);
+      if (!stillOn(botId, generation)) return;
       setMessages(current =>
         current.map(message => (message.id === updated.id ? updated : message)),
       );
     } catch (err) {
-      setNotice(messageOf(err));
+      if (stillOn(botId, generation)) setNotice(messageOf(err));
     }
   };
 
   const removeMemory = async (memoryId: string) => {
-    if (!selectedId) return;
-    await client.deleteMemory(selectedId, memoryId);
-    setMemories(current => current.filter(memory => memory.id !== memoryId));
+    const botId = selectedIdRef.current;
+    if (!botId) return;
+    const generation = ticket.current;
+    try {
+      await client.deleteMemory(botId, memoryId);
+      if (!stillOn(botId, generation)) return;
+      setMemories(current => current.filter(memory => memory.id !== memoryId));
+      setInfoError(undefined);
+    } catch (err) {
+      if (stillOn(botId, generation)) setInfoError(messageOf(err));
+    }
   };
 
   const toggleRoutine = async (routineId: string, enabled: boolean) => {
-    if (!selectedId) return;
-    const updated = await client.setRoutineEnabled(
-      selectedId,
-      routineId,
-      enabled,
-    );
-    setRoutines(current =>
-      current.map(routine => (routine.id === updated.id ? updated : routine)),
-    );
+    const botId = selectedIdRef.current;
+    if (!botId) return;
+    const generation = ticket.current;
+    try {
+      const updated = await client.setRoutineEnabled(botId, routineId, enabled);
+      if (!stillOn(botId, generation)) return;
+      setRoutines(current =>
+        current.map(routine => (routine.id === updated.id ? updated : routine)),
+      );
+      setInfoError(undefined);
+    } catch (err) {
+      if (!stillOn(botId, generation)) return;
+      setRoutines(current => [...current]);
+      setInfoError(messageOf(err));
+    }
   };
 
   const create = async (input: CreateBotInput) => {
@@ -237,26 +265,32 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
         return null;
       case 'info':
         return selected ? (
-          <BotInfoPanel
-            bot={selected}
-            memories={memories}
-            routines={routines}
-            connections={connections}
-            memoryQuery={memoryQuery}
-            loading={infoLoading}
-            error={infoError}
-            onSearchMemory={setMemoryQuery}
-            onDeleteMemory={memoryId => {
-              void removeMemory(memoryId);
-            }}
-            onToggleRoutine={(routineId, enabled) => {
-              void toggleRoutine(routineId, enabled);
-            }}
-            onClose={closePanel}
-          />
+          <SideSheet label={selected.name} onClose={closePanel}>
+            <BotInfoPanel
+              bot={selected}
+              memories={memories}
+              routines={routines}
+              connections={connections}
+              memoryQuery={memoryQuery}
+              loading={infoLoading}
+              error={infoError}
+              onSearchMemory={setMemoryQuery}
+              onDeleteMemory={memoryId => {
+                void removeMemory(memoryId);
+              }}
+              onToggleRoutine={(routineId, enabled) => {
+                void toggleRoutine(routineId, enabled);
+              }}
+              onClose={closePanel}
+            />
+          </SideSheet>
         ) : null;
       case 'artifact':
-        return <ArtifactPanel artifact={panel.artifact} onClose={closePanel} />;
+        return (
+          <SideSheet label={panel.artifact.title} onClose={closePanel}>
+            <ArtifactPanel artifact={panel.artifact} onClose={closePanel} />
+          </SideSheet>
+        );
       default: {
         const exhaustive: never = panel;
         return exhaustive;

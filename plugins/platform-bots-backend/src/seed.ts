@@ -8,6 +8,23 @@ import type {
   PlatformBot,
 } from '@devex-kit/backstage-plugin-platform-bots-common';
 
+const DEV_PLACEMENT = { cluster: 'dev', namespace: 'platform-bots' } as const;
+
+const withRuntime = (bot: PlatformBot): PlatformBot => ({
+  ...bot,
+  modelConfig: { name: bot.model },
+  placement: { ...DEV_PLACEMENT },
+  toolSources: [
+    {
+      id: `${bot.id}-mcp`,
+      kind: 'mcp',
+      name: 'backstage',
+      serverKind: 'RemoteMCPServer',
+      toolNames: bot.tools.filter(tool => tool.enabled).map(tool => tool.id),
+    },
+  ],
+});
+
 export interface PlatformBotsSeed {
   bots: PlatformBot[];
   groups: BotGroup[];
@@ -401,5 +418,12 @@ export const createSeed = (): PlatformBotsSeed => {
     },
   ];
 
-  return { bots, groups, messages, memories, routines, connections };
+  return {
+    bots: bots.map(withRuntime),
+    groups,
+    messages,
+    memories,
+    routines,
+    connections,
+  };
 };
