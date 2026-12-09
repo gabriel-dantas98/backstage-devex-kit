@@ -12,6 +12,17 @@ describe('CicdTable', () => {
     expect(screen.queryByText('web / e2e')).not.toBeInTheDocument();
   });
 
+  it('reflects runs prop updates', () => {
+    const { rerender } = render(
+      <CicdTable runs={mockPipelineRuns.slice(0, 2)} pageSize={10} />,
+    );
+    expect(screen.getByText('api / build-and-test')).toBeInTheDocument();
+    expect(screen.queryByText('infra / plan')).not.toBeInTheDocument();
+
+    rerender(<CicdTable runs={[]} pageSize={10} />);
+    expect(screen.getByText('No pipeline runs found')).toBeInTheDocument();
+  });
+
   it('filters by search', async () => {
     render(<CicdTable pageSize={10} />);
     await userEvent.type(screen.getByRole('searchbox'), 'infra');
