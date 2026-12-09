@@ -1,4 +1,4 @@
-# @devexkit/backstage-plugin-ui-kit
+# @devex-kit/backstage-plugin-ui-kit
 
 UI kit for Backstage built on `@backstage/ui` (React Aria + `--bui-*` tokens, no Tailwind).
 

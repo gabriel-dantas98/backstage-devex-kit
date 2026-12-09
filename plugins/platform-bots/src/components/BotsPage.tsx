@@ -8,7 +8,7 @@ import { Text } from '@backstage/ui';
 import type {
   ListBotsResponse,
   PlatformBot,
-} from '@devexkit/backstage-plugin-platform-bots-common';
+} from '@devex-kit/backstage-plugin-platform-bots-common';
 import { BotsList } from './BotsList';
 
 export const BotsPage = () => {

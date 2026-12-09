@@ -3067,9 +3067,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@devexkit/backstage-plugin-platform-bots-backend@workspace:plugins/platform-bots-backend":
+"@devex-kit/backstage-plugin-platform-bots-backend@workspace:plugins/platform-bots-backend":
   version: 0.0.0-use.local
-  resolution: "@devexkit/backstage-plugin-platform-bots-backend@workspace:plugins/platform-bots-backend"
+  resolution: "@devex-kit/backstage-plugin-platform-bots-backend@workspace:plugins/platform-bots-backend"
   dependencies:
     "@backstage/backend-defaults": "npm:^0.19.1"
     "@backstage/backend-plugin-api": "npm:^1.12.0"
@@ -3078,7 +3078,7 @@ __metadata:
     "@backstage/errors": "npm:^1.4.0"
     "@backstage/plugin-auth-backend": "npm:^0.31.1"
     "@backstage/plugin-auth-backend-module-guest-provider": "npm:^0.2.25"
-    "@devexkit/backstage-plugin-platform-bots-common": "workspace:^"
+    "@devex-kit/backstage-plugin-platform-bots-common": "workspace:^"
     "@types/express": "npm:^4.17.21"
     "@types/supertest": "npm:^7.2.1"
     express: "npm:^4.22.3"
@@ -3086,24 +3086,24 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@devexkit/backstage-plugin-platform-bots-common@workspace:^, @devexkit/backstage-plugin-platform-bots-common@workspace:plugins/platform-bots-common":
+"@devex-kit/backstage-plugin-platform-bots-common@workspace:^, @devex-kit/backstage-plugin-platform-bots-common@workspace:plugins/platform-bots-common":
   version: 0.0.0-use.local
-  resolution: "@devexkit/backstage-plugin-platform-bots-common@workspace:plugins/platform-bots-common"
+  resolution: "@devex-kit/backstage-plugin-platform-bots-common@workspace:plugins/platform-bots-common"
   dependencies:
     "@backstage/cli": "npm:^0.36.8"
   languageName: unknown
   linkType: soft
 
-"@devexkit/backstage-plugin-platform-bots@workspace:plugins/platform-bots":
+"@devex-kit/backstage-plugin-platform-bots@workspace:plugins/platform-bots":
   version: 0.0.0-use.local
-  resolution: "@devexkit/backstage-plugin-platform-bots@workspace:plugins/platform-bots"
+  resolution: "@devex-kit/backstage-plugin-platform-bots@workspace:plugins/platform-bots"
   dependencies:
     "@backstage/cli": "npm:^0.36.8"
     "@backstage/frontend-defaults": "npm:^0.5.8"
     "@backstage/frontend-plugin-api": "npm:^1.0.0"
     "@backstage/plugin-auth": "npm:^0.1.14"
     "@backstage/ui": "npm:^0.20.0"
-    "@devexkit/backstage-plugin-platform-bots-common": "workspace:^"
+    "@devex-kit/backstage-plugin-platform-bots-common": "workspace:^"
     "@testing-library/dom": "npm:^9.0.0"
     "@testing-library/jest-dom": "npm:^6.0.0"
     "@testing-library/react": "npm:^14.0.0"
@@ -3119,9 +3119,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@devexkit/backstage-plugin-ui-kit@workspace:plugins/ui-kit":
+"@devex-kit/backstage-plugin-ui-kit@workspace:plugins/ui-kit":
   version: 0.0.0-use.local
-  resolution: "@devexkit/backstage-plugin-ui-kit@workspace:plugins/ui-kit"
+  resolution: "@devex-kit/backstage-plugin-ui-kit@workspace:plugins/ui-kit"
   dependencies:
     "@backstage/cli": "npm:^0.36.8"
     "@backstage/frontend-defaults": "npm:^0.5.8"
@@ -9033,6 +9033,25 @@ __metadata:
   checksum: 10c0/7c6c5999977609199029449f7a36b914bfee55195ba092eaae97e4856233a748c50bbc61c4934b10173e8208cb9f1fdc2f8232a8cece0e998f01af38c008541b
   languageName: node
   linkType: hard
+
+"backstage-devex-kit@workspace:.":
+  version: 0.0.0-use.local
+  resolution: "backstage-devex-kit@workspace:."
+  dependencies:
+    "@backstage/cli": "npm:^0.36.8"
+    "@backstage/cli-defaults": "npm:^0.1.8"
+    "@changesets/cli": "npm:^3.1.0"
+    "@jest/environment-jsdom-abstract": "npm:^30.5.0"
+    "@playwright/test": "npm:^1.32.3"
+    "@types/jest": "npm:^30.0.0"
+    concurrently: "npm:^9.0.0"
+    jest: "npm:^30.5.0"
+    jsdom: "npm:^27.1.0"
+    prettier: "npm:^2.3.2"
+    shadcn: "npm:^4.24.1"
+    typescript: "npm:~5.9.0"
+  languageName: unknown
+  linkType: soft
 
 "bail@npm:^2.0.0":
   version: 2.0.2
@@ -20965,25 +20984,6 @@ __metadata:
   checksum: 10c0/963980cf8d8437accce397c6c070584dc1e37e08248c5158420271adfbe11ef8b8c2bfbeffc5c767a41b2660e13cfdfbbf435aa3e9736e55ddcf844416e9e1d2
   languageName: node
   linkType: hard
-
-"root@workspace:.":
-  version: 0.0.0-use.local
-  resolution: "root@workspace:."
-  dependencies:
-    "@backstage/cli": "npm:^0.36.8"
-    "@backstage/cli-defaults": "npm:^0.1.8"
-    "@changesets/cli": "npm:^3.1.0"
-    "@jest/environment-jsdom-abstract": "npm:^30.5.0"
-    "@playwright/test": "npm:^1.32.3"
-    "@types/jest": "npm:^30.0.0"
-    concurrently: "npm:^9.0.0"
-    jest: "npm:^30.5.0"
-    jsdom: "npm:^27.1.0"
-    prettier: "npm:^2.3.2"
-    shadcn: "npm:^4.24.1"
-    typescript: "npm:~5.9.0"
-  languageName: unknown
-  linkType: soft
 
 "rtl-css-js@npm:^1.16.1":
   version: 1.16.1

@@ -1,11 +1,11 @@
-# devexkit (provisional name)
+# backstage-devex-kit
 
 Plugin pack **for Backstage**. Not affiliated with or endorsed by the Backstage project or the Linux Foundation.
 
-| package                                                              | role                                                                                                                               |
-| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `@devexkit/backstage-plugin-ui-kit`                                  | UI blocks on top of `@backstage/ui` (CI/CD table, homepage widgets); also distributed as a shadcn-style registry (`registry.json`) |
-| `@devexkit/backstage-plugin-platform-bots` (+ `-backend`, `-common`) | Platform Bots (skeleton)                                                                                                           |
+| package                                                               | role                                                                                                                               |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `@devex-kit/backstage-plugin-ui-kit`                                  | UI blocks on top of `@backstage/ui` (CI/CD table, homepage widgets); also distributed as a shadcn-style registry (`registry.json`) |
+| `@devex-kit/backstage-plugin-platform-bots` (+ `-backend`, `-common`) | Platform Bots (skeleton)                                                                                                           |
 
 ## Develop
 

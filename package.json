@@ -1,5 +1,5 @@
 {
-  "name": "root",
+  "name": "backstage-devex-kit",
   "version": "1.0.0",
   "private": true,
   "engines": {
@@ -7,9 +7,9 @@
   },
   "scripts": {
     "dev": "concurrently \"yarn start\" \"yarn start-backend\"",
-    "start": "yarn workspace @devexkit/backstage-plugin-ui-kit start",
-    "start:bots": "yarn workspace @devexkit/backstage-plugin-platform-bots start",
-    "start-backend": "yarn workspace @devexkit/backstage-plugin-platform-bots-backend start",
+    "start": "yarn workspace @devex-kit/backstage-plugin-ui-kit start",
+    "start:bots": "yarn workspace @devex-kit/backstage-plugin-platform-bots start",
+    "start-backend": "yarn workspace @devex-kit/backstage-plugin-platform-bots-backend start",
     "build": "backstage-cli repo build --all",
     "tsc": "tsc",
     "tsc:full": "tsc --skipLibCheck false --incremental false",
@@ -50,5 +50,11 @@
     "@types/react-dom": "^18"
   },
   "prettier": "@backstage/cli/config/prettier",
-  "packageManager": "yarn@4.18.1"
+  "packageManager": "yarn@4.18.1",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/gabriel-dantas98/backstage-devex-kit",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gabriel-dantas98/backstage-devex-kit.git"
+  }
 }

@@ -1,8 +1,8 @@
 {
-  "name": "@devexkit/backstage-plugin-platform-bots",
+  "name": "@devex-kit/backstage-plugin-platform-bots",
   "version": "0.0.0",
   "description": "Platform Bots frontend plugin for Backstage",
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "main": "src/index.ts",
   "types": "src/index.ts",
   "publishConfig": {
@@ -14,9 +14,9 @@
     "role": "frontend-plugin",
     "pluginId": "platform-bots",
     "pluginPackages": [
-      "@devexkit/backstage-plugin-platform-bots",
-      "@devexkit/backstage-plugin-platform-bots-backend",
-      "@devexkit/backstage-plugin-platform-bots-common"
+      "@devex-kit/backstage-plugin-platform-bots",
+      "@devex-kit/backstage-plugin-platform-bots-backend",
+      "@devex-kit/backstage-plugin-platform-bots-common"
     ]
   },
   "sideEffects": false,
@@ -32,7 +32,7 @@
   "dependencies": {
     "@backstage/frontend-plugin-api": "^1.0.0",
     "@backstage/ui": "^0.20.0",
-    "@devexkit/backstage-plugin-platform-bots-common": "workspace:^"
+    "@devex-kit/backstage-plugin-platform-bots-common": "workspace:^"
   },
   "peerDependencies": {
     "react": "^18.0.2",
@@ -54,5 +54,11 @@
   },
   "files": [
     "dist"
-  ]
+  ],
+  "homepage": "https://github.com/gabriel-dantas98/backstage-devex-kit",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gabriel-dantas98/backstage-devex-kit.git",
+    "directory": "plugins/platform-bots"
+  }
 }

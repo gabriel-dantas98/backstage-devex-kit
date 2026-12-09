@@ -18,3 +18,6 @@ playwright-report/
 test-results/
 public/r/
 .DS_Store
+.tools/
+.yarn/cache/
+.yarn/install-state.gz

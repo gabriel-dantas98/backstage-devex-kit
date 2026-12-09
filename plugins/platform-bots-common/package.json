@@ -1,8 +1,8 @@
 {
-  "name": "@devexkit/backstage-plugin-platform-bots-common",
+  "name": "@devex-kit/backstage-plugin-platform-bots-common",
   "version": "0.0.0",
   "description": "Shared types for Platform Bots",
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "main": "src/index.ts",
   "types": "src/index.ts",
   "publishConfig": {
@@ -15,9 +15,9 @@
     "role": "common-library",
     "pluginId": "platform-bots",
     "pluginPackages": [
-      "@devexkit/backstage-plugin-platform-bots",
-      "@devexkit/backstage-plugin-platform-bots-backend",
-      "@devexkit/backstage-plugin-platform-bots-common"
+      "@devex-kit/backstage-plugin-platform-bots",
+      "@devex-kit/backstage-plugin-platform-bots-backend",
+      "@devex-kit/backstage-plugin-platform-bots-common"
     ]
   },
   "sideEffects": false,
@@ -34,5 +34,11 @@
   },
   "files": [
     "dist"
-  ]
+  ],
+  "homepage": "https://github.com/gabriel-dantas98/backstage-devex-kit",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gabriel-dantas98/backstage-devex-kit.git",
+    "directory": "plugins/platform-bots-common"
+  }
 }

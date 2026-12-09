@@ -1,6 +1,6 @@
 import { Badge, Cell, CellText, Table, Text } from '@backstage/ui';
 import type { ColumnConfig } from '@backstage/ui';
-import type { PlatformBot } from '@devexkit/backstage-plugin-platform-bots-common';
+import type { PlatformBot } from '@devex-kit/backstage-plugin-platform-bots-common';
 
 const columns: readonly ColumnConfig<PlatformBot>[] = [
   {

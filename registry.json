@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
-  "name": "devexkit",
-  "homepage": "https://example.invalid/devexkit",
+  "name": "devex-kit",
+  "homepage": "https://github.com/gabriel-dantas98/backstage-devex-kit",
   "items": [
     {
       "name": "cicd-table",
@@ -13,17 +13,17 @@
         {
           "path": "plugins/ui-kit/src/blocks/cicd-table/cicd-table.tsx",
           "type": "registry:file",
-          "target": "~/src/components/devexkit/cicd-table/cicd-table.tsx"
+          "target": "~/src/components/devex-kit/cicd-table/cicd-table.tsx"
         },
         {
           "path": "plugins/ui-kit/src/blocks/cicd-table/mock-pipelines.ts",
           "type": "registry:file",
-          "target": "~/src/components/devexkit/cicd-table/mock-pipelines.ts"
+          "target": "~/src/components/devex-kit/cicd-table/mock-pipelines.ts"
         },
         {
           "path": "plugins/ui-kit/src/blocks/cicd-table/cicd-table.css",
           "type": "registry:file",
-          "target": "~/src/components/devexkit/cicd-table/cicd-table.css"
+          "target": "~/src/components/devex-kit/cicd-table/cicd-table.css"
         }
       ]
     },
@@ -33,12 +33,12 @@
       "title": "Pipelines homepage widget",
       "description": "HomePageWidgetBlueprint widget for @backstage/plugin-home with a recent pipelines summary. Depends on cicd-table.",
       "dependencies": ["@backstage/ui", "@backstage/plugin-home-react"],
-      "registryDependencies": ["@devexkit/cicd-table"],
+      "registryDependencies": ["@devex-kit/cicd-table"],
       "files": [
         {
           "path": "plugins/ui-kit/src/blocks/pipelines-widget/pipelines-widget.tsx",
           "type": "registry:file",
-          "target": "~/src/components/devexkit/pipelines-widget/pipelines-widget.tsx"
+          "target": "~/src/components/devex-kit/pipelines-widget/pipelines-widget.tsx"
         }
       ]
     }

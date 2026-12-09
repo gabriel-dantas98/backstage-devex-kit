@@ -4,7 +4,7 @@ import { NotFoundError } from '@backstage/errors';
 import type {
   ListBotsResponse,
   PlatformBot,
-} from '@devexkit/backstage-plugin-platform-bots-common';
+} from '@devex-kit/backstage-plugin-platform-bots-common';
 
 const seedBots = (): PlatformBot[] => [
   {

@@ -1,9 +1,9 @@
 app:
-  title: devexkit dev app
+  title: devex-kit dev app
   baseUrl: http://localhost:3000
 
 organization:
-  name: devexkit
+  name: devex-kit
 
 backend:
   baseUrl: http://localhost:7007

@@ -38,9 +38,9 @@ export const PipelinesSummary = ({
 
 /** Add to a home frontend module: createFrontendModule({ pluginId: 'home', extensions: [pipelinesWidget] }) */
 export const pipelinesWidget = HomePageWidgetBlueprint.make({
-  name: 'devexkit-pipelines',
+  name: 'devex-kit-pipelines',
   params: {
-    name: 'DevexkitPipelines',
+    name: 'Devex-KitPipelines',
     title: 'Recent pipelines',
     description: 'Latest CI/CD runs with status (mock data by default)',
     components: async () => ({

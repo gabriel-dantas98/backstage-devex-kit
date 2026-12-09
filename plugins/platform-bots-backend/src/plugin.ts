@@ -2,7 +2,7 @@ import {
   coreServices,
   createBackendPlugin,
 } from '@backstage/backend-plugin-api';
-import { PLATFORM_BOTS_PLUGIN_ID } from '@devexkit/backstage-plugin-platform-bots-common';
+import { PLATFORM_BOTS_PLUGIN_ID } from '@devex-kit/backstage-plugin-platform-bots-common';
 import { createRouter } from './router';
 
 export const platformBotsPlugin = createBackendPlugin({
