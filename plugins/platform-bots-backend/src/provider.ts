@@ -3,6 +3,7 @@ import type {
   BotRoutine,
   ChatMessage,
   CreateBotInput,
+  ReactionEmoji,
   ListBotsResponse,
   ListConnectionsResponse,
   ListMemoryResponse,
@@ -30,7 +31,7 @@ export interface BotsProvider {
   toggleReaction(
     botId: string,
     messageId: string,
-    emoji: string,
+    emoji: ReactionEmoji,
   ): Promise<ChatMessage>;
   markRead(botId: string): Promise<PlatformBot>;
   listMemory(botId: string, query?: string): Promise<ListMemoryResponse>;

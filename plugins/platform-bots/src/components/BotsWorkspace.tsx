@@ -59,6 +59,7 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
   const selectedIdRef = useRef(selectedId);
   selectedIdRef.current = selectedId;
   const threads = useRef(new Map<string, ChatMessage[]>());
+  const pendingByBot = useRef(new Set<string>());
   const streamTimer = useRef<number>();
 
   const openBot = useCallback(
@@ -67,7 +68,7 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
       setSelectedId(botId);
       setPanel({ type: 'none' });
       setStreamingId(undefined);
-      setPendingSend(false);
+      setPendingSend(pendingByBot.current.has(botId));
       setNotice(undefined);
       setInfoError(undefined);
       setMemoryQuery('');
@@ -181,6 +182,7 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
   const send = async (text: string, attachments: ChatAttachmentInput[]) => {
     const botId = selectedIdRef.current;
     if (!botId) return;
+    pendingByBot.current.add(botId);
     setPendingSend(true);
     setNotice(undefined);
     try {
@@ -205,6 +207,7 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
       if (selectedIdRef.current === botId) setNotice(messageOf(err));
       throw err;
     } finally {
+      pendingByBot.current.delete(botId);
       if (selectedIdRef.current === botId) setPendingSend(false);
     }
   };

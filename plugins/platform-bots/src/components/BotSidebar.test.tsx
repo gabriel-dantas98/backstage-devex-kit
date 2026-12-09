@@ -46,7 +46,7 @@ describe('BotSidebar', () => {
 
     expect(screen.getByText('Entrega')).toBeInTheDocument();
     expect(screen.getByText('Release')).toBeInTheDocument();
-    expect(screen.getByText('2')).toBeInTheDocument();
+    expect(screen.getByText('2')).toHaveAttribute('aria-hidden', 'true');
 
     await userEvent.click(screen.getByTestId('bot-cost-bot'));
     expect(onSelect).toHaveBeenCalledWith('cost-bot');

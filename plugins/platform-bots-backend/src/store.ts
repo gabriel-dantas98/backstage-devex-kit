@@ -192,7 +192,7 @@ export class PlatformBotsStore implements BotsProvider {
   async toggleReaction(
     botId: string,
     messageId: string,
-    emoji: string,
+    emoji: ReactionEmoji,
   ): Promise<ChatMessage> {
     await this.getBot(botId);
     if (!isReactionEmoji(emoji)) {

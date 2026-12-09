@@ -1,9 +1,10 @@
 import express from 'express';
 import type { LoggerService } from '@backstage/backend-plugin-api';
 import { InputError } from '@backstage/errors';
-import type {
-  BotAttachmentInput,
-  CreateBotInput,
+import {
+  isReactionEmoji,
+  type BotAttachmentInput,
+  type CreateBotInput,
 } from '@devex-kit/backstage-plugin-platform-bots-common';
 import type { NextFunction, Request, Response } from 'express';
 import type { BotsProvider } from './provider';
@@ -135,6 +136,9 @@ export async function createRouter(
     settle(async (req, res) => {
       const body = asRecord(req.body);
       const emoji = typeof body.emoji === 'string' ? body.emoji : '';
+      if (!isReactionEmoji(emoji)) {
+        throw new InputError('Reação não suportada.');
+      }
       const message = await store.toggleReaction(
         idOf(req.params.id, 'Bot'),
         idOf(req.params.messageId, 'Mensagem'),

@@ -109,7 +109,9 @@ export const BotSidebar = ({
                           </span>
                         </span>
                         {bot.unreadCount > 0 ? (
-                          <Badge size="small">{unread}</Badge>
+                          <Badge size="small" aria-hidden="true">
+                            {unread}
+                          </Badge>
                         ) : null}
                       </button>
                     </li>
