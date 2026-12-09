@@ -59,6 +59,7 @@ export const CreateBotDialog = ({
       onOpenChange={onOpenChange}
       isDismissable
       width={480}
+      className="pb-create-dialog"
     >
       <form
         data-testid="create-bot-dialog"

@@ -4,6 +4,7 @@ import type {
   ChatArtifact,
 } from '@devex-kit/backstage-plugin-platform-bots-common';
 import { IconClose } from './icons';
+import { useDrawerFocus } from './useDrawerFocus';
 
 const MarkdownView = ({ body }: { body: string }) => (
   <div className="pb-md">
@@ -49,32 +50,37 @@ export const ArtifactPanel = ({
 }: {
   artifact: ChatArtifact;
   onClose: () => void;
-}) => (
-  <aside
-    className="pb-drawer"
-    data-testid="artifact-panel"
-    aria-label={artifact.title}
-  >
-    <header className="pb-drawer-head">
-      <div>
-        <Text as="h2" variant="title-small" weight="bold">
-          {artifact.title}
-        </Text>
-        <Text as="p" variant="body-x-small" color="secondary">
-          {artifact.kind === 'code'
-            ? artifact.language ?? 'código'
-            : 'Pré-visualização'}
-        </Text>
+}) => {
+  const panelRef = useDrawerFocus(onClose);
+  return (
+    <aside
+      ref={panelRef}
+      className="pb-drawer"
+      data-testid="artifact-panel"
+      aria-label={artifact.title}
+      tabIndex={-1}
+    >
+      <header className="pb-drawer-head">
+        <div>
+          <Text as="h2" variant="title-small" weight="bold">
+            {artifact.title}
+          </Text>
+          <Text as="p" variant="body-x-small" color="secondary">
+            {artifact.kind === 'code'
+              ? artifact.language ?? 'código'
+              : 'Pré-visualização'}
+          </Text>
+        </div>
+        <ButtonIcon
+          variant="tertiary"
+          icon={<IconClose />}
+          aria-label="Fechar"
+          onPress={onClose}
+        />
+      </header>
+      <div className="pb-drawer-body">
+        <ArtifactBody artifact={artifact} />
       </div>
-      <ButtonIcon
-        variant="tertiary"
-        icon={<IconClose />}
-        aria-label="Fechar"
-        onPress={onClose}
-      />
-    </header>
-    <div className="pb-drawer-body">
-      <ArtifactBody artifact={artifact} />
-    </div>
-  </aside>
-);
+    </aside>
+  );
+};

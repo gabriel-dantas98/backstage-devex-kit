@@ -92,13 +92,17 @@ export interface BotPlacement {
   namespace: string;
 }
 
-export const BOT_TOOL_SOURCE_KINDS = ['mcp', 'agent'] as const;
+export const BOT_TOOL_SOURCE_KINDS = ['mcp', 'subAgent'] as const;
 export type BotToolSourceKind = (typeof BOT_TOOL_SOURCE_KINDS)[number];
 
 /**
- * One kagent ToolBinding.
- * `mcp` is an MCP server. `agent` is a sub-agent reached over A2A.
- * An empty `toolNames` list means every tool on that server.
+ * One kagent 1.0 (api.kagent.dev/v1alpha3) ToolBinding.
+ * `mcp` selects tools from an MCP server.
+ * `subAgent` names an AgentTemplate. The parent's runtime compiles that
+ * template in; it is not a separate A2A call.
+ * `namespace`, when set, is the only namespace the reference may use.
+ * Omitted means the agent's own namespace.
+ * An empty `toolNames` list means every tool on that MCP server.
  */
 export interface BotToolSource {
   id: string;
@@ -154,6 +158,9 @@ export interface ChatAttachmentInput {
   name: string;
   mediaType: string;
 }
+
+/** Alias used by BotsProvider. Same shape as a chat upload. */
+export type BotAttachmentInput = ChatAttachmentInput;
 
 export interface MessageReaction {
   emoji: ReactionEmoji;

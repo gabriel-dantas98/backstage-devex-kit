@@ -134,7 +134,7 @@ describe('BotsWorkspace', () => {
     expect(panel).toHaveTextContent('Instruções');
     expect(panel).toHaveTextContent('sexta');
     expect(await screen.findByText(/promote na sexta/)).toBeInTheDocument();
-    expect(document.activeElement?.closest('[role="dialog"]')).toBeTruthy();
+    expect(panel).toHaveFocus();
 
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByTestId('bot-info-panel')).not.toBeInTheDocument();
@@ -208,6 +208,76 @@ describe('BotsWorkspace', () => {
       await Promise.resolve();
     });
     expect(screen.queryByText(/vazou/)).not.toBeInTheDocument();
+  });
+
+  it('keeps the reply if you leave and come back before it arrives', async () => {
+    let resolveSend: (value: SendMessageResponse) => void = () => undefined;
+    const custo: PlatformBot = {
+      ...deploy,
+      id: 'cost-bot',
+      name: 'Custo',
+      role: 'FinOps',
+      groupId: 'finops',
+    };
+    const api: PlatformBotsApi = {
+      ...client,
+      listWorkspace: async () => ({
+        items: [deploy, custo],
+        groups: [
+          { id: 'entrega', name: 'Entrega' },
+          { id: 'finops', name: 'FinOps' },
+        ],
+      }),
+      listMessages: async id => ({
+        items: id === 'deploy-bot' ? thread : [],
+      }),
+      markRead: async id => (id === 'cost-bot' ? custo : deploy),
+      sendMessage: () =>
+        new Promise(resolve => {
+          resolveSend = resolve;
+        }),
+    };
+    render(<BotsWorkspace client={api} />);
+    expect(await screen.findByText('Criou o relatório')).toBeInTheDocument();
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Mensagem' }),
+      'ping',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar' }));
+    await userEvent.click(screen.getByTestId('bot-cost-bot'));
+    await userEvent.click(screen.getByTestId('bot-deploy-bot'));
+    expect(await screen.findByText('Criou o relatório')).toBeInTheDocument();
+    expect(screen.queryByText(/de volta/)).not.toBeInTheDocument();
+
+    const late: SendMessageResponse = {
+      userMessage: {
+        id: 'u-back',
+        botId: 'deploy-bot',
+        author: 'user',
+        text: 'ping',
+        createdAt: '2026-12-09T00:00:00.000Z',
+        attachments: [],
+        reactions: [],
+        activity: [],
+        artifacts: [],
+      },
+      botMessage: {
+        id: 'b-back',
+        botId: 'deploy-bot',
+        author: 'bot',
+        text: 'Registrei o pedido. de volta',
+        createdAt: '2026-12-09T00:00:01.000Z',
+        attachments: [],
+        reactions: [],
+        activity: [],
+        artifacts: [],
+      },
+    };
+    await act(async () => {
+      resolveSend(late);
+      await Promise.resolve();
+    });
+    expect(await screen.findByText(/de volta/)).toBeInTheDocument();
   });
 
   it('keeps the draft and shows the error when send fails', async () => {

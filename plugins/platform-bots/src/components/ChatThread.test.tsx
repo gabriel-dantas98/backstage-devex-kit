@@ -94,7 +94,7 @@ describe('ChatThread', () => {
     expect(onOpenArtifact).toHaveBeenCalledWith(messages[1]?.artifacts[0]);
 
     await userEvent.click(
-      screen.getByRole('button', { name: 'Reagir com 👍' }),
+      screen.getByRole('button', { name: /Reagir com 👍/ }),
     );
     expect(onReact).toHaveBeenCalledWith('m2', '👍');
 

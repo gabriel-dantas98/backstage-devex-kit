@@ -1,4 +1,5 @@
 import type {
+  BotAttachmentInput,
   BotRoutine,
   ChatMessage,
   CreateBotInput,
@@ -12,30 +13,33 @@ import type {
 } from '@devex-kit/backstage-plugin-platform-bots-common';
 
 /**
- * Runtime behind the HTTP routes.
- * `PlatformBotsStore` is the dev mock. A future `KagentProvider` talks to
- * Agent CRs through `@backstage/plugin-kubernetes-node` and streams turns
- * over A2A. Both implement this interface; the router does not care which.
+ * Runtime behind the HTTP routes. Every method is async so a KagentProvider
+ * can await the Kubernetes API and A2A without a second interface.
+ * `PlatformBotsStore` is the dev mock. Do not ship it.
  */
 export interface BotsProvider {
-  listWorkspace(): ListBotsResponse;
-  getBot(id: string): PlatformBot;
-  createBot(input: CreateBotInput): PlatformBot;
-  listMessages(botId: string): ListMessagesResponse;
+  listWorkspace(): Promise<ListBotsResponse>;
+  getBot(id: string): Promise<PlatformBot>;
+  createBot(input: CreateBotInput): Promise<PlatformBot>;
+  listMessages(botId: string): Promise<ListMessagesResponse>;
   sendMessage(
     botId: string,
-    text: unknown,
-    attachments: unknown,
-  ): SendMessageResponse;
-  toggleReaction(botId: string, messageId: string, emoji: unknown): ChatMessage;
-  markRead(botId: string): PlatformBot;
-  listMemory(botId: string, query?: string): ListMemoryResponse;
-  deleteMemory(botId: string, memoryId: string): void;
-  listRoutines(botId: string): ListRoutinesResponse;
+    text: string,
+    attachments: BotAttachmentInput[],
+  ): Promise<SendMessageResponse>;
+  toggleReaction(
+    botId: string,
+    messageId: string,
+    emoji: string,
+  ): Promise<ChatMessage>;
+  markRead(botId: string): Promise<PlatformBot>;
+  listMemory(botId: string, query?: string): Promise<ListMemoryResponse>;
+  deleteMemory(botId: string, memoryId: string): Promise<void>;
+  listRoutines(botId: string): Promise<ListRoutinesResponse>;
   setRoutineEnabled(
     botId: string,
     routineId: string,
-    enabled: unknown,
-  ): BotRoutine;
-  listConnections(botId: string): ListConnectionsResponse;
+    enabled: boolean,
+  ): Promise<BotRoutine>;
+  listConnections(botId: string): Promise<ListConnectionsResponse>;
 }

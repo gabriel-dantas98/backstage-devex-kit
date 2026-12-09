@@ -6,6 +6,7 @@ import {
   isReactionEmoji,
 } from '@devex-kit/backstage-plugin-platform-bots-common';
 import type {
+  BotAttachmentInput,
   BotConnection,
   BotGroup,
   BotMemory,
@@ -96,17 +97,17 @@ export class PlatformBotsStore implements BotsProvider {
     this.connections = seed.connections;
   }
 
-  listWorkspace(): ListBotsResponse {
+  async listWorkspace(): Promise<ListBotsResponse> {
     return { items: clone(this.bots), groups: clone(this.groups) };
   }
 
-  getBot(id: string): PlatformBot {
+  async getBot(id: string): Promise<PlatformBot> {
     const bot = this.bots.find(item => item.id === id);
     if (!bot) throw new NotFoundError(`Bot ${id} not found`);
     return clone(bot);
   }
 
-  createBot(input: CreateBotInput): PlatformBot {
+  async createBot(input: CreateBotInput): Promise<PlatformBot> {
     const name = requireText(input.name, 'Nome', LIMIT.name);
     const role = requireText(input.role, 'Cargo', LIMIT.role);
     const instructions = requireText(
@@ -146,21 +147,21 @@ export class PlatformBotsStore implements BotsProvider {
     return clone(bot);
   }
 
-  listMessages(botId: string): ListMessagesResponse {
-    this.getBot(botId);
+  async listMessages(botId: string): Promise<ListMessagesResponse> {
+    await this.getBot(botId);
     return {
       items: clone(this.messages.filter(message => message.botId === botId)),
     };
   }
 
-  sendMessage(
+  async sendMessage(
     botId: string,
-    text: unknown,
-    attachments: unknown,
-  ): SendMessageResponse {
+    text: string,
+    attachments: BotAttachmentInput[],
+  ): Promise<SendMessageResponse> {
     const bot = this.bots.find(item => item.id === botId);
     if (!bot) throw new NotFoundError(`Bot ${botId} not found`);
-    const body = typeof text === 'string' ? text.trim() : '';
+    const body = text.trim();
     const files = this.normalizeAttachments(attachments);
     if (!body && files.length === 0) {
       throw new InputError('Mensagem vazia.');
@@ -188,12 +189,12 @@ export class PlatformBotsStore implements BotsProvider {
     return { userMessage: clone(userMessage), botMessage: clone(botMessage) };
   }
 
-  toggleReaction(
+  async toggleReaction(
     botId: string,
     messageId: string,
-    emoji: unknown,
-  ): ChatMessage {
-    this.getBot(botId);
+    emoji: string,
+  ): Promise<ChatMessage> {
+    await this.getBot(botId);
     if (!isReactionEmoji(emoji)) {
       throw new InputError('Reação não suportada.');
     }
@@ -205,15 +206,15 @@ export class PlatformBotsStore implements BotsProvider {
     return clone(message);
   }
 
-  markRead(botId: string): PlatformBot {
+  async markRead(botId: string): Promise<PlatformBot> {
     const bot = this.bots.find(item => item.id === botId);
     if (!bot) throw new NotFoundError(`Bot ${botId} not found`);
     bot.unreadCount = 0;
     return clone(bot);
   }
 
-  listMemory(botId: string, query?: string): ListMemoryResponse {
-    this.getBot(botId);
+  async listMemory(botId: string, query?: string): Promise<ListMemoryResponse> {
+    await this.getBot(botId);
     const q = query?.trim().toLowerCase() ?? '';
     const items = this.memories.filter(memory => {
       if (memory.botId !== botId) return false;
@@ -222,8 +223,8 @@ export class PlatformBotsStore implements BotsProvider {
     return { items: clone(items) };
   }
 
-  deleteMemory(botId: string, memoryId: string): void {
-    this.getBot(botId);
+  async deleteMemory(botId: string, memoryId: string): Promise<void> {
+    await this.getBot(botId);
     const index = this.memories.findIndex(
       memory => memory.id === memoryId && memory.botId === botId,
     );
@@ -231,22 +232,19 @@ export class PlatformBotsStore implements BotsProvider {
     this.memories.splice(index, 1);
   }
 
-  listRoutines(botId: string): ListRoutinesResponse {
-    this.getBot(botId);
+  async listRoutines(botId: string): Promise<ListRoutinesResponse> {
+    await this.getBot(botId);
     return {
       items: clone(this.routines.filter(routine => routine.botId === botId)),
     };
   }
 
-  setRoutineEnabled(
+  async setRoutineEnabled(
     botId: string,
     routineId: string,
-    enabled: unknown,
-  ): BotRoutine {
-    this.getBot(botId);
-    if (typeof enabled !== 'boolean') {
-      throw new InputError('enabled precisa ser boolean.');
-    }
+    enabled: boolean,
+  ): Promise<BotRoutine> {
+    await this.getBot(botId);
     const routine = this.routines.find(
       item => item.id === routineId && item.botId === botId,
     );
@@ -255,8 +253,8 @@ export class PlatformBotsStore implements BotsProvider {
     return clone(routine);
   }
 
-  listConnections(botId: string): ListConnectionsResponse {
-    this.getBot(botId);
+  async listConnections(botId: string): Promise<ListConnectionsResponse> {
+    await this.getBot(botId);
     return {
       items: clone(
         this.connections.filter(connection => connection.botId === botId),
@@ -285,11 +283,9 @@ export class PlatformBotsStore implements BotsProvider {
     };
   }
 
-  private normalizeAttachments(attachments: unknown): ChatAttachment[] {
-    if (attachments === undefined) return [];
-    if (!Array.isArray(attachments)) {
-      throw new InputError('Anexos inválidos.');
-    }
+  private normalizeAttachments(
+    attachments: BotAttachmentInput[],
+  ): ChatAttachment[] {
     if (attachments.length > 4) {
       throw new InputError('No máximo 4 anexos.');
     }

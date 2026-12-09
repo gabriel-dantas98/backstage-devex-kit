@@ -29,7 +29,7 @@ export const BotSidebar = ({
     <aside className="pb-sidebar" data-testid="bot-sidebar">
       <div className="pb-side-head">
         <div className="pb-side-title">
-          <Text as="p" variant="title-small" weight="bold">
+          <Text as="h1" variant="title-small" weight="bold">
             Platform Bots
           </Text>
           <Text as="p" variant="body-x-small" color="secondary">
@@ -77,13 +77,6 @@ export const BotSidebar = ({
                         data-testid={`bot-${bot.id}`}
                         data-selected={selected ? 'true' : 'false'}
                         aria-current={selected ? 'true' : undefined}
-                        aria-label={`${bot.name}, ${bot.role}, ${statusLabel(
-                          bot.status,
-                        )}${
-                          bot.unreadCount > 0
-                            ? `, ${bot.unreadCount} não lidas`
-                            : ''
-                        }`}
                         onClick={() => onSelect(bot.id)}
                       >
                         <BotAvatar
@@ -108,6 +101,12 @@ export const BotSidebar = ({
                           >
                             {bot.role}
                           </Text>
+                          <span className="pb-sr">
+                            {statusLabel(bot.status)}
+                            {bot.unreadCount > 0
+                              ? `, ${bot.unreadCount} não lidas`
+                              : ''}
+                          </span>
                         </span>
                         {bot.unreadCount > 0 ? (
                           <Badge size="small">{unread}</Badge>

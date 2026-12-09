@@ -1,14 +1,26 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+import { expectNoSeriousA11yViolations } from './a11y';
 import { loginAsGuest } from './utils';
+
+const openBots = async (page: Page) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/platform-bots');
+  await loginAsGuest(page);
+  await expect(page.getByTestId('bot-deploy-bot')).toBeVisible();
+};
+
+const setTheme = async (page: Page, mode: 'light' | 'dark') => {
+  await page.evaluate(next => {
+    document.body.setAttribute('data-theme-mode', next);
+    document.documentElement.setAttribute('data-theme-mode', next);
+  }, mode);
+  await expect(page.locator('body')).toHaveAttribute('data-theme-mode', mode);
+};
 
 test('opens a bot, sends a message, shows activity and the info panel', async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/platform-bots');
-  await loginAsGuest(page);
-
-  await expect(page.getByTestId('bot-deploy-bot')).toBeVisible();
+  await openBots(page);
   await page.getByTestId('bot-deploy-bot').click();
 
   await expect(page.getByTestId('activity-stream').first()).toBeVisible();
@@ -48,4 +60,66 @@ test('opens a bot, sends a message, shows activity and the info panel', async ({
     .pressSequentially('Revisa permissões novas.');
   await page.getByRole('button', { name: 'Criar bot' }).click();
   await expect(page.getByText('Pronto para falar com Auditor')).toBeVisible();
+});
+
+test('keyboard switches bots, sends, and closes artifact and create dialogs', async ({
+  page,
+}) => {
+  await openBots(page);
+
+  await page.getByTestId('bot-cost-bot').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('open-bot-info')).toContainText('Custo');
+
+  await page.getByRole('textbox', { name: 'Mensagem' }).focus();
+  await page.keyboard.type('ola teclado');
+  await page.keyboard.press('Enter');
+  await expect(page.getByText(/Registrei o pedido/)).toBeVisible();
+
+  await page.getByTestId('bot-deploy-bot').focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'promote-1842.md' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('artifact-panel')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('artifact-panel')).toBeHidden();
+
+  await page.getByRole('button', { name: 'Novo bot' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('create-bot-dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('create-bot-dialog')).toBeHidden();
+});
+
+test('axe finds no serious or critical issues in light or dark', async ({
+  page,
+}) => {
+  await openBots(page);
+  await expectNoSeriousA11yViolations(page);
+
+  await page.getByTestId('open-bot-info').click();
+  await expect(
+    page.getByRole('button', { name: 'Apagar' }).first(),
+  ).toBeVisible();
+  await expectNoSeriousA11yViolations(page);
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: 'Novo bot' }).click();
+  await expect(page.getByTestId('create-bot-dialog')).toBeVisible();
+  await expectNoSeriousA11yViolations(page);
+  await page.keyboard.press('Escape');
+
+  await setTheme(page, 'dark');
+  await expectNoSeriousA11yViolations(page);
+
+  await page.getByTestId('open-bot-info').click();
+  await expect(
+    page.getByRole('button', { name: 'Apagar' }).first(),
+  ).toBeVisible();
+  await expectNoSeriousA11yViolations(page);
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: 'Novo bot' }).click();
+  await expect(page.getByTestId('create-bot-dialog')).toBeVisible();
+  await expectNoSeriousA11yViolations(page);
 });

@@ -8,6 +8,16 @@
   font-family: var(--bui-font-regular);
 }
 
+/*
+ * BUI --bui-fg-secondary (#a3a3a3) is 4.03:1 on #424141 and 3.23:1 on the
+ * selected row (#504f4f). #c2c2c2 is 5.71:1 and 4.58:1 on those surfaces.
+ * Dialogs portal outside .pb-root, so they carry the same override.
+ */
+[data-theme-mode='dark'] .pb-root,
+[data-theme-mode='dark'] .pb-create-dialog {
+  --bui-fg-secondary: #c2c2c2;
+}
+
 .pb-loading,
 .pb-center,
 .pb-empty {
@@ -520,8 +530,8 @@
   background: var(--bui-bg-neutral-2);
 }
 
-.pb-tools li[data-enabled='false'] {
-  opacity: 0.7;
+.pb-tools li[data-enabled='false'] .bui-Text {
+  color: var(--bui-fg-secondary);
 }
 
 .pb-connections li {
@@ -542,6 +552,18 @@
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
+}
+
+/* Tertiary destructive uses --bui-fg-danger (#ec3b18), 3.76:1 on #f7f7f7. */
+.pb-memory-delete {
+  --fg: var(--bui-fg-danger-on-bg);
+  color: var(--bui-fg-danger-on-bg);
+}
+
+/* #fca5a5 (the dark danger-on-bg token) is 4.30:1 on the memory card. */
+[data-theme-mode='dark'] .pb-memory-delete {
+  --fg: #fecaca;
+  color: #fecaca;
 }
 
 .pb-connections .bui-Badge[data-status='success'] {
@@ -626,21 +648,11 @@
   }
 }
 
-.bui-DialogOverlay:has(.pb-drawer-dialog) {
-  justify-content: flex-end;
-  align-items: stretch;
-  padding: 0;
+.pb-drawer:focus {
+  outline: none;
 }
 
-.pb-drawer-dialog {
-  height: 100dvh;
-  max-height: 100dvh;
-  width: min(22rem, 100vw);
-  margin: 0;
-  border-radius: 0;
-}
-
-.pb-drawer-dialog .pb-drawer {
-  height: 100%;
-  border-left: 0;
+.pb-drawer:focus-visible {
+  outline: 2px solid var(--bui-fg-info);
+  outline-offset: -2px;
 }

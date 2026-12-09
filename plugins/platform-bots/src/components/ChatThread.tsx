@@ -227,7 +227,11 @@ export const ChatThread = ({
                             reaction && reaction.count > 0 ? 'true' : 'false'
                           }
                           aria-pressed={reaction?.reactedByMe ?? false}
-                          aria-label={`Reagir com ${emoji}`}
+                          aria-label={
+                            reaction && reaction.count > 0
+                              ? `Reagir com ${emoji}, ${reaction.count}`
+                              : `Reagir com ${emoji}`
+                          }
                           onClick={() => onReact(message.id, emoji)}
                         >
                           <span aria-hidden="true">{emoji}</span>

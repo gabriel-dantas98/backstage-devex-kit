@@ -18,7 +18,6 @@ import { BotInfoPanel } from './BotInfoPanel';
 import { BotSidebar } from './BotSidebar';
 import { ChatThread } from './ChatThread';
 import { CreateBotDialog } from './CreateBotDialog';
-import { SideSheet } from './SideSheet';
 import './platform-bots.css';
 
 type Panel =
@@ -28,6 +27,11 @@ type Panel =
 
 const messageOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
+
+const mergeMessages = (base: ChatMessage[], extra: ChatMessage[]) => {
+  const seen = new Set(base.map(message => message.id));
+  return [...base, ...extra.filter(message => !seen.has(message.id))];
+};
 
 export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
   const [reloadKey, setReloadKey] = useState(0);
@@ -54,6 +58,7 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
   const ticket = useRef(0);
   const selectedIdRef = useRef(selectedId);
   selectedIdRef.current = selectedId;
+  const threads = useRef(new Map<string, ChatMessage[]>());
   const streamTimer = useRef<number>();
 
   const openBot = useCallback(
@@ -73,7 +78,12 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
           client.markRead(botId),
         ]);
         if (current !== ticket.current) return;
-        setMessages(thread.items);
+        const merged = mergeMessages(
+          thread.items,
+          threads.current.get(botId) ?? [],
+        );
+        threads.current.set(botId, merged);
+        setMessages(merged);
         setBots(items => items.map(bot => (bot.id === read.id ? read : bot)));
       } catch (err) {
         if (current !== ticket.current) return;
@@ -109,6 +119,7 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
         ]);
         if (cancelled) return;
         setSelectedId(first.id);
+        threads.current.set(first.id, thread.items);
         setMessages(thread.items);
         setBots(items => items.map(bot => (bot.id === read.id ? read : bot)));
         setLoading(false);
@@ -162,19 +173,24 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
 
   const selected = bots.find(bot => bot.id === selectedId);
 
-  const stillOn = (botId: string, generation: number) =>
-    generation === ticket.current && selectedIdRef.current === botId;
+  const showIfCurrent = (botId: string, items: ChatMessage[]) => {
+    threads.current.set(botId, items);
+    if (selectedIdRef.current === botId) setMessages(items);
+  };
 
   const send = async (text: string, attachments: ChatAttachmentInput[]) => {
     const botId = selectedIdRef.current;
     if (!botId) return;
-    const generation = ticket.current;
     setPendingSend(true);
     setNotice(undefined);
     try {
       const sent = await client.sendMessage(botId, { text, attachments });
-      if (!stillOn(botId, generation)) return;
-      setMessages(current => [...current, sent.userMessage, sent.botMessage]);
+      const merged = mergeMessages(threads.current.get(botId) ?? [], [
+        sent.userMessage,
+        sent.botMessage,
+      ]);
+      showIfCurrent(botId, merged);
+      if (selectedIdRef.current !== botId) return;
       setStreamingId(sent.botMessage.id);
       if (streamTimer.current !== undefined) {
         window.clearTimeout(streamTimer.current);
@@ -186,25 +202,25 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
         );
       }, 400);
     } catch (err) {
-      if (stillOn(botId, generation)) setNotice(messageOf(err));
+      if (selectedIdRef.current === botId) setNotice(messageOf(err));
       throw err;
     } finally {
-      if (stillOn(botId, generation)) setPendingSend(false);
+      if (selectedIdRef.current === botId) setPendingSend(false);
     }
   };
 
   const react = async (messageId: string, emoji: ReactionEmoji) => {
     const botId = selectedIdRef.current;
     if (!botId) return;
-    const generation = ticket.current;
     try {
       const updated = await client.toggleReaction(botId, messageId, emoji);
-      if (!stillOn(botId, generation)) return;
-      setMessages(current =>
-        current.map(message => (message.id === updated.id ? updated : message)),
+      const known = threads.current.get(botId) ?? [];
+      showIfCurrent(
+        botId,
+        known.map(message => (message.id === updated.id ? updated : message)),
       );
     } catch (err) {
-      if (stillOn(botId, generation)) setNotice(messageOf(err));
+      if (selectedIdRef.current === botId) setNotice(messageOf(err));
     }
   };
 
@@ -214,11 +230,15 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
     const generation = ticket.current;
     try {
       await client.deleteMemory(botId, memoryId);
-      if (!stillOn(botId, generation)) return;
+      if (selectedIdRef.current !== botId || ticket.current !== generation) {
+        return;
+      }
       setMemories(current => current.filter(memory => memory.id !== memoryId));
       setInfoError(undefined);
     } catch (err) {
-      if (stillOn(botId, generation)) setInfoError(messageOf(err));
+      if (selectedIdRef.current === botId && ticket.current === generation) {
+        setInfoError(messageOf(err));
+      }
     }
   };
 
@@ -228,13 +248,17 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
     const generation = ticket.current;
     try {
       const updated = await client.setRoutineEnabled(botId, routineId, enabled);
-      if (!stillOn(botId, generation)) return;
+      if (selectedIdRef.current !== botId || ticket.current !== generation) {
+        return;
+      }
       setRoutines(current =>
         current.map(routine => (routine.id === updated.id ? updated : routine)),
       );
       setInfoError(undefined);
     } catch (err) {
-      if (!stillOn(botId, generation)) return;
+      if (selectedIdRef.current !== botId || ticket.current !== generation) {
+        return;
+      }
       setRoutines(current => [...current]);
       setInfoError(messageOf(err));
     }
@@ -265,32 +289,26 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
         return null;
       case 'info':
         return selected ? (
-          <SideSheet label={selected.name} onClose={closePanel}>
-            <BotInfoPanel
-              bot={selected}
-              memories={memories}
-              routines={routines}
-              connections={connections}
-              memoryQuery={memoryQuery}
-              loading={infoLoading}
-              error={infoError}
-              onSearchMemory={setMemoryQuery}
-              onDeleteMemory={memoryId => {
-                void removeMemory(memoryId);
-              }}
-              onToggleRoutine={(routineId, enabled) => {
-                void toggleRoutine(routineId, enabled);
-              }}
-              onClose={closePanel}
-            />
-          </SideSheet>
+          <BotInfoPanel
+            bot={selected}
+            memories={memories}
+            routines={routines}
+            connections={connections}
+            memoryQuery={memoryQuery}
+            loading={infoLoading}
+            error={infoError}
+            onSearchMemory={setMemoryQuery}
+            onDeleteMemory={memoryId => {
+              void removeMemory(memoryId);
+            }}
+            onToggleRoutine={(routineId, enabled) => {
+              void toggleRoutine(routineId, enabled);
+            }}
+            onClose={closePanel}
+          />
         ) : null;
       case 'artifact':
-        return (
-          <SideSheet label={panel.artifact.title} onClose={closePanel}>
-            <ArtifactPanel artifact={panel.artifact} onClose={closePanel} />
-          </SideSheet>
-        );
+        return <ArtifactPanel artifact={panel.artifact} onClose={closePanel} />;
       default: {
         const exhaustive: never = panel;
         return exhaustive;
@@ -300,17 +318,17 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
 
   if (loading) {
     return (
-      <div className="pb-root pb-loading" data-testid="bots-loading">
+      <main className="pb-root pb-loading" data-testid="bots-loading">
         <Skeleton width={240} height={36} />
         <Skeleton width={420} height={18} />
         <Skeleton width={380} height={18} />
-      </div>
+      </main>
     );
   }
 
   if (error) {
     return (
-      <div className="pb-root pb-center">
+      <main className="pb-root pb-center">
         <Text as="p" color="danger">
           {error}
         </Text>
@@ -320,12 +338,12 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
         >
           Tentar de novo
         </Button>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="pb-root">
+    <main className="pb-root">
       <div
         className="pb-shell"
         data-drawer={panel.type === 'none' ? 'closed' : 'open'}
@@ -390,6 +408,6 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
           void create(input);
         }}
       />
-    </div>
+    </main>
   );
 };
