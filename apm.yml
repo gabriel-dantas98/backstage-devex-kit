@@ -12,9 +12,7 @@ dependencies:
       ref: ca6e0119b1a94a567a6524599f89a5154facde62
       # Loose skills, not the native plugin. Native plugins do not load in
       # non-interactive Claude or in Copilot CLI, and this project does not
-      # target Copilot. aws-secrets is left out: its unit tests embed a
-      # high-entropy fixture that secret scanners flag, and this repo does
-      # not talk to AWS Secrets Manager.
+      # target Copilot.
       skills:
         - animar-modelos-3d-em-pixel-art
         - chrome-extension-development

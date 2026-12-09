@@ -69,13 +69,14 @@ Browser check for platform-bots: backend + `yarn start:bots`, open `/platform-bo
 
 `apm.yml` is the manifest. `apm.lock.yaml` pins every dependency commit and the hash of every deployed file. Targets are Cursor, Claude Code, and Codex.
 
-| path                                            | commit? | why                                                           |
-| ----------------------------------------------- | ------- | ------------------------------------------------------------- |
-| `apm.yml`, `apm.lock.yaml`                      | yes     | what to install, and the exact commits                        |
-| `.apm/`                                         | yes     | instructions authored in this repo                            |
-| `AGENTS.md`, `CLAUDE.md`                        | yes     | `apm compile` output; harnesses read them without running APM |
-| `.cursor/rules/`, `.agents/skills/`, `.claude/` | yes     | `apm install` output for the three targets                    |
-| `apm_modules/`                                  | no      | gitignored download cache; `apm install` rebuilds it          |
+| path                                                                                                    | commit? | why                                                            |
+| ------------------------------------------------------------------------------------------------------- | ------- | -------------------------------------------------------------- |
+| `apm.yml`, `apm.lock.yaml`                                                                              | yes     | what to install, and the exact commits                         |
+| `.apm/`                                                                                                 | yes     | instructions authored in this repo                             |
+| `AGENTS.md`, `CLAUDE.md`                                                                                | yes     | `apm compile` output; harnesses read them without running APM  |
+| `.cursor/rules/*.mdc`                                                                                   | yes     | Cursor rules from `apm install`                                |
+| `.agents/skills/`, `.claude/skills/`, `.claude/agents/`, `.codex/` (`.codex/agents`), `.cursor/agents/` | no      | gitignored deploy output; `apm install --frozen` restores them |
+| `apm_modules/`                                                                                          | no      | gitignored download cache; `apm install` rebuilds it           |
 
 Add a skill (full commit, not a moving branch):
 
@@ -97,7 +98,7 @@ Pinned dependencies (commit, not a moving branch):
 
 - `backstage/backstage` at `24318cb168066c7db4a7b4ba28a699a4d5ad651e`, paths `.agents/skills/frontend-plugin-development` and `.agents/skills/backend-plugin-development`. Official skills for the new frontend system (`createFrontendPlugin`, dev app, tests) and the new backend system (router and service tests). This repo is both.
 - `cursor/plugins` at `848dd7c4ce57b59a2a505ff9e2a972218e5d4389`, one entry per directory under `pstack/skills/`. `pstack/plugin.json` is an Agent Plugins v1 package. APM installs that format only for the `copilot` target and will not split it for Cursor, Claude, or Codex. The supported form is the skill path APM prints: `cursor/plugins/pstack/skills/<name>#<commit>`. Every skill is pinned. `pstack/agents/` stays out: those files belong to the plugin bundle, not the skill paths.
-- `gabriel-dantas98/tapioca` at `ca6e0119b1a94a567a6524599f89a5154facde62`, seven skills (everything except `aws-secrets`) and both agents. `aws-secrets` stays out: its tests ship a high-entropy fixture (`{"ok":true}` base64) that secret scanners flag, and this repo does not call AWS Secrets Manager. Skills are deployed loose. The native plugin path does not load in non-interactive Claude. The manifests declare no MCP servers.
+- `gabriel-dantas98/tapioca` at `ca6e0119b1a94a567a6524599f89a5154facde62`, the seven skills named in `apm.yml` and both agents. Skills are deployed loose into `.agents/skills/` and `.claude/skills/`. Agents land in `.cursor/agents/`, `.claude/agents/`, and `.codex/agents/`. The native plugin path does not load in non-interactive Claude. The manifests declare no MCP servers.
 
 No MCP servers. Anything useful (GitHub, hosted docs) needs a token, and this repo has no secret store.
 

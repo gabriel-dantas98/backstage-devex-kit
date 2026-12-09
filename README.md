@@ -23,3 +23,13 @@ Requires Node 24.15+ (Backstage create-app requirement as of 1.57) and Yarn 4 (v
 `yarn test` does not enter watch mode; use `yarn test:watch` locally if you want that.
 Releases use changesets: `yarn changeset`. Publishing is manual (`.github/workflows/release.yml`) and needs an owner OK.
 Cloud agents: see `AGENTS.md`.
+
+## Agent packages
+
+Instructions are in `.apm/`. The CLI is APM 0.40.0.
+
+```bash
+apm install --frozen
+apm compile
+apm audit --ci
+```

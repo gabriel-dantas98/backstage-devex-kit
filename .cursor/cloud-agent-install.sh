@@ -16,6 +16,9 @@ if [ -f apm.yml ]; then
   # APM refuses url.insteadOf rewrites that embed a credential. Cloud agent
   # images set those for GitHub. These packages are public, so this install
   # does not use that rewrite. Other git commands in the VM are unchanged.
-  GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 apm install --frozen
+  # A network failure here must not fail the environment build. CI runs the
+  # same command without this guard and fails closed.
+  if ! GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 apm install --frozen; then
+    echo "warning: apm install --frozen failed; continuing without refreshed skills" >&2
+  fi
 fi
-
