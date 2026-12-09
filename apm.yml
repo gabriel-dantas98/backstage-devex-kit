@@ -1,0 +1,79 @@
+name: backstage-devex-kit
+version: 1.0.0
+description: Agent instructions and Backstage plugin skills for this monorepo
+targets:
+  - cursor
+  - claude
+  - codex
+includes: auto
+dependencies:
+  apm:
+    - git: gabriel-dantas98/tapioca
+      ref: ca6e0119b1a94a567a6524599f89a5154facde62
+      # Loose skills, not the native plugin. Native plugins do not load in
+      # non-interactive Claude or in Copilot CLI, and this project does not
+      # target Copilot.
+      skills:
+        - '*'
+    - cursor/plugins/pstack/skills/architect#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/arena#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/automate-me#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/benchmark-checklist#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/blast-radius#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/bro#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/correct#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/create-formal-verification-skill#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/create-verification-skill#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/figure-it-out#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/how#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/in-your-own-words#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/interrogate#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/ketchup-video#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/ketchup#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/maintain-formal-verification-skill#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/maintain-verification-skill#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/make-bot-ui#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/no-comments#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/no-prose#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/poteto-help#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/poteto-mode#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/principle-attack-the-premise#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/principle-boundary-discipline#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/principle-build-the-lever#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/principle-encode-lessons-in-structure#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/principle-exhaust-the-design-space#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/principle-experience-first#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/principle-explain-the-number#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/principle-fix-root-causes#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/principle-foundational-thinking#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/principle-guard-the-context-window#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/principle-laziness-protocol#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/principle-make-operations-idempotent#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/principle-migrate-callers-then-delete-legacy-apis#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/principle-minimize-reader-load#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/principle-model-the-domain#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/principle-never-block-on-the-human#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/principle-outcome-oriented-execution#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/principle-prove-it-works#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/principle-redesign-from-first-principles#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/principle-separate-before-serializing-shared-state#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/principle-sequence-verifiable-units#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/principle-subtract-before-you-add#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/principle-test-behavior-not-implementation#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/principle-type-system-discipline#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/recall#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/reflect#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/reframe#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/setup-pstack#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/sharpen#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/show-me-your-work#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/statechart#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/swarm#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/tdd#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/teach#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/technical-writing#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/typescript-best-practices#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/unslop#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - cursor/plugins/pstack/skills/why#848dd7c4ce57b59a2a505ff9e2a972218e5d4389
+    - backstage/backstage/.agents/skills/frontend-plugin-development#24318cb168066c7db4a7b4ba28a699a4d5ad651e
+    - backstage/backstage/.agents/skills/backend-plugin-development#24318cb168066c7db4a7b4ba28a699a4d5ad651e

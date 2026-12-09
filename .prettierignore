@@ -8,3 +8,15 @@ playwright-report
 test-results
 CHANGELOG.md
 yarn.lock
+# apm compile output. Formatting it makes the next compile look dirty.
+AGENTS.md
+CLAUDE.md
+apm.lock.yaml
+apm_modules/
+# Deployed by apm install. Hashes are locked; do not reformat.
+.agents/
+.claude/
+.codex/
+.cursor/agents/
+.cursor/rules/
+.github/copilot/
