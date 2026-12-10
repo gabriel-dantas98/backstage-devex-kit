@@ -4,14 +4,15 @@ description: Repository map, commands, dev servers, and the APM workflow
 
 # backstage-devex-kit
 
-Plugin monorepo for Backstage. Not a Backstage app scaffold (`packages/app` does not exist). Four workspaces, dev apps live inside each plugin (same shape as `drodil/backstage-plugin-qeta`).
+Plugin monorepo for Backstage. Not a Backstage app scaffold (`packages/app` does not exist). Five workspaces, dev apps live inside each plugin (same shape as `drodil/backstage-plugin-qeta`).
 
-| package                                             | path                            | role                                                                |
-| --------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------- |
-| `@devex-kit/backstage-plugin-ui-kit`                | `plugins/ui-kit`                | Blocks on `@backstage/ui`, also a shadcn registry (`registry.json`) |
-| `@devex-kit/backstage-plugin-platform-bots`         | `plugins/platform-bots`         | Frontend. Page `/platform-bots`                                     |
-| `@devex-kit/backstage-plugin-platform-bots-backend` | `plugins/platform-bots-backend` | Backend plugin. Guest auth in dev                                   |
-| `@devex-kit/backstage-plugin-platform-bots-common`  | `plugins/platform-bots-common`  | Shared types                                                        |
+| package                                             | path                            | role                                                                                      |
+| --------------------------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------- |
+| `@devex-kit/backstage-plugin-ui-kit`                | `plugins/ui-kit`                | Frontend plugin. Demo page, re-exports the web library, shadcn registry (`registry.json`) |
+| `@devex-kit/backstage-plugin-ui-kit-react`          | `plugins/ui-kit-react`          | Web library. `BotAvatarArt` and other blocks a frontend plugin can import                 |
+| `@devex-kit/backstage-plugin-platform-bots`         | `plugins/platform-bots`         | Frontend. Page `/platform-bots`                                                           |
+| `@devex-kit/backstage-plugin-platform-bots-backend` | `plugins/platform-bots-backend` | Backend plugin. Guest auth in dev                                                         |
+| `@devex-kit/backstage-plugin-platform-bots-common`  | `plugins/platform-bots-common`  | Shared types                                                                              |
 
 Requires **Node 24.15+** (`.nvmrc` is `24`, `engines` is `^24.15.0 || ^26.13.0`) and **Yarn 4.18.1** (vendored at `.yarn/releases/yarn-4.18.1.cjs`, `packageManager` field). Node 22 breaks current Backstage CLI / create-app.
 
@@ -48,6 +49,7 @@ All of these exit. They do not watch.
 | `yarn test:e2e`            | Playwright. Set `CI=true` so it does not reuse a server you already have |
 | `yarn verify`              | lint:all, prettier, tsc, build, test:all, registry:build                 |
 | `yarn check`               | `verify` then `test:e2e`                                                 |
+| `yarn avatars:generate`    | rebuild pixel-art bot avatars from `plugins/ui-kit-react/bot-avatars`    |
 
 `yarn lint` is `lint --since origin/main` (needs a full fetch of `origin/main`). Agents should use `yarn lint:all`. CI runs `lint:all`, `prettier:check`, `tsc`, `build`, `test:all`, `registry:build`, and `test:e2e` (see `.github/workflows`). The APM drift check is `.github/workflows/apm.yml`.
 
@@ -61,9 +63,9 @@ Run from the repo root. One frontend at a time.
 | `yarn start:bots`         | platform-bots dev app                          | http://localhost:3000/platform-bots                                            |
 | `yarn start` / `yarn dev` | ui-kit dev app (`dev` also starts the backend) | http://localhost:3000/ui-kit/pipelines                                         |
 
-Auth is the guest provider (`app-config.yaml`). The dev app shows a sign-in page; click **Enter**. Seeded bots: Deploy bot, Cost bot, Drift bot.
+Auth is the guest provider (`app-config.yaml`). The dev app shows a sign-in page; click **Enter**. Seeded bots: Deploy (Antena), Docs (CRT), Custo (Cápsula), Drift (Esteira), Plantão (Sirene), in groups Entrega, FinOps, Plataforma. Bot state is in-memory in the plugin router; Backstage itself still uses sqlite `:memory:`.
 
-Browser check for platform-bots: backend + `yarn start:bots`, open `/platform-bots`, Enter, the table lists those three bots. ui-kit e2e is `e2e-tests/ui-kit.spec.ts` (guest login, filter the CI/CD table).
+Browser check for platform-bots: backend + `yarn start:bots`, open `/platform-bots`, Enter. The workspace lists those bots with pixel-art avatars. Open Deploy to see the chat, the activity stream, and the info panel (click the bot name). The selected avatar thinks while a send is in flight and responds while the reply streams. ui-kit e2e is `e2e-tests/ui-kit.spec.ts`. Platform bots e2e is `e2e-tests/platform-bots.spec.ts` and runs from `playwright.bots.config.ts` because that dev app also binds :3000. `yarn test:e2e` runs both configs.
 
 ## Agent packages (APM)
 
@@ -74,7 +76,7 @@ Browser check for platform-bots: backend + `yarn start:bots`, open `/platform-bo
 | `apm.yml`, `apm.lock.yaml`                                                                              | yes     | what to install, and the exact commits                         |
 | `.apm/`                                                                                                 | yes     | instructions authored in this repo                             |
 | `AGENTS.md`, `CLAUDE.md`                                                                                | yes     | `apm compile` output; harnesses read them without running APM  |
-| `.cursor/rules/*.mdc`                                                                                   | yes     | Cursor rules from `apm install`                                |
+| `.cursor/rules/*.mdc`                                                                                   | yes     | Cursor rules from `apm install`. Claude reads `AGENTS.md`      |
 | `.agents/skills/`, `.claude/skills/`, `.claude/agents/`, `.codex/` (`.codex/agents`), `.cursor/agents/` | no      | gitignored deploy output; `apm install --frozen` restores them |
 | `apm_modules/`                                                                                          | no      | gitignored download cache; `apm install` rebuilds it           |
 

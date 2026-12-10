@@ -11,7 +11,7 @@ import {
   type ReactionEmoji,
 } from '@devex-kit/backstage-plugin-platform-bots-common';
 import { ActivityList } from './ActivityList';
-import { BotAvatar } from './BotAvatar';
+import { BotAvatar, botAvatarState } from './BotAvatar';
 import { IconArrowUp, IconChevron, IconFile, IconPlus } from './icons';
 import { useRevealedText } from './useRevealedText';
 
@@ -88,6 +88,11 @@ export const ChatThread = ({
     }
   }, [messages, streamingMessageId, loading]);
 
+  const avatarState = botAvatarState({
+    pending,
+    streaming: Boolean(streamingMessageId),
+  });
+
   const submit = async () => {
     const text = draft.trim();
     if (pending || (!text && files.length === 0)) return;
@@ -125,7 +130,15 @@ export const ChatThread = ({
       aria-label={`Conversa com ${bot.name}`}
     >
       <header className="pb-chat-head">
-        <BotAvatar name={bot.name} status={bot.status} size="medium" />
+        <BotAvatar
+          name={bot.name}
+          botId={bot.id}
+          preset={bot.avatarPreset}
+          status={bot.status}
+          state={avatarState}
+          busy={avatarState !== 'idle'}
+          size="medium"
+        />
         <div className="pb-chat-id">
           <button
             type="button"
@@ -158,7 +171,15 @@ export const ChatThread = ({
         ) : null}
         {!loading && messages.length === 0 ? (
           <div className="pb-empty">
-            <BotAvatar name={bot.name} status={bot.status} size="medium" />
+            <BotAvatar
+              name={bot.name}
+              botId={bot.id}
+              preset={bot.avatarPreset}
+              status={bot.status}
+              state={avatarState}
+              busy={avatarState !== 'idle'}
+              size="medium"
+            />
             <Text as="h2" variant="title-small" weight="bold">
               Pronto para falar com {bot.name}
             </Text>

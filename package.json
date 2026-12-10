@@ -29,7 +29,8 @@
     "changeset:status": "changeset status",
     "version-packages": "changeset version",
     "release": "yarn build && changeset publish",
-    "registry:build": "shadcn build"
+    "registry:build": "shadcn build",
+    "avatars:generate": "python3 plugins/ui-kit-react/bot-avatars/generate.py && yarn prettier --write plugins/ui-kit-react/src/bot-avatar/presets.generated.ts plugins/platform-bots-common/src/avatarPresetIds.generated.ts"
   },
   "workspaces": [
     "plugins/*"
