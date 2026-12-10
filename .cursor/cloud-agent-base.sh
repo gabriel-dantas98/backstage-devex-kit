@@ -4,13 +4,15 @@
 set -euo pipefail
 
 NODE_VERSION=24.23.0
+NODE_SHA256=2fc22187ff0f84142061112bb34fa8e1f5161172f0735b8aa98ba45917fa2369
 
 if ! /usr/local/bin/node -v 2>/dev/null | grep -qx "v${NODE_VERSION}"; then
+  archive="/tmp/node-v${NODE_VERSION}-linux-x64.tar.xz"
   curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz" \
-    -o "/tmp/node-v${NODE_VERSION}-linux-x64.tar.xz"
-  sudo tar -xJf "/tmp/node-v${NODE_VERSION}-linux-x64.tar.xz" \
-    -C /usr/local --strip-components=1 --no-same-owner
-  rm -f "/tmp/node-v${NODE_VERSION}-linux-x64.tar.xz"
+    -o "${archive}"
+  echo "${NODE_SHA256}  ${archive}" | sha256sum -c -
+  sudo tar -xJf "${archive}" -C /usr/local --strip-components=1 --no-same-owner
+  rm -f "${archive}"
 fi
 
 sudo /usr/local/bin/corepack enable

@@ -1,0 +1,118 @@
+---
+description: Repository map, commands, dev servers, and the APM workflow
+---
+
+# backstage-devex-kit
+
+Plugin monorepo for Backstage. Not a Backstage app scaffold (`packages/app` does not exist). Four workspaces, dev apps live inside each plugin (same shape as `drodil/backstage-plugin-qeta`).
+
+| package                                             | path                            | role                                                                |
+| --------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------- |
+| `@devex-kit/backstage-plugin-ui-kit`                | `plugins/ui-kit`                | Blocks on `@backstage/ui`, also a shadcn registry (`registry.json`) |
+| `@devex-kit/backstage-plugin-platform-bots`         | `plugins/platform-bots`         | Frontend. Page `/platform-bots`                                     |
+| `@devex-kit/backstage-plugin-platform-bots-backend` | `plugins/platform-bots-backend` | Backend plugin. Guest auth in dev                                   |
+| `@devex-kit/backstage-plugin-platform-bots-common`  | `plugins/platform-bots-common`  | Shared types                                                        |
+
+Requires **Node 24.15+** (`.nvmrc` is `24`, `engines` is `^24.15.0 || ^26.13.0`) and **Yarn 4.18.1** (vendored at `.yarn/releases/yarn-4.18.1.cjs`, `packageManager` field). Node 22 breaks current Backstage CLI / create-app.
+
+This file is generated. Edit `.apm/instructions/` and run `apm compile`. Do not edit `AGENTS.md` or `CLAUDE.md` by hand.
+
+## Cursor Cloud
+
+`.cursor/environment.json` installs Node 24.23.0 into `/usr/local` (`cloud-agent-base.sh`) and then dependencies (`cloud-agent-install.sh`: `yarn install --immutable`, Playwright Chromium, APM 0.40.0, `apm install --frozen`). Nothing listens on boot: the two frontends both want port 3000, and Playwright starts its own servers.
+
+Cloud agent shells often resolve `node` to Node 22 (`/exec-daemon/node` or nvm) even after that install. Before any `node` / `yarn` command:
+
+```bash
+export PATH="/usr/local/bin:$PATH"
+hash -r
+node -v # v24.x
+```
+
+## Commands
+
+All of these exit. They do not watch.
+
+| command                    | what                                                                     |
+| -------------------------- | ------------------------------------------------------------------------ |
+| `yarn install --immutable` | install from the lockfile                                                |
+| `yarn tsc`                 | typecheck (`tsc`, incremental)                                           |
+| `yarn tsc:full`            | typecheck without `skipLibCheck` / incremental                           |
+| `yarn test`                | unit tests, one shot                                                     |
+| `yarn test:all`            | unit tests + coverage, one shot                                          |
+| `yarn test:watch`          | Jest watch. Humans only. Hangs agents                                    |
+| `yarn lint:all`            | eslint all packages                                                      |
+| `yarn prettier:check`      | prettier                                                                 |
+| `yarn build`               | `backstage-cli repo build --all`                                         |
+| `yarn registry:build`      | `shadcn build` → `public/r/*.json` (gitignored)                          |
+| `yarn test:e2e`            | Playwright. Set `CI=true` so it does not reuse a server you already have |
+| `yarn verify`              | lint:all, prettier, tsc, build, test:all, registry:build                 |
+| `yarn check`               | `verify` then `test:e2e`                                                 |
+
+`yarn lint` is `lint --since origin/main` (needs a full fetch of `origin/main`). Agents should use `yarn lint:all`. CI runs `lint:all`, `prettier:check`, `tsc`, `build`, `test:all`, `registry:build`, and `test:e2e` (see `.github/workflows`). The APM drift check is `.github/workflows/apm.yml`.
+
+## Dev servers
+
+Run from the repo root. One frontend at a time.
+
+| command                   | process                                        | URL                                                                            |
+| ------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------ |
+| `yarn start-backend`      | platform-bots backend                          | http://localhost:7007 (`/api/platform-bots/health`, `/api/platform-bots/bots`) |
+| `yarn start:bots`         | platform-bots dev app                          | http://localhost:3000/platform-bots                                            |
+| `yarn start` / `yarn dev` | ui-kit dev app (`dev` also starts the backend) | http://localhost:3000/ui-kit/pipelines                                         |
+
+Auth is the guest provider (`app-config.yaml`). The dev app shows a sign-in page; click **Enter**. Seeded bots: Deploy bot, Cost bot, Drift bot.
+
+Browser check for platform-bots: backend + `yarn start:bots`, open `/platform-bots`, Enter, the table lists those three bots. ui-kit e2e is `e2e-tests/ui-kit.spec.ts` (guest login, filter the CI/CD table).
+
+## Agent packages (APM)
+
+`apm.yml` is the manifest. `apm.lock.yaml` pins every dependency commit and the hash of every deployed file. Targets are Cursor, Claude Code, and Codex.
+
+| path                                                                                                    | commit? | why                                                            |
+| ------------------------------------------------------------------------------------------------------- | ------- | -------------------------------------------------------------- |
+| `apm.yml`, `apm.lock.yaml`                                                                              | yes     | what to install, and the exact commits                         |
+| `.apm/`                                                                                                 | yes     | instructions authored in this repo                             |
+| `AGENTS.md`, `CLAUDE.md`                                                                                | yes     | `apm compile` output; harnesses read them without running APM  |
+| `.cursor/rules/*.mdc`                                                                                   | yes     | Cursor rules from `apm install`                                |
+| `.agents/skills/`, `.claude/skills/`, `.claude/agents/`, `.codex/` (`.codex/agents`), `.cursor/agents/` | no      | gitignored deploy output; `apm install --frozen` restores them |
+| `apm_modules/`                                                                                          | no      | gitignored download cache; `apm install` rebuilds it           |
+
+Add a skill (full commit, not a moving branch):
+
+```bash
+apm install owner/repo#<40-char-commit> --skill <skill-name>
+apm compile
+```
+
+After editing `.apm/instructions/`:
+
+```bash
+apm install
+apm compile
+```
+
+Commit the manifest, the lockfile, and the generated files in the same change. CI runs `apm install --frozen`, `apm compile`, `git diff --exit-code`, and `apm audit --ci`.
+
+Pinned dependencies (commit, not a moving branch):
+
+- `backstage/backstage` at `24318cb168066c7db4a7b4ba28a699a4d5ad651e`, paths `.agents/skills/frontend-plugin-development` and `.agents/skills/backend-plugin-development`. Official skills for the new frontend system (`createFrontendPlugin`, dev app, tests) and the new backend system (router and service tests). This repo is both.
+- `cursor/plugins` at `848dd7c4ce57b59a2a505ff9e2a972218e5d4389`, one entry per directory under `pstack/skills/`. `pstack/plugin.json` is an Agent Plugins v1 package. APM installs that format only for the `copilot` target and will not split it for Cursor, Claude, or Codex. The supported form is the skill path APM prints: `cursor/plugins/pstack/skills/<name>#<commit>`. Every skill is pinned. `pstack/agents/` stays out: those files belong to the plugin bundle, not the skill paths.
+- `gabriel-dantas98/tapioca` at `ca6e0119b1a94a567a6524599f89a5154facde62`, the seven skills named in `apm.yml` and both agents. Skills are deployed loose into `.agents/skills/` and `.claude/skills/`. Agents land in `.cursor/agents/`, `.claude/agents/`, and `.codex/agents/`. The native plugin path does not load in non-interactive Claude. The manifests declare no MCP servers.
+
+No MCP servers. Anything useful (GitHub, hosted docs) needs a token, and this repo has no secret store.
+
+## Conventions
+
+- Changesets: `yarn changeset` when a published plugin changes. CI runs `yarn changeset status --since=origin/main` on pull requests. Root-only tooling changes do not need one.
+- Package names stay `@devex-kit/backstage-plugin-*`. New plugins go in `plugins/*` and match the qeta layout (`src/`, `dev/`, package `backstage.role`).
+- Do not `npm publish` / `yarn release`. `.github/workflows/release.yml` is `workflow_dispatch` only and needs an owner OK.
+- `npmMinimalAgeGate: 3d` in `.yarnrc.yml`: a brand-new registry version will not install. Do not bump dependencies just to try.
+
+## Traps
+
+- `yarn test` without `--watchAll=false` (or `CI=true`) enters Jest watch on a TTY and never exits. The root `test` / `test:all` scripts pass `--watchAll=false`. Workspace scripts (`yarn workspace <pkg> test`) do not.
+- ui-kit and platform-bots both bind :3000. Stop one before starting the other. Playwright's `webServer` also binds :3000 and :7007.
+- `CI=true` makes Playwright refuse `test.only` and not reuse an existing server (`reuseExistingServer: !process.env.CI`).
+- `public/r/` is generated. Do not commit it.
+- Backend dev DB is sqlite memory (`app-config.yaml`). No Postgres, no secrets.

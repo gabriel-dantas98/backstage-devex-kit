@@ -1,0 +1,28 @@
+name: APM
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  drift:
+    name: Lockfile and compiled instructions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash .cursor/install-apm.sh
+      - name: Install locked packages
+        run: apm install --frozen
+        env:
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_CONFIG_NOSYSTEM: '1'
+      - run: apm compile
+      - name: Generated files match the lockfile and instructions
+        run: |
+          git diff --exit-code
+          test -z "$(git status --porcelain)"
+      - run: apm audit --ci
+        env:
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_CONFIG_NOSYSTEM: '1'

@@ -8,3 +8,16 @@ playwright-report
 test-results
 CHANGELOG.md
 yarn.lock
+# Compile roots and the lockfile. Formatting them makes the next compile or
+# `apm install --frozen` look dirty.
+AGENTS.md
+CLAUDE.md
+apm.lock.yaml
+# Gitignored deploy output (`apm install --frozen`). Hashes live in apm.lock.yaml.
+apm_modules/
+.agents/
+.claude/
+.codex/
+.cursor/agents/
+.cursor/rules/
+.github/copilot/

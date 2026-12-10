@@ -21,3 +21,13 @@ public/r/
 .tools/
 .yarn/cache/
 .yarn/install-state.gz
+
+
+# APM dependencies and deployed skills/agents. Restored by `apm install --frozen`.
+# Tracked on purpose: apm.yml, apm.lock.yaml, .apm/, AGENTS.md, CLAUDE.md, .cursor/rules/*.mdc
+apm_modules/
+.agents/skills/
+.claude/skills/
+.claude/agents/
+.codex/
+.cursor/agents/
