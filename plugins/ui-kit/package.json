@@ -44,7 +44,7 @@
     "@backstage/frontend-defaults": "^0.5.8",
     "@backstage/plugin-auth": "^0.1.14",
     "@backstage/plugin-home": "^0.9.12",
-    "@testing-library/dom": "^9.0.0",
+    "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^6.0.0",
     "@testing-library/react": "^14.0.0",
     "@testing-library/user-event": "^14.0.0",
