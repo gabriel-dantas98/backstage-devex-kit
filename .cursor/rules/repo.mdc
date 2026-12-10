@@ -1,5 +1,6 @@
 ---
 description: Repository map, commands, dev servers, and the APM workflow
+alwaysApply: true
 ---
 
 # backstage-devex-kit
@@ -61,9 +62,9 @@ Run from the repo root. One frontend at a time.
 | `yarn start:bots`         | platform-bots dev app                          | http://localhost:3000/platform-bots                                            |
 | `yarn start` / `yarn dev` | ui-kit dev app (`dev` also starts the backend) | http://localhost:3000/ui-kit/pipelines                                         |
 
-Auth is the guest provider (`app-config.yaml`). The dev app shows a sign-in page; click **Enter**. Seeded bots: Deploy bot, Cost bot, Drift bot.
+Auth is the guest provider (`app-config.yaml`). The dev app shows a sign-in page; click **Enter**. Seeded bots: Deploy, Docs, Custo, Drift, Plantão (groups Entrega, FinOps, Plataforma). Bot state is in-memory in the plugin router; Backstage itself still uses sqlite `:memory:`.
 
-Browser check for platform-bots: backend + `yarn start:bots`, open `/platform-bots`, Enter, the table lists those three bots. ui-kit e2e is `e2e-tests/ui-kit.spec.ts` (guest login, filter the CI/CD table).
+Browser check for platform-bots: backend + `yarn start:bots`, open `/platform-bots`, Enter. The workspace lists those bots. Open Deploy to see the chat, the activity stream, and the info panel (click the bot name). ui-kit e2e is `e2e-tests/ui-kit.spec.ts`. Platform bots e2e is `e2e-tests/platform-bots.spec.ts` and runs from `playwright.bots.config.ts` because that dev app also binds :3000. `yarn test:e2e` runs both configs.
 
 ## Agent packages (APM)
 
