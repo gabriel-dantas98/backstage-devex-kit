@@ -6,6 +6,8 @@ import {
 const botsPage = PageBlueprint.make({
   params: {
     path: '/platform-bots',
+    title: 'Platform Bots',
+    noHeader: true,
     loader: () => import('./components/BotsPage').then(m => <m.BotsPage />),
   },
 });

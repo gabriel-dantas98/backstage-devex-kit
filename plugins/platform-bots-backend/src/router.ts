@@ -1,45 +1,68 @@
 import express from 'express';
 import type { LoggerService } from '@backstage/backend-plugin-api';
-import { NotFoundError } from '@backstage/errors';
-import type {
-  ListBotsResponse,
-  PlatformBot,
+import { InputError } from '@backstage/errors';
+import {
+  isReactionEmoji,
+  type BotAttachmentInput,
+  type CreateBotInput,
 } from '@devex-kit/backstage-plugin-platform-bots-common';
-
-const seedBots = (): PlatformBot[] => [
-  {
-    id: 'deploy-bot',
-    name: 'Deploy bot',
-    description: 'Promotes builds between environments',
-    status: 'active',
-    lastRunAt: '2026-12-08T10:00:00Z',
-  },
-  {
-    id: 'cost-bot',
-    name: 'Cost bot',
-    description: 'Weekly cloud cost digest',
-    status: 'paused',
-  },
-  {
-    id: 'drift-bot',
-    name: 'Drift bot',
-    description: 'Detects IaC drift',
-    status: 'error',
-    lastRunAt: '2026-12-07T22:10:00Z',
-  },
-];
+import type { NextFunction, Request, Response } from 'express';
+import type { BotsProvider } from './provider';
+import { PlatformBotsStore } from './store';
 
 export interface RouterOptions {
   logger: LoggerService;
-  bots?: PlatformBot[];
+  /** Runtime. Defaults to the in-memory mock. Swap for a KagentProvider later. */
+  provider?: BotsProvider;
+  /** @deprecated Pass `provider`. Still accepted so callers keep working. */
+  store?: BotsProvider;
 }
 
-/** Skeleton router: in-memory bots. Replace with a database + real bot runtime. */
+const asRecord = (value: unknown): Record<string, unknown> => {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new InputError('JSON inválido.');
+  }
+  return value as Record<string, unknown>;
+};
+
+const idOf = (value: string | string[] | undefined, label: string): string => {
+  if (typeof value !== 'string' || value.length === 0) {
+    throw new InputError(`${label} ausente.`);
+  }
+  return value;
+};
+
+const parseAttachments = (value: unknown): BotAttachmentInput[] => {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) throw new InputError('Anexos inválidos.');
+  return value.map(file => {
+    if (typeof file !== 'object' || file === null) {
+      throw new InputError('Anexo inválido.');
+    }
+    const record = file as { name?: unknown; mediaType?: unknown };
+    if (typeof record.name !== 'string' || record.name.trim().length === 0) {
+      throw new InputError('Nome do anexo é obrigatório.');
+    }
+    const mediaType =
+      typeof record.mediaType === 'string' && record.mediaType.trim()
+        ? record.mediaType.trim()
+        : 'application/octet-stream';
+    return { name: record.name.trim(), mediaType };
+  });
+};
+
+const settle =
+  (handle: (req: Request, res: Response) => Promise<void>) =>
+  (req: Request, res: Response, next: NextFunction) => {
+    handle(req, res).catch(next);
+  };
+
+/** Dev routes. The provider is the mock store until a KagentProvider exists. */
 export async function createRouter(
   options: RouterOptions,
 ): Promise<express.Router> {
   const { logger } = options;
-  const bots = options.bots ?? seedBots();
+  const store = options.provider ?? options.store ?? new PlatformBotsStore();
   const router = express.Router();
   router.use(express.json());
 
@@ -47,19 +70,132 @@ export async function createRouter(
     res.json({ status: 'ok' });
   });
 
-  router.get('/bots', (_req, res) => {
-    const body: ListBotsResponse = { items: bots };
-    res.json(body);
-  });
+  router.get(
+    '/bots',
+    settle(async (_req, res) => {
+      res.json(await store.listWorkspace());
+    }),
+  );
 
-  router.get('/bots/:id', (req, res) => {
-    const bot = bots.find(b => b.id === req.params.id);
-    if (!bot) {
-      throw new NotFoundError(`Bot ${req.params.id} not found`);
-    }
-    logger.debug(`Returning bot ${bot.id}`);
-    res.json(bot);
-  });
+  router.post(
+    '/bots',
+    settle(async (req, res) => {
+      const body = asRecord(req.body);
+      const input: CreateBotInput = {
+        name: String(body.name ?? ''),
+        role: String(body.role ?? ''),
+        instructions: String(body.instructions ?? ''),
+        model: String(body.model ?? ''),
+        toolIds: Array.isArray(body.toolIds) ? body.toolIds.map(String) : [],
+      };
+      const bot = await store.createBot(input);
+      logger.info(`Created bot ${bot.id}`);
+      res.status(201).json(bot);
+    }),
+  );
+
+  router.get(
+    '/bots/:id',
+    settle(async (req, res) => {
+      const bot = await store.getBot(idOf(req.params.id, 'Bot'));
+      logger.debug(`Returning bot ${bot.id}`);
+      res.json(bot);
+    }),
+  );
+
+  router.post(
+    '/bots/:id/read',
+    settle(async (req, res) => {
+      res.json(await store.markRead(idOf(req.params.id, 'Bot')));
+    }),
+  );
+
+  router.get(
+    '/bots/:id/messages',
+    settle(async (req, res) => {
+      res.json(await store.listMessages(idOf(req.params.id, 'Bot')));
+    }),
+  );
+
+  router.post(
+    '/bots/:id/messages',
+    settle(async (req, res) => {
+      const body = asRecord(req.body);
+      const text = typeof body.text === 'string' ? body.text : '';
+      const sent = await store.sendMessage(
+        idOf(req.params.id, 'Bot'),
+        text,
+        parseAttachments(body.attachments),
+      );
+      res.status(201).json(sent);
+    }),
+  );
+
+  router.post(
+    '/bots/:id/messages/:messageId/reactions',
+    settle(async (req, res) => {
+      const body = asRecord(req.body);
+      const emoji = typeof body.emoji === 'string' ? body.emoji : '';
+      if (!isReactionEmoji(emoji)) {
+        throw new InputError('Reação não suportada.');
+      }
+      const message = await store.toggleReaction(
+        idOf(req.params.id, 'Bot'),
+        idOf(req.params.messageId, 'Mensagem'),
+        emoji,
+      );
+      res.json(message);
+    }),
+  );
+
+  router.get(
+    '/bots/:id/memory',
+    settle(async (req, res) => {
+      const query = typeof req.query.q === 'string' ? req.query.q : undefined;
+      res.json(await store.listMemory(idOf(req.params.id, 'Bot'), query));
+    }),
+  );
+
+  router.delete(
+    '/bots/:id/memory/:memoryId',
+    settle(async (req, res) => {
+      await store.deleteMemory(
+        idOf(req.params.id, 'Bot'),
+        idOf(req.params.memoryId, 'Memória'),
+      );
+      res.status(204).end();
+    }),
+  );
+
+  router.get(
+    '/bots/:id/routines',
+    settle(async (req, res) => {
+      res.json(await store.listRoutines(idOf(req.params.id, 'Bot')));
+    }),
+  );
+
+  router.patch(
+    '/bots/:id/routines/:routineId',
+    settle(async (req, res) => {
+      const body = asRecord(req.body);
+      if (typeof body.enabled !== 'boolean') {
+        throw new InputError('enabled precisa ser boolean.');
+      }
+      const routine = await store.setRoutineEnabled(
+        idOf(req.params.id, 'Bot'),
+        idOf(req.params.routineId, 'Rotina'),
+        body.enabled,
+      );
+      res.json(routine);
+    }),
+  );
+
+  router.get(
+    '/bots/:id/connections',
+    settle(async (req, res) => {
+      res.json(await store.listConnections(idOf(req.params.id, 'Bot')));
+    }),
+  );
 
   return router;
 }

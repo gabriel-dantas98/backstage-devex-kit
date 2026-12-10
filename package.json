@@ -17,7 +17,7 @@
     "test": "backstage-cli repo test --watchAll=false",
     "test:watch": "backstage-cli repo test --watch",
     "test:all": "backstage-cli repo test --coverage --watchAll=false",
-    "test:e2e": "playwright test",
+    "test:e2e": "playwright test && playwright test -c playwright.bots.config.ts",
     "verify": "yarn lint:all && yarn prettier:check && yarn tsc && yarn build && yarn test:all && yarn registry:build",
     "check": "yarn verify && yarn test:e2e",
     "lint": "backstage-cli repo lint --since origin/main",
@@ -35,6 +35,7 @@
     "plugins/*"
   ],
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@backstage/cli": "^0.36.8",
     "@backstage/cli-defaults": "^0.1.8",
     "@changesets/cli": "^3.1.0",

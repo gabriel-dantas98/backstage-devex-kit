@@ -1,3 +1,20 @@
 # @devex-kit/backstage-plugin-platform-bots-backend
 
-Skeleton backend for Platform Bots: `GET /api/platform-bots/health|bots|bots/:id` (in-memory seed). Dev: `yarn start-backend` at the repo root.
+Dev backend for Platform Bots. Guest auth, Backstage sqlite `:memory:` for the app, and an in-memory `PlatformBotsStore` for bots.
+
+`yarn start-backend` from the repo root. Routes under `/api/platform-bots`:
+
+- `GET /health` (unauthenticated)
+- `GET /bots`, `POST /bots`, `GET /bots/:id`, `POST /bots/:id/read`
+- `GET|POST /bots/:id/messages`, `POST /bots/:id/messages/:messageId/reactions`
+- `GET /bots/:id/memory?q=`, `DELETE /bots/:id/memory/:memoryId`
+- `GET /bots/:id/routines`, `PATCH /bots/:id/routines/:routineId`
+- `GET /bots/:id/connections`
+
+Chat replies are deterministic mocks from `src/reply.ts`. `name` and `role` are capped at 80 characters, `instructions` at 4000.
+
+The router talks to a `BotsProvider` (`src/provider.ts`). The default is the in-memory store. Do not ship that store.
+
+**Before production:** require Backstage credentials on every route except `/health` (`httpRouter.addAuthPolicy` is only open for health today) and authorize with the permission framework. Guest auth is a dev convenience.
+
+**Next runtime, not this package yet:** a `KagentProvider` for **kagent 1.0** (`api.kagent.dev/v1alpha3`). An Agent points at an AgentTemplate (`systemPrompt`, `modelConfig`, `tools`). A tool binding is either `mcp` (MCP server) or `subAgent` (another AgentTemplate compiled into the parent's runtime, not an A2A hop). `namespace` on a binding is the only namespace that reference may use; omit it to stay in the agent's namespace. The cluster is a Backstage Kubernetes cluster (`kubernetes.clusterLocatorMethods`, auth via `@backstage/plugin-kubernetes-node`). Talking to the agent itself is A2A at `/agents/{namespace}/{name}`; those deltas fold into `BotTurnEvent` / `SendMessageResponse`. Memory stays per agent.
