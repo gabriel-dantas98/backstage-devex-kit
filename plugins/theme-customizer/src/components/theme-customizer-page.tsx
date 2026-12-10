@@ -1,5 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from 'react';
+import {
+  identityApiRef,
   storageApiRef,
   useApi,
   type StorageApi,
@@ -22,6 +29,7 @@ import {
   CONTRAST_SAVE_MIN,
   DEFAULT_THEME,
   FontPicker,
+  GUEST_THEME_USER,
   PRESETS,
   THEME_INPUT_MAX,
   ThemePreviewCard,
@@ -34,6 +42,7 @@ import {
   presetCreditText,
   readStoredTheme,
   serializeTheme,
+  setThemeBootUser,
   tryParseThemeInput,
   useThemePreview,
   writeStoredTheme,
@@ -93,9 +102,38 @@ const bucketStorage = (api: StorageApi): ThemeStorage => {
 
 export interface ThemeCustomizerProps {
   storage: ThemeStorage;
+  /** Signed-in user the boot cache is scoped to. Omitted in unit tests. */
+  bootUser?: string;
 }
 
-export const ThemeCustomizer = ({ storage }: ThemeCustomizerProps) => {
+const useBoundThemeBootUser = (): string | undefined => {
+  const identity = useApi(identityApiRef);
+  const [bootUser, setBootUser] = useState<string>();
+  useEffect(() => {
+    let active = true;
+    void identity
+      .getBackstageIdentity()
+      .then(result => {
+        if (!active) return;
+        setThemeBootUser(result.userEntityRef);
+        setBootUser(result.userEntityRef);
+      })
+      .catch(() => {
+        if (!active) return;
+        setThemeBootUser(GUEST_THEME_USER);
+        setBootUser(GUEST_THEME_USER);
+      });
+    return () => {
+      active = false;
+    };
+  }, [identity]);
+  return bootUser;
+};
+
+export const ThemeCustomizer = ({
+  storage,
+  bootUser,
+}: ThemeCustomizerProps) => {
   const [saved, setSaved] = useState<ThemePreferences | null>(null);
   const [draft, setDraft] = useState<ThemePreferences | null>(null);
   const [mode, setMode] = useState<ColorMode>('light');
@@ -130,7 +168,7 @@ export const ThemeCustomizer = ({ storage }: ThemeCustomizerProps) => {
       active = false;
       subscription?.unsubscribe();
     };
-  }, [storage]);
+  }, [storage, bootUser]);
 
   useEffect(() => {
     if (!draft || stringFocused) return;
@@ -169,6 +207,40 @@ export const ThemeCustomizer = ({ storage }: ThemeCustomizerProps) => {
     setDraft(current => (current ? recipe(current) : current));
   };
 
+  const selectPreset = (presetId: string) => {
+    const preset = presetById(presetId);
+    if (!preset) return;
+    edited.current = true;
+    setSaveStatus(undefined);
+    setDraft(cloneTheme(preset.theme));
+  };
+
+  const onPresetKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (
+      event.key !== 'ArrowDown' &&
+      event.key !== 'ArrowUp' &&
+      event.key !== 'ArrowLeft' &&
+      event.key !== 'ArrowRight'
+    ) {
+      return;
+    }
+    const ids = PRESETS.map(preset => preset.id);
+    const index = Math.max(0, ids.indexOf(draft.presetId));
+    const delta =
+      event.key === 'ArrowDown' || event.key === 'ArrowRight' ? 1 : -1;
+    const nextId = ids[(index + delta + ids.length) % ids.length];
+    if (!nextId) return;
+    event.preventDefault();
+    event.stopPropagation();
+    selectPreset(nextId);
+    const group = event.currentTarget;
+    queueMicrotask(() => {
+      group
+        .querySelector<HTMLInputElement>(`input[value="${nextId}"]`)
+        ?.focus();
+    });
+  };
+
   const applyString = () => {
     const result = tryParseThemeInput(stringValue, draft, mode);
     if (!result.ok) {
@@ -176,6 +248,8 @@ export const ThemeCustomizer = ({ storage }: ThemeCustomizerProps) => {
       return;
     }
     setStringError(undefined);
+    edited.current = true;
+    setSaveStatus(undefined);
     setDraft(result.theme);
   };
 
@@ -201,20 +275,19 @@ export const ThemeCustomizer = ({ storage }: ThemeCustomizerProps) => {
   return (
     <div className="devex-theme-page" data-testid="theme-customizer">
       <div className="devex-theme-column">
-        <RadioGroup
-          label="Presets"
-          value={draft.presetId}
-          onChange={value => {
-            const preset = presetById(value);
-            if (preset) setDraft(cloneTheme(preset.theme));
-          }}
-        >
-          {PRESETS.map(preset => (
-            <Radio key={preset.id} value={preset.id}>
-              {preset.name}
-            </Radio>
-          ))}
-        </RadioGroup>
+        <div onKeyDownCapture={onPresetKeyDown}>
+          <RadioGroup
+            label="Presets"
+            value={draft.presetId}
+            onChange={selectPreset}
+          >
+            {PRESETS.map(preset => (
+              <Radio key={preset.id} value={preset.id}>
+                {preset.name}
+              </Radio>
+            ))}
+          </RadioGroup>
+        </div>
         <Text variant="body-small" color="secondary">
           {(() => {
             const preset = presetById(draft.presetId);
@@ -406,6 +479,7 @@ export const ThemeCustomizer = ({ storage }: ThemeCustomizerProps) => {
           onFocus={() => setStringFocused(true)}
           onBlur={() => setStringFocused(false)}
           aria-label="Theme string"
+          data-testid="theme-string"
         />
         {stringError ? (
           <Text color="danger" variant="body-small" role="alert">
@@ -413,7 +487,15 @@ export const ThemeCustomizer = ({ storage }: ThemeCustomizerProps) => {
           </Text>
         ) : null}
         <div className="devex-theme-actions">
-          <Button variant="secondary" onPress={applyString}>
+          <Button
+            variant="secondary"
+            onPress={applyString}
+            onPointerDown={event => {
+              // Keep the field focused so blur does not restore the draft string
+              // before this press applies it.
+              event.preventDefault();
+            }}
+          >
             Apply string
           </Button>
           <Button
@@ -436,14 +518,24 @@ export const ThemeCustomizer = ({ storage }: ThemeCustomizerProps) => {
 export const ThemeCustomizerPage = () => {
   const api = useApi(storageApiRef);
   const storage = useMemo(() => bucketStorage(api), [api]);
-  return <ThemeCustomizer storage={storage} />;
+  const bootUser = useBoundThemeBootUser();
+  if (!bootUser) {
+    return (
+      <Text variant="body-medium" data-testid="theme-customizer-loading">
+        Loading theme…
+      </Text>
+    );
+  }
+  return <ThemeCustomizer storage={storage} bootUser={bootUser} />;
 };
 
 /** Re-applies the stored theme on load. Skips while a live preview is mounted. */
 export const SavedThemeApplicator = () => {
   const api = useApi(storageApiRef);
   const storage = useMemo(() => bucketStorage(api), [api]);
+  const bootUser = useBoundThemeBootUser();
   useEffect(() => {
+    if (!bootUser) return undefined;
     let active = true;
     const apply = (snapshot: ThemeStorageSnapshot<unknown>) => {
       if (!active || snapshot.presence === 'unknown' || isThemePreviewHeld()) {
@@ -458,6 +550,6 @@ export const SavedThemeApplicator = () => {
       active = false;
       subscription?.unsubscribe();
     };
-  }, [storage]);
+  }, [storage, bootUser]);
   return null;
 };

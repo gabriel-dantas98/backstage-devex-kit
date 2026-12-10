@@ -43,6 +43,13 @@ const openCustomizer = async (page: Page) => {
 test.describe('theme customizer', () => {
   test.use({ colorScheme: 'light' });
 
+  test('index redirects to the customizer', async ({ page }) => {
+    await page.goto('/');
+    await loginAsGuest(page);
+    await expect(page).toHaveURL(/\/theme-customizer\/?$/);
+    await expect(page.getByTestId('theme-customizer')).toBeVisible();
+  });
+
   test('preset list, live accent, font, and html mode', async ({ page }) => {
     await openCustomizer(page);
     await expect(

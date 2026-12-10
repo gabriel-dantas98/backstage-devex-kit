@@ -197,6 +197,19 @@ const activeThemeMode = (): 'light' | 'dark' => {
 };
 
 let modeObserver: MutationObserver | undefined;
+let colorSchemeMedia: MediaQueryList | undefined;
+let onColorSchemeChange: (() => void) | undefined;
+
+/** Drop the body observer and the color-scheme listener. */
+export const stopDocumentThemeModeSync = (): void => {
+  modeObserver?.disconnect();
+  modeObserver = undefined;
+  if (colorSchemeMedia && onColorSchemeChange) {
+    colorSchemeMedia.removeEventListener('change', onColorSchemeChange);
+  }
+  colorSchemeMedia = undefined;
+  onColorSchemeChange = undefined;
+};
 
 /** Copy the active mode onto `html` so the document element is not stuck on light. */
 export const syncDocumentThemeMode = (): void => {
@@ -211,9 +224,11 @@ export const syncDocumentThemeMode = (): void => {
     attributes: true,
     attributeFilter: ['data-theme-mode'],
   });
-  window
-    .matchMedia?.('(prefers-color-scheme: dark)')
-    .addEventListener?.('change', () => syncDocumentThemeMode());
+  onColorSchemeChange = () => {
+    syncDocumentThemeMode();
+  };
+  colorSchemeMedia = window.matchMedia?.('(prefers-color-scheme: dark)');
+  colorSchemeMedia?.addEventListener('change', onColorSchemeChange);
 };
 
 const themeStyleElement = (): HTMLStyleElement | null => {
@@ -250,4 +265,5 @@ export const applyThemeDocument = (theme: ThemePreferences): void => {
 
 export const clearThemeDocument = (): void => {
   writeThemeStyleText('');
+  stopDocumentThemeModeSync();
 };

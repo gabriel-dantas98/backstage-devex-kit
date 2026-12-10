@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { cloneTheme } from '@devex-kit/backstage-plugin-ui-kit';
 import { DEFAULT_THEME } from '@devex-kit/backstage-plugin-ui-kit';
@@ -122,5 +122,75 @@ describe('ThemeCustomizer', () => {
     render(<ThemeCustomizer storage={storage} />);
     expect(screen.queryByTestId('theme-customizer-loading')).toBeNull();
     expect(screen.getByRole('radio', { name: 'Backstage' })).toBeChecked();
+  });
+
+  it('keeps a preset picked before the snapshot arrives', async () => {
+    let emit: (snapshot: ThemeStorageSnapshot<unknown>) => void = () => {};
+    const storage: ThemeStorage = {
+      snapshot: () => ({ presence: 'unknown' }),
+      set: async () => undefined,
+      observe$: () => ({
+        subscribe: next => {
+          emit = next;
+          return { unsubscribe: () => undefined };
+        },
+      }),
+    };
+    render(<ThemeCustomizer storage={storage} />);
+    await userEvent.click(screen.getByRole('radio', { name: 'Dracula' }));
+    expect(screen.getByLabelText('Accent custom color')).toHaveValue('#6c4bc0');
+    act(() => {
+      emit({ presence: 'present', value: cloneTheme(DEFAULT_THEME) });
+    });
+    expect(screen.getByLabelText('Accent custom color')).toHaveValue('#6c4bc0');
+    expect(screen.getByRole('radio', { name: 'Dracula' })).toBeChecked();
+  });
+
+  it('keeps an applied string when a snapshot arrives late', async () => {
+    let emit: (snapshot: ThemeStorageSnapshot<unknown>) => void = () => {};
+    const storage: ThemeStorage = {
+      snapshot: () => ({ presence: 'unknown' }),
+      set: async () => undefined,
+      observe$: () => ({
+        subscribe: next => {
+          emit = next;
+          return { unsubscribe: () => undefined };
+        },
+      }),
+    };
+    render(<ThemeCustomizer storage={storage} />);
+    const field = screen.getByTestId('theme-string').querySelector('input');
+    if (!field) throw new Error('theme string input missing');
+    await userEvent.clear(field);
+    await userEvent.type(
+      field,
+      '#e01e5a,#ffffff,#ffffff,#1d1c1d,#ffffff,#1d1c1d',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Apply string' }));
+    expect(screen.getByLabelText('Accent custom color')).toHaveValue('#e01e5a');
+    act(() => {
+      emit({ presence: 'present', value: cloneTheme(DEFAULT_THEME) });
+    });
+    expect(screen.getByLabelText('Accent custom color')).toHaveValue('#e01e5a');
+  });
+
+  it('moves the preset selection with arrow keys', async () => {
+    const proto = Element.prototype as unknown as {
+      checkVisibility?: () => boolean;
+    };
+    const original = proto.checkVisibility;
+    proto.checkVisibility = () => false;
+    const storage = memoryStorage();
+    try {
+      render(<ThemeCustomizer storage={storage} />);
+      screen.getByRole('radio', { name: 'Backstage' }).focus();
+      await userEvent.keyboard('{ArrowDown}');
+      expect(screen.getByRole('radio', { name: 'GitHub' })).toBeChecked();
+      expect(screen.getByLabelText('Accent custom color')).toHaveValue(
+        '#0969da',
+      );
+    } finally {
+      proto.checkVisibility = original;
+    }
   });
 });

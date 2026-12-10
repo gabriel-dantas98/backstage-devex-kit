@@ -44,17 +44,21 @@ export {
   clearThemeDocument,
   holdThemePreview,
   isThemePreviewHeld,
+  stopDocumentThemeModeSync,
   syncDocumentThemeMode,
   themeToCss,
 } from './theme/apply-theme';
 export { useThemePreview } from './theme/use-theme-preview';
 export {
+  GUEST_THEME_USER,
   THEME_BUCKET,
   THEME_KEY,
   clearStoredTheme,
   clearThemeBootCache,
   installThemeBoot,
   readStoredTheme,
+  setThemeBootUser,
+  themeBootUser,
   themeWebStorageKey,
   writeStoredTheme,
   writeThemeBootCache,

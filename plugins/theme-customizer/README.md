@@ -8,13 +8,13 @@ The controls themselves live in `@devex-kit/backstage-plugin-ui-kit` (`ColorSwat
 
 `/theme-customizer`, with a **Theme** item in the sidebar.
 
-Dev app: from the repo root, `yarn start` (the ui-kit dev app mounts this plugin). Guest auth: click **Enter**.
+Dev app: from the repo root, `yarn start`. `/` redirects to `/theme-customizer`. Guest auth: click **Enter**.
 
 ## What gets saved
 
 `storageApiRef.forBucket('theme-customizer').set('preferences', theme)`.
 
-When `@backstage/plugin-user-settings` replaces `StorageApi`, a signed-in `UserSettingsStorage.set` stores the bucket on the user-settings backend and does not write the localStorage fallback. Every save and every present snapshot also mirrors the theme to `localStorage['/theme-customizer/preferences']`. `installThemeBoot()` reads that key and applies the theme before React renders. Reset deletes the bucket and the mirror.
+When `@backstage/plugin-user-settings` replaces `StorageApi`, a signed-in `UserSettingsStorage.set` stores the bucket on the user-settings backend and does not write the localStorage fallback. Every save and every present snapshot also mirrors the theme into a per-user boot key. Guest uses `localStorage['/theme-customizer/preferences']`. A signed-in user uses `localStorage['<userEntityRef>/theme-customizer/preferences']`, and this tab remembers that ref in `sessionStorage['devex-kit-theme-user']`. `installThemeBoot()` reads only that user's key, so another account on the same browser does not paint the previous theme. A snapshot that fails the schema deletes that user's key and the `#devex-kit-theme` element. Reset deletes the bucket and the mirror.
 
 ## Share string
 

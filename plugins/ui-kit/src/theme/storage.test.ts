@@ -2,8 +2,10 @@ import { applyThemeDocument, THEME_STYLE_ID } from './apply-theme';
 import { cloneTheme } from './codec';
 import { DEFAULT_THEME, PRESETS } from './presets';
 import {
+  GUEST_THEME_USER,
   installThemeBoot,
   readStoredTheme,
+  setThemeBootUser,
   THEME_KEY,
   themeWebStorageKey,
   writeStoredTheme,
@@ -32,6 +34,8 @@ describe('theme storage', () => {
   afterEach(() => {
     document.getElementById(THEME_STYLE_ID)?.remove();
     localStorage.clear();
+    sessionStorage.clear();
+    setThemeBootUser(GUEST_THEME_USER);
   });
 
   it('saves and restores a theme', async () => {
@@ -45,6 +49,45 @@ describe('theme storage', () => {
   it('ignores corrupt snapshots', () => {
     const storage = memoryStorage({ presetId: 'nope' });
     expect(readStoredTheme(storage.snapshot(THEME_KEY))).toBeUndefined();
+  });
+
+  it('drops the boot cache and the injected style when a snapshot fails the schema', () => {
+    const theme = cloneTheme(DEFAULT_THEME);
+    theme.light = { ...theme.light, accent: '#0969da' };
+    applyThemeDocument(theme);
+    localStorage.setItem(themeWebStorageKey(), JSON.stringify(theme));
+    expect(document.getElementById(THEME_STYLE_ID)).not.toBeNull();
+
+    const storage = memoryStorage({ presetId: 'nope' });
+    expect(readStoredTheme(storage.snapshot(THEME_KEY))).toBeUndefined();
+    expect(document.getElementById(THEME_STYLE_ID)).toBeNull();
+    expect(localStorage.getItem(themeWebStorageKey())).toBeNull();
+  });
+
+  it('keeps each signed-in user on their own boot cache', async () => {
+    const alice = cloneTheme(DEFAULT_THEME);
+    alice.light = { ...alice.light, accent: '#0969da' };
+    setThemeBootUser('user:default/alice');
+    await writeStoredTheme(memoryStorage(), alice);
+    expect(themeWebStorageKey()).toBe(
+      'user:default/alice/theme-customizer/preferences',
+    );
+    expect(localStorage.getItem(themeWebStorageKey())).toContain('#0969da');
+    expect(
+      localStorage.getItem(themeWebStorageKey(GUEST_THEME_USER)),
+    ).toBeNull();
+
+    installThemeBoot();
+    expect(document.getElementById(THEME_STYLE_ID)?.textContent).toContain(
+      '#0969da',
+    );
+
+    setThemeBootUser('user:default/bob');
+    installThemeBoot();
+    expect(document.getElementById(THEME_STYLE_ID)).toBeNull();
+    expect(
+      localStorage.getItem(themeWebStorageKey('user:default/alice')),
+    ).toContain('#0969da');
   });
 
   it('mirrors a boot cache when storage does not write through', async () => {

@@ -1,6 +1,10 @@
-import { themeToCss } from './apply-theme';
+import {
+  stopDocumentThemeModeSync,
+  syncDocumentThemeMode,
+  themeToCss,
+} from './apply-theme';
 import { DEFAULT_THEME } from './presets';
-import type { ThemePreferences } from './types';
+import type { PaletteKey, ThemePreferences } from './types';
 
 describe('themeToCss', () => {
   it('sets both palettes, the font, and the shell overrides in the theme layer', () => {
@@ -48,5 +52,67 @@ describe('themeToCss', () => {
     expect(() => themeToCss(evil)).toThrow(
       /Invalid light palette color accent/,
     );
+  });
+
+  it.each(['sidebar', 'sidebarText'] as const satisfies readonly PaletteKey[])(
+    'rejects a hostile %s color before emitting CSS',
+    key => {
+      const evil = {
+        ...DEFAULT_THEME,
+        dark: {
+          ...DEFAULT_THEME.dark,
+          [key]: 'red; background: url(//e.co)',
+        },
+      } as ThemePreferences;
+      expect(() => themeToCss(evil)).toThrow(
+        new RegExp(`Invalid dark palette color ${key}`),
+      );
+      expect(() => themeToCss(evil)).not.toThrow(/e\.co/);
+    },
+  );
+});
+
+describe('syncDocumentThemeMode', () => {
+  const originalMatchMedia = window.matchMedia;
+
+  afterEach(() => {
+    stopDocumentThemeModeSync();
+    document.documentElement.removeAttribute('data-theme-mode');
+    document.body.removeAttribute('data-theme-mode');
+    window.matchMedia = originalMatchMedia;
+  });
+
+  it('stops the body observer and the color-scheme listener', async () => {
+    const listeners = new Set<() => void>();
+    window.matchMedia = ((query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener: (_type: string, listener: () => void) => {
+        listeners.add(listener);
+      },
+      removeEventListener: (_type: string, listener: () => void) => {
+        listeners.delete(listener);
+      },
+      dispatchEvent: () => false,
+      onchange: null,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+    })) as unknown as typeof window.matchMedia;
+
+    syncDocumentThemeMode();
+    document.body.setAttribute('data-theme-mode', 'dark');
+    await Promise.resolve();
+    expect(document.documentElement.getAttribute('data-theme-mode')).toBe(
+      'dark',
+    );
+    expect(listeners.size).toBe(1);
+
+    stopDocumentThemeModeSync();
+    document.body.setAttribute('data-theme-mode', 'light');
+    await Promise.resolve();
+    expect(document.documentElement.getAttribute('data-theme-mode')).toBe(
+      'dark',
+    );
+    expect(listeners.size).toBe(0);
   });
 });

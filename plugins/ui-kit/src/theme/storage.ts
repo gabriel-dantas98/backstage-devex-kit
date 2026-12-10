@@ -1,19 +1,70 @@
-import { applyThemeDocument } from './apply-theme';
+import { applyThemeDocument, clearThemeDocument } from './apply-theme';
 import { cloneTheme, themeSchema } from './codec';
 import type { ThemePreferences } from './types';
 
 export const THEME_BUCKET = 'theme-customizer';
 export const THEME_KEY = 'preferences';
 
+/** Backstage guest identity. Shares the empty WebStorage namespace. */
+export const GUEST_THEME_USER = 'user:default/guest';
+
+const BOOT_USER_SESSION_KEY = 'devex-kit-theme-user';
+
+const sessionStore = (): Storage | null =>
+  typeof sessionStorage === 'undefined' ? null : sessionStorage;
+
+/** User the next cold paint belongs to. Guest when this tab has not signed in. */
+export const themeBootUser = (): string => {
+  try {
+    return sessionStore()?.getItem(BOOT_USER_SESSION_KEY) || GUEST_THEME_USER;
+  } catch {
+    return GUEST_THEME_USER;
+  }
+};
+
 /**
- * localStorage key used by Backstage `WebStorage` when the app namespace is
- * empty: `forBucket('theme-customizer')` then `set('preferences')`.
- * Signed-in `UserSettingsStorage.set` does not write that fallback, so saves
- * and snapshots also mirror a copy here for `installThemeBoot`.
+ * localStorage key for one user's boot cache.
+ * Guest matches empty-namespace WebStorage: `/theme-customizer/preferences`.
+ * A signed-in user matches `UserSettingsStorage`'s namespace:
+ * `user:default/alice/theme-customizer/preferences`.
  */
-export const themeWebStorageKey = (namespace = ''): string => {
-  const bucketNamespace = `${namespace}/${THEME_BUCKET}`;
-  return `${bucketNamespace}/${encodeURIComponent(THEME_KEY)}`;
+export const themeWebStorageKey = (
+  userRef: string = themeBootUser(),
+): string => {
+  const namespace = !userRef || userRef === GUEST_THEME_USER ? '' : userRef;
+  return `${namespace}/${THEME_BUCKET}/${encodeURIComponent(THEME_KEY)}`;
+};
+
+/** Synchronous restore from localStorage. No-op when nothing valid is stored. */
+export const installThemeBoot = (
+  storage: Pick<Storage, 'getItem'> | null = typeof localStorage === 'undefined'
+    ? null
+    : localStorage,
+): void => {
+  if (!storage || typeof document === 'undefined') return;
+  try {
+    const raw = storage.getItem(themeWebStorageKey());
+    if (!raw) return;
+    const parsed = themeSchema.safeParse(JSON.parse(raw));
+    if (parsed.success) applyThemeDocument(cloneTheme(parsed.data));
+  } catch {
+    // Corrupt preferences fall through to the default theme.
+  }
+};
+
+/** Remember who this tab is painting for, and drop the previous user's style. */
+export const setThemeBootUser = (userRef: string): void => {
+  const next = userRef || GUEST_THEME_USER;
+  const previous = themeBootUser();
+  try {
+    sessionStore()?.setItem(BOOT_USER_SESSION_KEY, next);
+  } catch {
+    // sessionStorage can throw when it is disabled.
+  }
+  if (previous !== next) {
+    clearThemeDocument();
+    installThemeBoot();
+  }
 };
 
 const browserStorage = (): Storage | null =>
@@ -63,7 +114,11 @@ export const readStoredTheme = (
     return undefined;
   }
   const parsed = themeSchema.safeParse(snapshot.value);
-  if (!parsed.success) return undefined;
+  if (!parsed.success) {
+    clearThemeBootCache();
+    clearThemeDocument();
+    return undefined;
+  }
   const theme = cloneTheme(parsed.data);
   writeThemeBootCache(theme);
   return theme;
@@ -84,21 +139,4 @@ export const clearStoredTheme = async (
 ): Promise<void> => {
   await storage.remove?.(THEME_KEY);
   clearThemeBootCache();
-};
-
-/** Synchronous restore from localStorage. No-op when nothing valid is stored. */
-export const installThemeBoot = (
-  storage: Pick<Storage, 'getItem'> | null = typeof localStorage === 'undefined'
-    ? null
-    : localStorage,
-): void => {
-  if (!storage || typeof document === 'undefined') return;
-  try {
-    const raw = storage.getItem(themeWebStorageKey());
-    if (!raw) return;
-    const parsed = themeSchema.safeParse(JSON.parse(raw));
-    if (parsed.success) applyThemeDocument(cloneTheme(parsed.data));
-  } catch {
-    // Corrupt preferences fall through to the default theme.
-  }
 };
