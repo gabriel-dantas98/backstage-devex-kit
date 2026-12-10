@@ -1,3 +1,4 @@
+import { PALETTE_KEYS } from './codec';
 import { bestForeground, contrastRatio, deriveSecondary } from './contrast';
 import { mixHex } from './colors';
 import { ensureFont, fontById, MONO_STACK } from './fonts';
@@ -118,7 +119,20 @@ const sharedDeclarations = (theme: ThemePreferences): string => {
  * Colors are not set on bare `:root`. `html` gets `data-theme-mode` so it
  * follows the same mode Backstage puts on `body`.
  */
+const HEX6 = /^#[0-9a-f]{6}$/u;
+
+const assertPalette = (palette: Palette, mode: string): void => {
+  for (const key of PALETTE_KEYS) {
+    const value = palette[key];
+    if (typeof value !== 'string' || !HEX6.test(value)) {
+      throw new Error(`Invalid ${mode} palette color ${key}`);
+    }
+  }
+};
+
 export const themeToCss = (theme: ThemePreferences): string => {
+  assertPalette(theme.light, 'light');
+  assertPalette(theme.dark, 'dark');
   const shared = sharedDeclarations(theme);
   return `@layer theme {
   :root {

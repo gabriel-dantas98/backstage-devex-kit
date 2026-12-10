@@ -18,7 +18,7 @@ const hex = z.string().transform((value, ctx) => {
   const normalized = normalizeHex(value);
   if (!normalized) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: 'custom',
       message: 'Expected #rrggbb',
     });
     return z.NEVER;

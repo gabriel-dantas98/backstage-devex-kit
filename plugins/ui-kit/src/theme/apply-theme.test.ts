@@ -36,4 +36,17 @@ describe('themeToCss', () => {
     expect(css).not.toContain('e.co');
     expect(css).not.toContain('*/');
   });
+
+  it('rejects a palette color that is not #rrggbb before emitting CSS', () => {
+    const evil = {
+      ...DEFAULT_THEME,
+      light: {
+        ...DEFAULT_THEME.light,
+        accent: 'red; } body { background: url(//e.co) }',
+      },
+    } as ThemePreferences;
+    expect(() => themeToCss(evil)).toThrow(
+      /Invalid light palette color accent/,
+    );
+  });
 });
