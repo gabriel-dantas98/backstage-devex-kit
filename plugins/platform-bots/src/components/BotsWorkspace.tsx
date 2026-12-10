@@ -9,11 +9,13 @@ import type {
   ChatAttachmentInput,
   ChatMessage,
   CreateBotInput,
+  KagentClusterStatus,
   PlatformBot,
   ReactionEmoji,
 } from '@devex-kit/backstage-plugin-platform-bots-common';
 import type { PlatformBotsApi } from '../api/PlatformBotsClient';
 import { ArtifactPanel } from './ArtifactPanel';
+import { kagentClusterLabel } from './kagentClusterLabel';
 import { BotInfoPanel } from './BotInfoPanel';
 import { BotSidebar } from './BotSidebar';
 import { ChatThread } from './ChatThread';
@@ -33,7 +35,13 @@ const mergeMessages = (base: ChatMessage[], extra: ChatMessage[]) => {
   return [...base, ...extra.filter(message => !seen.has(message.id))];
 };
 
-export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
+export const BotsWorkspace = ({
+  client,
+  kagent,
+}: {
+  client: PlatformBotsApi;
+  kagent?: KagentClusterStatus;
+}) => {
   const [reloadKey, setReloadKey] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>();
@@ -347,6 +355,13 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
 
   return (
     <main className="pb-root">
+      {kagent ? (
+        <div className="pb-kagent" data-testid="kagent-cluster">
+          <Text as="p" variant="body-small" color="secondary">
+            {kagentClusterLabel(kagent)}
+          </Text>
+        </div>
+      ) : null}
       <div
         className="pb-shell"
         data-drawer={panel.type === 'none' ? 'closed' : 'open'}

@@ -162,4 +162,11 @@ describe('platform-bots router', () => {
       .send({ text: '   ' });
     expect(res.status).toBe(400);
   });
+
+  it('GET /kagent is unconfigured without cluster config', async () => {
+    const res = await request(app).get('/kagent');
+    expect(res.status).toBe(200);
+    expect(res.body.configured).toBe(false);
+    expect(res.body.reachable).toBe(false);
+  });
 });

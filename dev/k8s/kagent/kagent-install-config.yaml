@@ -1,0 +1,22 @@
+# kagent CLI install config. Relative valuesFiles resolve against this file.
+# No secrets. The CLI reads OPENAI_API_KEY from the environment at install time
+# and passes it to Helm through a temporary values file that it deletes.
+install:
+  defaultModelProvider: OpenAI
+  bundledPostgresImage: postgres:18-alpine@sha256:9a8afca54e7861fd90fab5fdf4c42477a6b1cb7d293595148e674e0a3181de15
+  kagent:
+    repository: oci://ghcr.io/kagent-dev/kagent/helm/
+    version: '1.0.1'
+    valuesFiles:
+      - kagent-values.yaml
+  substrate:
+    repository: oci://ghcr.io/kagent-dev/substrate/helm/
+    version: '1.0.0'
+    valuesFiles:
+      - substrate-values.yaml
+  podCertificate:
+    repository: oci://ghcr.io/kagent-dev/substrate/helm/
+    version: '1.0.0'
+  atelet:
+    repository: oci://ghcr.io/kagent-dev/substrate/helm/
+    version: '1.0.0'

@@ -1,0 +1,6 @@
+# Merged after the CLI's own values. Helm deep-merges maps, so this does not
+# drop harnesses, the model, or the API key (the key is applied last by the CLI).
+# Worker image matches Agent Substrate 1.0.0, the version kagent CLI 1.0.1 installs.
+substrateWorkerPool:
+  create: true
+  workerImage: ghcr.io/kagent-dev/substrate/ateworker-gvisor:v1.0.0

@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Package start for the platform-bots dev apps.
+# When the local cluster has been brought up, source its gitignored env file
+# and add the cluster config. Without that file the dev app stays as it is.
+set -euo pipefail
+
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+ENV_FILE="$ROOT/.dev-cluster/backstage.env"
+CLI="$ROOT/node_modules/.bin/backstage-cli"
+[[ -x "$CLI" ]] || {
+  printf 'backstage-cli is missing. Run yarn install from the repo root.\n' >&2
+  exit 1
+}
+
+args=(--config "$ROOT/app-config.yaml")
+if [[ -f "$ENV_FILE" ]]; then
+  set -a
+  # shellcheck disable=SC1090
+  source "$ENV_FILE"
+  set +a
+  args+=(--config "$ROOT/app-config.cluster.yaml")
+fi
+
+exec "$CLI" package start "${args[@]}"

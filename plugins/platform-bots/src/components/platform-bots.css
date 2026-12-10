@@ -30,6 +30,12 @@
   text-align: center;
 }
 
+.pb-kagent {
+  flex: none;
+  padding: var(--bui-space-2) var(--bui-space-4);
+  border-bottom: 1px solid var(--bui-border-1);
+}
+
 .pb-shell {
   position: relative;
   display: grid;

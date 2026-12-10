@@ -33,21 +33,22 @@ node -v # v24.x
 
 All of these exit. They do not watch.
 
-| command                    | what                                                                     |
-| -------------------------- | ------------------------------------------------------------------------ |
-| `yarn install --immutable` | install from the lockfile                                                |
-| `yarn tsc`                 | typecheck (`tsc`, incremental)                                           |
-| `yarn tsc:full`            | typecheck without `skipLibCheck` / incremental                           |
-| `yarn test`                | unit tests, one shot                                                     |
-| `yarn test:all`            | unit tests + coverage, one shot                                          |
-| `yarn test:watch`          | Jest watch. Humans only. Hangs agents                                    |
-| `yarn lint:all`            | eslint all packages                                                      |
-| `yarn prettier:check`      | prettier                                                                 |
-| `yarn build`               | `backstage-cli repo build --all`                                         |
-| `yarn registry:build`      | `shadcn build` → `public/r/*.json` (gitignored)                          |
-| `yarn test:e2e`            | Playwright. Set `CI=true` so it does not reuse a server you already have |
-| `yarn verify`              | lint:all, prettier, tsc, build, test:all, registry:build                 |
-| `yarn check`               | `verify` then `test:e2e`                                                 |
+| command                    | what                                                                      |
+| -------------------------- | ------------------------------------------------------------------------- |
+| `yarn install --immutable` | install from the lockfile                                                 |
+| `yarn tsc`                 | typecheck (`tsc`, incremental)                                            |
+| `yarn tsc:full`            | typecheck without `skipLibCheck` / incremental                            |
+| `yarn test`                | unit tests, one shot                                                      |
+| `yarn test:all`            | unit tests + coverage, one shot                                           |
+| `yarn test:watch`          | Jest watch. Humans only. Hangs agents                                     |
+| `yarn lint:all`            | eslint all packages                                                       |
+| `yarn prettier:check`      | prettier                                                                  |
+| `yarn build`               | `backstage-cli repo build --all`                                          |
+| `yarn registry:build`      | `shadcn build` → `public/r/*.json` (gitignored)                           |
+| `yarn test:e2e`            | Playwright. Set `CI=true` so it does not reuse a server you already have  |
+| `yarn verify`              | lint:all, prettier, tsc, build, test:all, registry:build                  |
+| `yarn check`               | `verify` then `test:e2e`                                                  |
+| `yarn dev:cluster up`      | pinned k3d cluster + kagent. `down` deletes it. Not part of `yarn verify` |
 
 `yarn lint` is `lint --since origin/main` (needs a full fetch of `origin/main`). Agents should use `yarn lint:all`. CI runs `lint:all`, `prettier:check`, `tsc`, `build`, `test:all`, `registry:build`, and `test:e2e` (see `.github/workflows`). The APM drift check is `.github/workflows/apm.yml`.
 
@@ -61,9 +62,19 @@ Run from the repo root. One frontend at a time.
 | `yarn start:bots`         | platform-bots dev app                          | http://localhost:3000/platform-bots                                            |
 | `yarn start` / `yarn dev` | ui-kit dev app (`dev` also starts the backend) | http://localhost:3000/ui-kit/pipelines                                         |
 
-Auth is the guest provider (`app-config.yaml`). The dev app shows a sign-in page; click **Enter**. Seeded bots: Deploy bot, Cost bot, Drift bot.
+Auth is the guest provider (`app-config.yaml`). The dev app shows a sign-in page; click **Enter**. Seeded bots: Deploy, Docs, Custo, Drift, Plantão (groups Entrega, FinOps, Plataforma). Bot state is in-memory in the plugin router; Backstage itself still uses sqlite `:memory:`.
 
-Browser check for platform-bots: backend + `yarn start:bots`, open `/platform-bots`, Enter, the table lists those three bots. ui-kit e2e is `e2e-tests/ui-kit.spec.ts` (guest login, filter the CI/CD table).
+Browser check for platform-bots: backend + `yarn start:bots`, open `/platform-bots`, Enter. The workspace lists those bots. Open Deploy to see the chat, the activity stream, and the info panel (click the bot name). ui-kit e2e is `e2e-tests/ui-kit.spec.ts`. Platform bots e2e is `e2e-tests/platform-bots.spec.ts` and runs from `playwright.bots.config.ts` because that dev app also binds :3000. `yarn test:e2e` runs both configs.
+
+## Local Kubernetes
+
+`yarn dev:cluster up` creates a k3d cluster and installs kagent. `yarn dev:cluster down` deletes it. Pins are in `dev/k8s/versions.env` (k3d v5.9.0, k3s v1.37.3-k3s1 by digest, Helm v3.22.2, kubectl v1.37.3, kagent CLI and chart 1.0.1, Agent Substrate charts 1.0.0). Idempotent. Binaries land in `.dev-cluster/bin` (gitignored).
+
+Docker is required, plus `python3` and `curl`. Flannel uses `host-gw` (one node; some kernels have no `CONFIG_VXLAN`). kube-proxy uses nftables mode so rules do not need `xt_statistic`. If iptables-legacy `FORWARD` is `DROP` beside Docker's nftables rules, the script opens the k3d bridge there. `OPENAI_API_KEY` is read from the environment and stored only in a Kubernetes Secret. If it is unset, install uses a placeholder so pods start; model calls fail until a real key is exported and `up` runs again. Never commit `.dev-cluster/` (kubeconfig, service-account token) or an API key.
+
+After `up`, `yarn start-backend` and `yarn start:bots` load `app-config.cluster.yaml`. The Kubernetes plugin uses cluster `dev`. `GET /api/platform-bots/kagent` lists Agents and Harnesses. Port-forwards: controller `127.0.0.1:8083`, UI `127.0.0.1:8082`.
+
+`yarn verify` does not start the cluster. `.github/workflows/dev-cluster.yml` is the smoke test (`workflow_dispatch`, and pull requests that touch the cluster files).
 
 ## Agent packages (APM)
 
@@ -116,3 +127,4 @@ No MCP servers. Anything useful (GitHub, hosted docs) needs a token, and this re
 - `CI=true` makes Playwright refuse `test.only` and not reuse an existing server (`reuseExistingServer: !process.env.CI`).
 - `public/r/` is generated. Do not commit it.
 - Backend dev DB is sqlite memory (`app-config.yaml`). No Postgres, no secrets.
+- `.dev-cluster/` holds the k3d kubeconfig and the Backstage token. Do not commit it. Do not commit `OPENAI_API_KEY`.
