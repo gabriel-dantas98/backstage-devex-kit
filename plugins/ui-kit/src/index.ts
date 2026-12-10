@@ -56,14 +56,20 @@ export {
   clearStoredTheme,
   clearThemeBootCache,
   installThemeBoot,
+  isGuestThemeUser,
   readStoredTheme,
   setThemeBootUser,
   themeBootUser,
   themeWebStorageKey,
+  watchThemeBootUser,
   writeStoredTheme,
   writeThemeBootCache,
 } from './theme/storage';
-export type { ThemeStorage, ThemeStorageSnapshot } from './theme/storage';
+export type {
+  ThemeIdentitySource,
+  ThemeStorage,
+  ThemeStorageSnapshot,
+} from './theme/storage';
 export {
   DEFAULT_THEME,
   PRESETS,

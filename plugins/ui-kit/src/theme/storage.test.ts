@@ -7,7 +7,9 @@ import {
   readStoredTheme,
   setThemeBootUser,
   THEME_KEY,
+  themeBootUser,
   themeWebStorageKey,
+  watchThemeBootUser,
   writeStoredTheme,
   type ThemeStorage,
   type ThemeStorageSnapshot,
@@ -88,6 +90,74 @@ describe('theme storage', () => {
     expect(
       localStorage.getItem(themeWebStorageKey('user:default/alice')),
     ).toContain('#0969da');
+  });
+
+  it('stores every guest identity on the empty boot key', async () => {
+    expect(themeWebStorageKey('user:default/guest')).toBe(
+      '/theme-customizer/preferences',
+    );
+    expect(themeWebStorageKey('user:development/guest')).toBe(
+      '/theme-customizer/preferences',
+    );
+    expect(themeWebStorageKey('user:default/alice')).toBe(
+      'user:default/alice/theme-customizer/preferences',
+    );
+
+    const theme = cloneTheme(DEFAULT_THEME);
+    theme.light = { ...theme.light, accent: '#bd93f9' };
+    setThemeBootUser('user:development/guest');
+    await writeStoredTheme(memoryStorage(), theme);
+    expect(themeBootUser()).toBe('user:development/guest');
+    expect(localStorage.getItem('/theme-customizer/preferences')).toContain(
+      '#bd93f9',
+    );
+    expect(
+      localStorage.getItem(
+        'user:development/guest/theme-customizer/preferences',
+      ),
+    ).toBeNull();
+  });
+
+  it('clears the injected style when the snapshot is absent', () => {
+    const theme = cloneTheme(DEFAULT_THEME);
+    theme.light = { ...theme.light, accent: '#0969da' };
+    applyThemeDocument(theme);
+    localStorage.setItem(themeWebStorageKey(), JSON.stringify(theme));
+    expect(document.getElementById(THEME_STYLE_ID)).not.toBeNull();
+
+    expect(readStoredTheme({ presence: 'absent' })).toBeUndefined();
+    expect(document.getElementById(THEME_STYLE_ID)).toBeNull();
+    expect(localStorage.getItem(themeWebStorageKey())).toBeNull();
+  });
+
+  it('switches the boot user when the window regains focus', async () => {
+    const identity = {
+      getBackstageIdentity: jest
+        .fn()
+        .mockResolvedValueOnce({ userEntityRef: 'user:default/alice' })
+        .mockResolvedValueOnce({ userEntityRef: 'user:development/guest' }),
+    };
+    const seen: string[] = [];
+    const stop = watchThemeBootUser(identity, userRef => {
+      seen.push(userRef);
+    });
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(seen).toEqual(['user:default/alice']);
+    expect(themeBootUser()).toBe('user:default/alice');
+
+    window.dispatchEvent(new Event('focus'));
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(seen).toEqual(['user:default/alice', 'user:development/guest']);
+    expect(themeBootUser()).toBe('user:development/guest');
+    expect(themeWebStorageKey()).toBe('/theme-customizer/preferences');
+
+    stop();
+    window.dispatchEvent(new Event('focus'));
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(identity.getBackstageIdentity).toHaveBeenCalledTimes(2);
   });
 
   it('mirrors a boot cache when storage does not write through', async () => {

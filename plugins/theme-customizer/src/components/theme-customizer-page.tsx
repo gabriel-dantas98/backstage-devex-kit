@@ -29,7 +29,6 @@ import {
   CONTRAST_SAVE_MIN,
   DEFAULT_THEME,
   FontPicker,
-  GUEST_THEME_USER,
   PRESETS,
   THEME_INPUT_MAX,
   ThemePreviewCard,
@@ -42,9 +41,9 @@ import {
   presetCreditText,
   readStoredTheme,
   serializeTheme,
-  setThemeBootUser,
   tryParseThemeInput,
   useThemePreview,
+  watchThemeBootUser,
   writeStoredTheme,
   THEME_BUCKET,
   THEME_KEY,
@@ -109,24 +108,7 @@ export interface ThemeCustomizerProps {
 const useBoundThemeBootUser = (): string | undefined => {
   const identity = useApi(identityApiRef);
   const [bootUser, setBootUser] = useState<string>();
-  useEffect(() => {
-    let active = true;
-    void identity
-      .getBackstageIdentity()
-      .then(result => {
-        if (!active) return;
-        setThemeBootUser(result.userEntityRef);
-        setBootUser(result.userEntityRef);
-      })
-      .catch(() => {
-        if (!active) return;
-        setThemeBootUser(GUEST_THEME_USER);
-        setBootUser(GUEST_THEME_USER);
-      });
-    return () => {
-      active = false;
-    };
-  }, [identity]);
+  useEffect(() => watchThemeBootUser(identity, setBootUser), [identity]);
   return bootUser;
 };
 
@@ -145,6 +127,8 @@ export const ThemeCustomizer = ({
   const [saveError, setSaveError] = useState<string>();
   const [saveStatus, setSaveStatus] = useState<string>();
   const edited = useRef(false);
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
 
   useThemePreview(draft, saved);
 
@@ -160,7 +144,12 @@ export const ThemeCustomizer = ({
       }
       const theme = readStoredTheme(snapshot) ?? cloneTheme(DEFAULT_THEME);
       setSaved(theme);
-      if (!edited.current) setDraft(theme);
+      if (!edited.current) {
+        setDraft(theme);
+        return;
+      }
+      const current = draftRef.current;
+      if (current) applyThemeDocument(current);
     };
     apply(storage.snapshot(THEME_KEY));
     const subscription = storage.observe$?.(THEME_KEY).subscribe(apply);
