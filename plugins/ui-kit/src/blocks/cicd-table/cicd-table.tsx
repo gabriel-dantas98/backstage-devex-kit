@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   Badge,
   Cell,
@@ -127,10 +126,9 @@ export const CicdTable = ({
   runs = mockPipelineRuns,
   pageSize = 5,
 }: CicdTableProps) => {
-  const [data] = useState(runs);
   const { tableProps, search } = useTable<PipelineRun>({
     mode: 'complete',
-    data,
+    data: runs,
     paginationOptions: {
       pageSize,
       pageSizeOptions: [...new Set([pageSize, 5, 10, 20])].sort(
