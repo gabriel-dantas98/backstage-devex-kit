@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ChatMessage } from '@devex-kit/backstage-plugin-platform-bots-common';
 import { MessageParts } from './MessageParts';
@@ -56,5 +56,65 @@ describe('MessageParts', () => {
       { type: 'deploy.request_approval', payload: { build: '1' } },
       'Pedir ok',
     );
+  });
+
+  it('renders a raw gif and png', () => {
+    render(
+      <MessageParts
+        message={{
+          ...message,
+          parts: [
+            { raw: 'R0lGODlhAQABAAAAACw=', mediaType: 'image/gif' },
+            { raw: 'iVBORw0KGgo=', mediaType: 'image/png' },
+          ],
+        }}
+        streaming={false}
+        mediaBase="http://bots.test/api/platform-bots"
+        onOpenArtifact={() => undefined}
+      />,
+    );
+    const images = document.querySelectorAll('img');
+    expect(images).toHaveLength(2);
+    expect(images[0]).toHaveAttribute(
+      'src',
+      'data:image/gif;base64,R0lGODlhAQABAAAAACw=',
+    );
+    expect(images[1]).toHaveAttribute(
+      'src',
+      'data:image/png;base64,iVBORw0KGgo=',
+    );
+    expect(screen.queryByText('Media URL blocked')).toBeNull();
+  });
+
+  it('shows the executable_code body and hides the streaming caret', () => {
+    jest.useFakeTimers();
+    render(
+      <MessageParts
+        message={{
+          ...message,
+          parts: [
+            { text: 'streaming' },
+            {
+              data: { language: 'PYTHON', code: 'print(1)' },
+              metadata: { 'kagent.dev/a2a/part-type': 'executable_code' },
+            },
+          ],
+        }}
+        streaming
+        mediaBase=""
+        onOpenArtifact={() => undefined}
+      />,
+    );
+    expect(screen.getByText('print(1)')).toBeVisible();
+    expect(document.querySelector('script')).toBeNull();
+    expect(document.querySelector('.pb-caret')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
+    act(() => {
+      jest.advanceTimersByTime(1000);
+    });
+    expect(document.querySelector('.pb-caret')).toBeNull();
+    jest.useRealTimers();
   });
 });

@@ -47,4 +47,31 @@ describe('MarkdownView', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Copy code' }));
     expect(writeText).toHaveBeenCalledWith('service: payments-api');
   });
+
+  it('keeps http image srcs and drops javascript, data and html images', () => {
+    const script = ['java', 'script:alert(1)'].join('');
+    render(
+      <MarkdownView
+        markdown={[
+          '![shot](https://example.com/shot.png)',
+          `![bad](${script})`,
+          '![svg](data:image/svg+xml;base64,PHN2Zy8+)',
+          '![html](data:text/html,hi)',
+        ].join('\n\n')}
+      />,
+    );
+    const images = document.querySelectorAll('img');
+    expect(images).toHaveLength(1);
+    expect(images[0]).toHaveAttribute('src', 'https://example.com/shot.png');
+    expect(images[0].getAttribute('src')).not.toContain('data:');
+  });
+
+  it('does not pass an oversized markdown string through', () => {
+    render(<MarkdownView markdown={'a'.repeat(100_001)} />);
+    expect(screen.getByRole('note')).toHaveTextContent('Markdown truncated');
+    const body = [...document.querySelectorAll('.dk-md p')]
+      .map(node => node.textContent ?? '')
+      .find(text => text.startsWith('a'));
+    expect(body).toHaveLength(100_000);
+  });
 });

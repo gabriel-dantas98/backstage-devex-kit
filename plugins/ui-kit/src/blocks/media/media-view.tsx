@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button, Text } from '@backstage/ui';
-import { sanitizeMediaSrc } from '../markdown/sanitize-href';
+import { acceptMediaSrc, sanitizeMediaSrc } from '../markdown/sanitize-href';
 import { usePrefersReducedMotion } from './use-reduced-motion';
 import './media-view.css';
 
@@ -36,7 +36,7 @@ export const MediaView = ({
 }: MediaViewProps) => {
   const reduced = usePrefersReducedMotion();
   const [playGif, setPlayGif] = useState(false);
-  const safe = sanitizeMediaSrc(src);
+  const safe = acceptMediaSrc(src);
   const captionSrc = captions ? sanitizeMediaSrc(captions.src) : undefined;
   if (!safe) {
     return (

@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { rawMediaSrc } from '../markdown/sanitize-href';
 import { MediaView } from './media-view';
 
 const matchMedia = (matches: boolean) => {
@@ -78,6 +79,39 @@ describe('MediaView', () => {
       'src',
       '/media/rollout.gif',
     );
+  });
+
+  it('renders a raw gif or png data url', () => {
+    const gif = rawMediaSrc('R0lGODlhAQABAAAAACw=', 'image/gif');
+    const png = rawMediaSrc('iVBORw0KGgo=', 'image/png');
+    const { rerender } = render(
+      <MediaView src={gif ?? ''} mediaType="image/gif" alt="Raw gif" />,
+    );
+    expect(document.querySelector('img')).toHaveAttribute('src', gif);
+    expect(screen.queryByText('Media URL blocked')).toBeNull();
+    rerender(<MediaView src={png ?? ''} mediaType="image/png" alt="Raw png" />);
+    expect(document.querySelector('img')).toHaveAttribute('src', png);
+  });
+
+  it('blocks svg and html data urls', () => {
+    const { rerender } = render(
+      <MediaView
+        src="data:image/svg+xml;base64,PHN2Zy8+"
+        mediaType="image/svg+xml"
+        alt="svg"
+      />,
+    );
+    expect(screen.getByRole('note')).toHaveTextContent('Media URL blocked');
+    expect(document.querySelector('img')).toBeNull();
+    rerender(
+      <MediaView
+        src="data:text/html;base64,PGh0bWw+"
+        mediaType="text/html"
+        alt="html"
+      />,
+    );
+    expect(screen.getByRole('note')).toHaveTextContent('Media URL blocked');
+    expect(document.querySelector('img')).toBeNull();
   });
 
   it('blocks a javascript media url', () => {

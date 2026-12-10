@@ -11,6 +11,7 @@ export type { MarkdownViewProps } from './blocks/markdown/markdown-view';
 export {
   sanitizeHref,
   sanitizeMediaSrc,
+  acceptMediaSrc,
   rawMediaSrc,
 } from './blocks/markdown/sanitize-href';
 export { MediaView } from './blocks/media/media-view';

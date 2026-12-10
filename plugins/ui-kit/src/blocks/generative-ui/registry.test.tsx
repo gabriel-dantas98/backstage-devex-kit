@@ -82,4 +82,42 @@ describe('GenerativeUi', () => {
     );
     expect((window as { hacked?: boolean }).hacked).toBeUndefined();
   });
+
+  it('sanitizes an entity link href', () => {
+    const script = ['java', 'script:alert(1)'].join('');
+    render(
+      <GenerativeUi
+        spec={{
+          type: 'ui',
+          version: 1,
+          root: {
+            type: 'stack',
+            children: [
+              {
+                type: 'entityLink',
+                ref: 'component:default/payments-api',
+                label: 'Payments',
+                href: 'https://example.com/payments',
+              },
+              {
+                type: 'entityLink',
+                ref: 'component:default/payments-api',
+                label: 'Script',
+                href: script,
+              },
+            ],
+          },
+        }}
+      />,
+    );
+    const payments = screen.getByRole('link', { name: 'Payments' });
+    expect(payments).toHaveAttribute('href', 'https://example.com/payments');
+    expect(payments).toHaveAttribute('rel', 'noopener noreferrer');
+    const blocked = screen.getByRole('link', { name: 'Script' });
+    expect(blocked).toHaveAttribute(
+      'href',
+      '/catalog/default/component/payments-api',
+    );
+    expect(blocked.getAttribute('href')).not.toContain('java');
+  });
 });

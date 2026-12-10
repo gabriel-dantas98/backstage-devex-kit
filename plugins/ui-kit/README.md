@@ -14,7 +14,7 @@ Dev app: `yarn start` at the repo root (frontend :3000; `yarn start-backend` pro
 ## Blocks
 
 - `MarkdownView` — GFM (`react-markdown` + `remark-gfm`). Raw HTML is skipped (`skipHtml`, no `rehype-raw`). `sanitizeHref` keeps only `http`, `https` and `mailto`, and links open with `rel="noopener noreferrer"`.
-- `MediaView` — `img` for images and GIFs (lazy, alt, max size). GIF playback waits when `prefers-reduced-motion: reduce`. `video` uses native controls, `playsInline`, and never autoplays. `sanitizeMediaSrc` rejects `javascript:` and `data:`.
+- `MediaView` — `img` for images and GIFs (lazy, alt, max size). GIF playback waits when `prefers-reduced-motion: reduce`. `video` uses native controls, `playsInline`, and never autoplays. `sanitizeMediaSrc` rejects `javascript:` and `data:`. A `data:` URL is rendered only when `rawMediaSrc` built it for a raster, audio, or video type (`image/svg+xml` and `text/html` stay blocked).
 - `Chart` — line, bar, area, pie via `recharts`. The plot is `aria-hidden`. A summary and a data table stay in the accessibility tree.
 - `Stat` — KPI on a BUI card.
 - `DataTable` — string columns and rows on the BUI table. The region scrolls horizontally.

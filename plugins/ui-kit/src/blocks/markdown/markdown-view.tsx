@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { nodeText } from './node-text';
-import { sanitizeHref } from './sanitize-href';
+import { sanitizeHref, sanitizeMediaSrc } from './sanitize-href';
 import './markdown-view.css';
 
 const transformUrl = (url: string): string => sanitizeHref(url) ?? '';
@@ -63,38 +63,62 @@ const TaskBox = ({ checked }: { checked?: boolean }) => (
   />
 );
 
+const MarkdownImage = ({ src, alt }: { src?: string; alt?: string }) => {
+  const safe = sanitizeMediaSrc(src);
+  if (!safe) return null;
+  return <img src={safe} alt={alt ?? ''} />;
+};
+
 export interface MarkdownViewProps {
   markdown: string;
 }
 
+/** Cap before react-markdown. Longer input is sliced and marked truncated. */
+export const MAX_MARKDOWN_CHARS = 100_000;
+
 /** GFM markdown. Raw HTML is skipped. Links are http(s) or mailto only. */
-export const MarkdownView = ({ markdown }: MarkdownViewProps) => (
-  <div className="dk-md">
-    <ReactMarkdown
-      skipHtml
-      remarkPlugins={[remarkGfm]}
-      urlTransform={transformUrl}
-      components={{
-        a: ({ href, children }) => (
-          <MarkdownLink href={href}>{children}</MarkdownLink>
-        ),
-        pre: ({ children }) => <CodeBlock>{children}</CodeBlock>,
-        input: ({ type, checked }) =>
-          type === 'checkbox' ? <TaskBox checked={Boolean(checked)} /> : null,
-        table: ({ children }) => (
-          <div
-            className="dk-table-scroll"
-            // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-            tabIndex={0}
-            role="region"
-            aria-label="Table"
-          >
-            <table>{children}</table>
-          </div>
-        ),
-      }}
-    >
-      {markdown}
-    </ReactMarkdown>
-  </div>
-);
+export const MarkdownView = ({ markdown }: MarkdownViewProps) => {
+  const truncated = markdown.length > MAX_MARKDOWN_CHARS;
+  const source = truncated ? markdown.slice(0, MAX_MARKDOWN_CHARS) : markdown;
+  return (
+    <div className="dk-md">
+      <ReactMarkdown
+        skipHtml
+        remarkPlugins={[remarkGfm]}
+        urlTransform={transformUrl}
+        components={{
+          a: ({ href, children }) => (
+            <MarkdownLink href={href}>{children}</MarkdownLink>
+          ),
+          img: ({ src, alt }) => (
+            <MarkdownImage
+              src={typeof src === 'string' ? src : undefined}
+              alt={alt}
+            />
+          ),
+          pre: ({ children }) => <CodeBlock>{children}</CodeBlock>,
+          input: ({ type, checked }) =>
+            type === 'checkbox' ? <TaskBox checked={Boolean(checked)} /> : null,
+          table: ({ children }) => (
+            <div
+              className="dk-table-scroll"
+              // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+              tabIndex={0}
+              role="region"
+              aria-label="Table"
+            >
+              <table>{children}</table>
+            </div>
+          ),
+        }}
+      >
+        {source}
+      </ReactMarkdown>
+      {truncated ? (
+        <p className="dk-fallback" role="note">
+          Markdown truncated
+        </p>
+      ) : null}
+    </div>
+  );
+};

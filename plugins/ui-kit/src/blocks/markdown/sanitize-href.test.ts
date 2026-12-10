@@ -44,9 +44,15 @@ describe('sanitizeMediaSrc', () => {
 });
 
 describe('rawMediaSrc', () => {
-  it('builds a data URL only for image and video bytes', () => {
+  it('builds a data URL only for safe raster, audio and video types', () => {
     expect(rawMediaSrc('AAAA', 'image/gif')).toBe('data:image/gif;base64,AAAA');
+    expect(rawMediaSrc('AAAA', 'image/png')).toBe('data:image/png;base64,AAAA');
+    expect(rawMediaSrc('AAAA', 'video/mp4')).toBe('data:video/mp4;base64,AAAA');
+    expect(rawMediaSrc('AAAA', 'audio/mpeg')).toBe(
+      'data:audio/mpeg;base64,AAAA',
+    );
     expect(rawMediaSrc('AAAA', 'text/html')).toBeUndefined();
+    expect(rawMediaSrc('AAAA', 'image/svg+xml')).toBeUndefined();
     expect(rawMediaSrc('<script>', 'image/png')).toBeUndefined();
   });
 });

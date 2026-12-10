@@ -51,6 +51,12 @@ const isUiSpec = (data: unknown): boolean => {
   return record.type === 'ui' && record.version === 1;
 };
 
+const executableCode = (data: unknown): string | undefined => {
+  if (typeof data !== 'object' || data === null) return undefined;
+  const code = (data as { code?: unknown }).code;
+  return typeof code === 'string' && code.length > 0 ? code : undefined;
+};
+
 const toolName = (data: unknown): string => {
   if (typeof data !== 'object' || data === null) return 'tool';
   const name = (data as { name?: unknown }).name;
@@ -69,7 +75,7 @@ const TextPart = ({
   return (
     <div data-testid="part-text">
       <MarkdownView markdown={shown} />
-      {caret ? <span className="pb-caret" /> : null}
+      {caret ? <span className="pb-caret" aria-hidden="true" /> : null}
     </div>
   );
 };
@@ -172,10 +178,22 @@ const OnePart = ({
       );
     }
     case 'data': {
+      if (classified.partType === 'executable_code') {
+        const code = executableCode(classified.data);
+        return (
+          <div data-testid="part-executable-code">
+            <p className="pb-tool-part">executable_code</p>
+            {code ? (
+              <pre>
+                <code>{code}</code>
+              </pre>
+            ) : null}
+          </div>
+        );
+      }
       if (
         classified.partType === 'function_call' ||
         classified.partType === 'function_response' ||
-        classified.partType === 'executable_code' ||
         classified.partType === 'code_execution_result'
       ) {
         return (

@@ -56,14 +56,51 @@ export const sanitizeMediaSrc = (
   return undefined;
 };
 
-const SAFE_MEDIA = /^(image|video)\/[a-z0-9][a-z0-9.+-]*$/i;
+const SAFE_DATA_TYPES = new Set([
+  'image/gif',
+  'image/png',
+  'image/jpeg',
+  'image/webp',
+  'image/avif',
+  'video/mp4',
+  'video/webm',
+  'video/ogg',
+  'audio/mpeg',
+  'audio/mp4',
+  'audio/wav',
+  'audio/ogg',
+  'audio/webm',
+]);
 const BASE64 = /^[a-z0-9+/=\s]+$/i;
 
-/** Build a data URL from proto `raw` bytes. Refuses non-media types. */
+/**
+ * Build a data URL from proto `raw` bytes.
+ * Raster, audio and video only. `image/svg+xml` and `text/html` are refused.
+ */
 export const rawMediaSrc = (
   raw: string,
   mediaType: string,
 ): string | undefined => {
-  if (!SAFE_MEDIA.test(mediaType) || !BASE64.test(raw)) return undefined;
-  return `data:${mediaType};base64,${raw.replace(/\s/g, '')}`;
+  const type = mediaType.trim().toLowerCase();
+  if (!SAFE_DATA_TYPES.has(type) || !BASE64.test(raw) || !raw.trim()) {
+    return undefined;
+  }
+  return `data:${type};base64,${raw.replace(/\s/g, '')}`;
+};
+
+/**
+ * http(s), a same-origin path, or a data URL `rawMediaSrc` would emit.
+ * A hand-written `data:` URL of any other type stays blocked.
+ */
+export const acceptMediaSrc = (
+  src: string | undefined | null,
+): string | undefined => {
+  const plain = sanitizeMediaSrc(src);
+  if (plain) return plain;
+  if (typeof src !== 'string') return undefined;
+  const trimmed = src.trim();
+  if (!trimmed || hasUnsafeChar(trimmed)) return undefined;
+  const match = /^data:([^;,]+);base64,([a-z0-9+/=]+)$/i.exec(trimmed);
+  if (!match) return undefined;
+  return rawMediaSrc(match[2], match[1]);
 };
