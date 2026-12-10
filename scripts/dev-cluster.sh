@@ -28,7 +28,7 @@ UI_LOCAL_PORT=8082
 export PATH="$BIN:$PATH"
 export KUBECONFIG="$KUBECONFIG_PATH"
 
-log() { printf '%s\n' "$*"; }
+log() { printf '%s\n' "$*" >&2; }
 die() { printf 'dev-cluster: %s\n' "$*" >&2; exit 1; }
 
 os_name() {
@@ -176,29 +176,82 @@ PY
 
 # Some hosts keep an iptables-legacy FORWARD DROP beside Docker's nftables
 # rules. Bridge traffic for the k3d network is then dropped even though nft
-# accepts it. Open that bridge in the legacy table when it is the one dropping.
+# accepts it. The rules we add are recorded in .dev-cluster/iptables.record
+# and removed by down. Each up/down cycle uses a new bridge name, so leaving
+# the rules behind accumulates them.
+IPTABLES_RECORD="$STATE/iptables.record"
+
+legacy_ipt() {
+  command -v iptables-legacy >/dev/null 2>&1 || return 1
+  if [[ "$(id -u)" -eq 0 ]]; then
+    iptables-legacy "$@"
+  elif command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
+    sudo -n iptables-legacy "$@"
+  else
+    return 1
+  fi
+}
+
+# Drop every copy of one rule. -D fails once the rule is gone.
+delete_legacy_rule() {
+  while legacy_ipt "$@" 2>/dev/null; do
+    :
+  done
+  return 0
+}
+
+remove_legacy_iptables() {
+  [[ -f "$IPTABLES_RECORD" ]] || return 0
+  local bridge="" cidr="" key value
+  while IFS='=' read -r key value; do
+    case "$key" in
+      bridge) bridge=$value ;;
+      cidr) cidr=$value ;;
+    esac
+  done <"$IPTABLES_RECORD"
+  if [[ -n "$bridge" ]]; then
+    delete_legacy_rule -D FORWARD -i "$bridge" -j ACCEPT
+    delete_legacy_rule -D FORWARD -o "$bridge" -j ACCEPT
+  fi
+  if [[ -n "$bridge" && -n "$cidr" ]]; then
+    delete_legacy_rule -t nat -D POSTROUTING -s "$cidr" '!' -o "$bridge" -j MASQUERADE
+  fi
+  rm -f "$IPTABLES_RECORD"
+  log "removed iptables-legacy rules for ${bridge:-unknown}"
+}
+
+ensure_forward() {
+  local where=$1 bridge=$2
+  if legacy_ipt -C FORWARD "$where" "$bridge" -j ACCEPT; then
+    return 0
+  fi
+  legacy_ipt -I FORWARD 1 "$where" "$bridge" -j ACCEPT
+}
+
 fix_legacy_iptables() {
   command -v iptables-legacy >/dev/null 2>&1 || return 0
-  local id bridge cidr
+  local id bridge cidr recorded=""
   id=$(docker network inspect "k3d-${CLUSTER_NAME}" -f '{{.Id}}' 2>/dev/null || true)
   [[ -n "$id" ]] || return 0
   bridge="br-${id:0:12}"
   [[ -d "/sys/class/net/${bridge}" ]] || return 0
-  local ipt=(iptables-legacy)
-  if [[ "$(id -u)" -ne 0 ]]; then
-    command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null || return 0
-    ipt=(sudo iptables-legacy)
+  legacy_ipt -S FORWARD 2>/dev/null | grep -q '^-P FORWARD DROP' || return 0
+  cidr=$(docker network inspect "k3d-${CLUSTER_NAME}" -f '{{(index .IPAM.Config 0).Subnet}}')
+  [[ -n "$cidr" ]] || die "k3d network has no subnet"
+  if [[ -f "$IPTABLES_RECORD" ]]; then
+    recorded=$(awk -F= '$1=="bridge"{print $2}' "$IPTABLES_RECORD")
+    if [[ "$recorded" != "$bridge" ]]; then
+      remove_legacy_iptables
+    fi
   fi
-  if "${ipt[@]}" -S FORWARD 2>/dev/null | grep -q '^-P FORWARD DROP'; then
-    "${ipt[@]}" -C FORWARD -i "$bridge" -j ACCEPT 2>/dev/null || \
-      "${ipt[@]}" -I FORWARD 1 -i "$bridge" -j ACCEPT
-    "${ipt[@]}" -C FORWARD -o "$bridge" -j ACCEPT 2>/dev/null || \
-      "${ipt[@]}" -I FORWARD 1 -o "$bridge" -j ACCEPT
-    cidr=$(docker network inspect "k3d-${CLUSTER_NAME}" -f '{{(index .IPAM.Config 0).Subnet}}')
-    "${ipt[@]}" -t nat -C POSTROUTING -s "$cidr" ! -o "$bridge" -j MASQUERADE 2>/dev/null || \
-      "${ipt[@]}" -t nat -A POSTROUTING -s "$cidr" ! -o "$bridge" -j MASQUERADE
-    log "opened ${bridge} in iptables-legacy so the k3d bridge is not dropped"
+  umask 077
+  printf 'bridge=%s\ncidr=%s\n' "$bridge" "$cidr" >"$IPTABLES_RECORD"
+  ensure_forward -i "$bridge"
+  ensure_forward -o "$bridge"
+  if ! legacy_ipt -t nat -C POSTROUTING -s "$cidr" '!' -o "$bridge" -j MASQUERADE; then
+    legacy_ipt -t nat -A POSTROUTING -s "$cidr" '!' -o "$bridge" -j MASQUERADE
   fi
+  log "iptables-legacy allows ${bridge} (${cidr})"
 }
 
 create_cluster() {
@@ -243,8 +296,64 @@ require_cert_apis() {
   [[ "$missing" -eq 0 ]] || die "k3s ${K3S_TAG} did not serve the Kubernetes 1.37 certificate APIs kagent needs"
 }
 
+verify_chart_digest() {
+  local repo=$1 version=$2 expect=$3 got
+  got=$("$BIN/helm" show chart "$repo" --version "$version" 2>&1 | awk '/^Digest: /{print $2; exit}')
+  [[ -n "$got" ]] || die "helm did not report a digest for ${repo} ${version}"
+  [[ "$got" == "$expect" ]] || die "${repo} ${version} is ${got}, pin is ${expect}"
+  log "chart ${repo##*/} ${version} ${got}"
+}
+
+# versions.env is the only pin list. kagent install reads a yaml file and does
+# not expand the shell, so render that file here. `helm --version` is a semver
+# constraint, so the chart digest is checked rather than passed as the version.
+render_kagent_config() {
+  local dir="$STATE/kagent"
+  mkdir -p "$dir"
+  cp "$ROOT/dev/k8s/kagent/substrate-values.yaml" "$dir/substrate-values.yaml"
+  cat >"$dir/kagent-values.yaml" <<EOF
+substrateWorkerPool:
+  create: true
+  workerImage: ${WORKER_IMAGE}
+EOF
+  cat >"$dir/kagent-install-config.yaml" <<EOF
+install:
+  defaultModelProvider: OpenAI
+  bundledPostgresImage: ${POSTGRES_IMAGE}
+  kagent:
+    repository: oci://ghcr.io/kagent-dev/kagent/helm/
+    version: "${KAGENT_CHART_VERSION}"
+    valuesFiles:
+      - kagent-values.yaml
+  substrate:
+    repository: oci://ghcr.io/kagent-dev/substrate/helm/
+    version: "${SUBSTRATE_CHART_VERSION}"
+    valuesFiles:
+      - substrate-values.yaml
+  podCertificate:
+    repository: oci://ghcr.io/kagent-dev/substrate/helm/
+    version: "${SUBSTRATE_CHART_VERSION}"
+  atelet:
+    repository: oci://ghcr.io/kagent-dev/substrate/helm/
+    version: "${SUBSTRATE_CHART_VERSION}"
+EOF
+  verify_chart_digest "oci://ghcr.io/kagent-dev/kagent/helm/kagent" \
+    "$KAGENT_CHART_VERSION" "$KAGENT_CHART_DIGEST"
+  verify_chart_digest "oci://ghcr.io/kagent-dev/kagent/helm/kagent-crds" \
+    "$KAGENT_CHART_VERSION" "$KAGENT_CRDS_DIGEST"
+  verify_chart_digest "oci://ghcr.io/kagent-dev/substrate/helm/substrate" \
+    "$SUBSTRATE_CHART_VERSION" "$SUBSTRATE_CHART_DIGEST"
+  verify_chart_digest "oci://ghcr.io/kagent-dev/substrate/helm/substrate-crds" \
+    "$SUBSTRATE_CHART_VERSION" "$SUBSTRATE_CRDS_DIGEST"
+  verify_chart_digest "oci://ghcr.io/kagent-dev/substrate/helm/substrate-atelet" \
+    "$SUBSTRATE_CHART_VERSION" "$SUBSTRATE_ATELET_DIGEST"
+  verify_chart_digest "oci://ghcr.io/kagent-dev/substrate/helm/substrate-podcert" \
+    "$SUBSTRATE_CHART_VERSION" "$SUBSTRATE_PODCERT_DIGEST"
+  printf '%s\n' "$dir/kagent-install-config.yaml"
+}
+
 install_kagent() {
-  local mode
+  local mode config attempt
   if [[ -z "${OPENAI_API_KEY:-}" ]]; then
     export OPENAI_API_KEY="$PLACEHOLDER_KEY"
     mode=placeholder
@@ -255,8 +364,7 @@ install_kagent() {
   fi
   printf '%s\n' "$mode" >"$KEY_MODE_FILE"
   chmod 600 "$KEY_MODE_FILE"
-  local config="$ROOT/dev/k8s/kagent/kagent-install-config.yaml"
-  local attempt
+  config=$(render_kagent_config)
   for attempt in 1 2; do
     if "$BIN/kagent" --config "$config" install; then
       return 0
@@ -294,8 +402,8 @@ wait_namespace() {
 
 apply_access() {
   kubectl apply -f "$ROOT/dev/k8s/backstage/access.yaml"
-  local i token
-  for i in $(seq 1 60); do
+  local token
+  for _ in $(seq 1 60); do
     token=$(kubectl get secret backstage-token -n backstage -o jsonpath='{.data.token}' 2>/dev/null || true)
     if [[ -n "$token" ]]; then
       return 0
@@ -330,11 +438,26 @@ PY
   unset TOKEN
 }
 
+load_backstage_env() {
+  local file=$1
+  [[ -f "$file" ]] || die "missing ${file}"
+  eval "$(
+    python3 - "$file" <<'PY'
+import pathlib, shlex, sys
+
+for line in pathlib.Path(sys.argv[1]).read_text().splitlines():
+    if not line or line.startswith("#") or "=" not in line:
+        continue
+    key, raw = line.split("=", 1)
+    if not key.isidentifier() or not key.isupper():
+        raise SystemExit(f"refusing key {key}")
+    print(f"export {key}={shlex.quote(shlex.split(raw)[0])}")
+PY
+  )"
+}
+
 prove_access() {
-  # shellcheck disable=SC1090
-  set -a
-  source "$ENV_FILE"
-  set +a
+  load_backstage_env "$ENV_FILE"
   local ca_file="$STATE/ca.crt" code
   printf '%s' "$K8S_CA_DATA" | b64d >"$ca_file"
   chmod 600 "$ca_file"
@@ -401,8 +524,7 @@ ensure_port_forward() {
   kubectl -n "$ns" port-forward --address 127.0.0.1 "svc/${svc}" "${local_port}:${remote_port}" \
     >"$STATE/${name}.log" 2>&1 &
   echo $! >"$pidfile"
-  local i
-  for i in $(seq 1 25); do
+  for _ in $(seq 1 25); do
     if port_open "$local_port"; then
       log "${name} forwarded to 127.0.0.1:${local_port}"
       return 0
@@ -456,6 +578,7 @@ cmd_up() {
 cmd_down() {
   stop_pid "$STATE/kagent-controller.pid"
   stop_pid "$STATE/kagent-ui.pid"
+  remove_legacy_iptables
   if [[ -x "$BIN/k3d" ]] && docker info >/dev/null 2>&1; then
     if cluster_exists; then
       "$BIN/k3d" cluster delete "$CLUSTER_NAME"
