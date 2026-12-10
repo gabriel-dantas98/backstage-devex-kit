@@ -1,7 +1,7 @@
 {
   "name": "@devex-kit/backstage-plugin-ui-kit",
   "version": "0.0.0",
-  "description": "UI kit for Backstage: composed blocks (CI/CD table, homepage widgets) on top of @backstage/ui",
+  "description": "UI kit for Backstage: composed blocks (CI/CD table, homepage widgets, theme controls) on top of @backstage/ui",
   "license": "Apache-2.0",
   "main": "src/index.ts",
   "types": "src/index.ts",
@@ -32,7 +32,12 @@
   "dependencies": {
     "@backstage/frontend-plugin-api": "^1.0.0",
     "@backstage/plugin-home-react": "^0.1.44",
-    "@backstage/ui": "^0.20.0"
+    "@backstage/ui": "^0.20.0",
+    "@fontsource/atkinson-hyperlegible": "5.2.8",
+    "@fontsource/ibm-plex-sans": "5.2.8",
+    "@fontsource/inter": "5.2.8",
+    "@fontsource/jetbrains-mono": "5.2.8",
+    "zod": "4.6.7"
   },
   "peerDependencies": {
     "react": "^18.0.2",

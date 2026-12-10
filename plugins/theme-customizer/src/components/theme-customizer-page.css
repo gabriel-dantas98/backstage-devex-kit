@@ -1,0 +1,63 @@
+.devex-theme-page {
+  display: grid;
+  grid-template-columns: minmax(16rem, 24rem) minmax(18rem, 32rem);
+  gap: var(--bui-space-6, 1.5rem);
+  align-items: start;
+}
+
+.devex-theme-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bui-space-4, 1rem);
+  min-width: 0;
+}
+
+.devex-theme-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bui-space-2, 0.5rem);
+}
+
+/* Secondary and tertiary actions stay at primary-text contrast, including disabled. */
+.devex-theme-actions .bui-Button[data-variant='secondary'],
+.devex-theme-actions .bui-Button[data-variant='tertiary'] {
+  --fg: var(--bui-fg-primary);
+}
+
+.devex-theme-actions .bui-Button[data-disabled='true'] {
+  --fg: var(--bui-fg-secondary);
+  opacity: 1;
+}
+
+.devex-theme-warning {
+  border: 1px solid var(--bui-border-warning, #e36d05);
+  background: var(--bui-bg-warning, #ffedd5);
+  color: var(--bui-fg-warning-on-bg, #92310a);
+  border-radius: var(--bui-radius-3, 0.5rem);
+  padding: var(--bui-space-3, 0.75rem);
+}
+
+.devex-theme-warning[data-severity='block'] {
+  border-color: var(--bui-border-danger, #f87a7a);
+  background: var(--bui-bg-danger, #ffe2e2);
+  color: var(--bui-fg-danger-on-bg, #991919);
+}
+
+.devex-theme-pairs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bui-space-2, 0.5rem);
+}
+
+@media (max-width: 860px) {
+  .devex-theme-page {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .devex-theme-page,
+  .devex-theme-page * {
+    scroll-behavior: auto;
+  }
+}
