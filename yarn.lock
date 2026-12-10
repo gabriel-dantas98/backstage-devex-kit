@@ -3017,7 +3017,7 @@ __metadata:
     "@backstage/plugin-auth": "npm:^0.1.14"
     "@backstage/ui": "npm:^0.20.0"
     "@devex-kit/backstage-plugin-platform-bots-common": "workspace:^"
-    "@testing-library/dom": "npm:^9.0.0"
+    "@testing-library/dom": "npm:^10.4.2"
     "@testing-library/jest-dom": "npm:^6.0.0"
     "@testing-library/react": "npm:^14.0.0"
     "@testing-library/user-event": "npm:^14.0.0"
@@ -3044,7 +3044,7 @@ __metadata:
     "@backstage/plugin-home": "npm:^0.9.12"
     "@backstage/plugin-home-react": "npm:^0.1.44"
     "@backstage/ui": "npm:^0.20.0"
-    "@testing-library/dom": "npm:^9.0.0"
+    "@testing-library/dom": "npm:^10.4.2"
     "@testing-library/jest-dom": "npm:^6.0.0"
     "@testing-library/react": "npm:^14.0.0"
     "@testing-library/user-event": "npm:^14.0.0"
@@ -6824,7 +6824,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@testing-library/dom@npm:^10.0.0":
+"@testing-library/dom@npm:^10.0.0, @testing-library/dom@npm:^10.4.2":
   version: 10.4.2
   resolution: "@testing-library/dom@npm:10.4.2"
   dependencies:
