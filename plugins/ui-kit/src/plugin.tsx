@@ -19,8 +19,17 @@ const pipelinesPage = PageBlueprint.make({
   },
 });
 
-/** Frontend plugin: demo page for the CI/CD table + the pipelines home widget. */
+const richPage = PageBlueprint.make({
+  name: 'rich',
+  params: {
+    path: '/ui-kit/rich',
+    loader: () =>
+      import('./blocks/showcase/showcase').then(m => <m.RichShowcasePage />),
+  },
+});
+
+/** Frontend plugin: CI/CD table, pipelines widget, and the rich-output showcase. */
 export const uiKitPlugin = createFrontendPlugin({
   pluginId: 'ui-kit',
-  extensions: [pipelinesPage, pipelinesWidget],
+  extensions: [pipelinesPage, richPage, pipelinesWidget],
 });

@@ -41,6 +41,152 @@
           "target": "~/src/components/devex-kit/pipelines-widget/pipelines-widget.tsx"
         }
       ]
+    },
+    {
+      "name": "markdown-view",
+      "type": "registry:block",
+      "title": "Markdown view",
+      "description": "GFM markdown on BUI tokens. No raw HTML. Links limited to http, https and mailto.",
+      "dependencies": ["@backstage/ui", "react-markdown", "remark-gfm"],
+      "files": [
+        {
+          "path": "plugins/ui-kit/src/blocks/markdown/markdown-view.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/markdown/markdown-view.tsx"
+        },
+        {
+          "path": "plugins/ui-kit/src/blocks/markdown/markdown-view.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/markdown/markdown-view.css"
+        },
+        {
+          "path": "plugins/ui-kit/src/blocks/markdown/sanitize-href.ts",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/markdown/sanitize-href.ts"
+        },
+        {
+          "path": "plugins/ui-kit/src/blocks/markdown/node-text.ts",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/markdown/node-text.ts"
+        }
+      ]
+    },
+    {
+      "name": "media-view",
+      "type": "registry:block",
+      "title": "Media view",
+      "description": "Image, GIF and video. Video does not autoplay. GIFs wait when the user prefers reduced motion.",
+      "dependencies": ["@backstage/ui"],
+      "registryDependencies": ["@devex-kit/markdown-view"],
+      "files": [
+        {
+          "path": "plugins/ui-kit/src/blocks/media/media-view.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/media/media-view.tsx"
+        },
+        {
+          "path": "plugins/ui-kit/src/blocks/media/media-view.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/media/media-view.css"
+        },
+        {
+          "path": "plugins/ui-kit/src/blocks/media/use-reduced-motion.ts",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/media/use-reduced-motion.ts"
+        }
+      ]
+    },
+    {
+      "name": "chart",
+      "type": "registry:block",
+      "title": "Chart",
+      "description": "Line, bar, area and pie charts (recharts) with a visible summary and table alternative.",
+      "dependencies": ["@backstage/ui", "recharts"],
+      "files": [
+        {
+          "path": "plugins/ui-kit/src/blocks/chart/chart.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/chart/chart.tsx"
+        },
+        {
+          "path": "plugins/ui-kit/src/blocks/chart/chart.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/chart/chart.css"
+        }
+      ]
+    },
+    {
+      "name": "stat",
+      "type": "registry:block",
+      "title": "Stat",
+      "description": "KPI stat on a BUI card.",
+      "dependencies": ["@backstage/ui"],
+      "files": [
+        {
+          "path": "plugins/ui-kit/src/blocks/stat/stat.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/stat/stat.tsx"
+        },
+        {
+          "path": "plugins/ui-kit/src/blocks/stat/stat.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/stat/stat.css"
+        }
+      ]
+    },
+    {
+      "name": "data-table",
+      "type": "registry:block",
+      "title": "Data table",
+      "description": "String grid on the BUI table. Wide tables scroll horizontally.",
+      "dependencies": ["@backstage/ui"],
+      "files": [
+        {
+          "path": "plugins/ui-kit/src/blocks/data-table/data-table.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/data-table/data-table.tsx"
+        },
+        {
+          "path": "plugins/ui-kit/src/blocks/data-table/data-table.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/data-table/data-table.css"
+        }
+      ]
+    },
+    {
+      "name": "generative-ui",
+      "type": "registry:block",
+      "title": "Generative UI",
+      "description": "Zod-validated declarative UI (card, stack, grid, stat, table, badge, button, progress, alert, chart, entity link). Extend the registry. No eval.",
+      "dependencies": ["@backstage/ui", "zod", "recharts"],
+      "registryDependencies": [
+        "@devex-kit/chart",
+        "@devex-kit/stat",
+        "@devex-kit/data-table",
+        "@devex-kit/markdown-view"
+      ],
+      "files": [
+        {
+          "path": "plugins/ui-kit/src/blocks/generative-ui/schema.ts",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/generative-ui/schema.ts"
+        },
+        {
+          "path": "plugins/ui-kit/src/blocks/generative-ui/registry.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/generative-ui/registry.tsx"
+        },
+        {
+          "path": "plugins/ui-kit/src/blocks/generative-ui/fallback.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/generative-ui/fallback.tsx"
+        },
+        {
+          "path": "plugins/ui-kit/src/blocks/generative-ui/generative-ui.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/generative-ui/generative-ui.css"
+        }
+      ]
     }
   ]
 }

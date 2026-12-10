@@ -3,40 +3,48 @@ import type {
   ArtifactKind,
   ChatArtifact,
 } from '@devex-kit/backstage-plugin-platform-bots-common';
+import { MarkdownView, MediaView } from '@devex-kit/backstage-plugin-ui-kit';
 import { IconClose } from './icons';
+import { resolveMediaUrl } from './parts/media-url';
 import { useDrawerFocus } from './useDrawerFocus';
 
-const MarkdownView = ({ body }: { body: string }) => (
-  <div className="pb-md">
-    {body.split(/\n{2,}/).map((block, index) => {
-      const key = `${index}-${block.slice(0, 16)}`;
-      if (block.startsWith('# ')) {
-        return (
-          <Text key={key} as="h3" variant="title-small" weight="bold">
-            {block.slice(2)}
-          </Text>
-        );
-      }
-      return (
-        <Text key={key} as="p" variant="body-medium" className="pb-md-copy">
-          {block}
-        </Text>
-      );
-    })}
-  </div>
-);
-
-const ArtifactBody = ({ artifact }: { artifact: ChatArtifact }) => {
+const ArtifactBody = ({
+  artifact,
+  mediaBase,
+}: {
+  artifact: ChatArtifact;
+  mediaBase: string;
+}) => {
   const kind: ArtifactKind = artifact.kind;
   switch (kind) {
     case 'markdown':
-      return <MarkdownView body={artifact.body} />;
+      return <MarkdownView markdown={artifact.body} />;
     case 'code':
       return (
         <pre className="pb-code">
           <code>{artifact.body}</code>
         </pre>
       );
+    case 'image':
+    case 'video': {
+      const src = resolveMediaUrl(artifact.body, mediaBase);
+      if (!src) {
+        return (
+          <p className="pb-part-fallback" role="note">
+            {artifact.alt ?? artifact.title}
+          </p>
+        );
+      }
+      return (
+        <MediaView
+          src={src}
+          mediaType={
+            artifact.mediaType ?? (kind === 'video' ? 'video/mp4' : 'image/png')
+          }
+          alt={artifact.alt ?? artifact.title}
+        />
+      );
+    }
     default: {
       const exhaustive: never = kind;
       return exhaustive;
@@ -46,9 +54,11 @@ const ArtifactBody = ({ artifact }: { artifact: ChatArtifact }) => {
 
 export const ArtifactPanel = ({
   artifact,
+  mediaBase = '',
   onClose,
 }: {
   artifact: ChatArtifact;
+  mediaBase?: string;
   onClose: () => void;
 }) => {
   const panelRef = useDrawerFocus(onClose);
@@ -79,7 +89,7 @@ export const ArtifactPanel = ({
         />
       </header>
       <div className="pb-drawer-body">
-        <ArtifactBody artifact={artifact} />
+        <ArtifactBody artifact={artifact} mediaBase={mediaBase} />
       </div>
     </aside>
   );

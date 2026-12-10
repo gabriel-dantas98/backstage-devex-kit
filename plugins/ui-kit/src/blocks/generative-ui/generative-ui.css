@@ -1,0 +1,66 @@
+.dk-ui {
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bui-space-3);
+}
+
+.dk-ui a {
+  color: var(--bui-fg-info);
+}
+
+.dk-ui a:focus-visible,
+.dk-progress:focus-visible {
+  outline: 2px solid var(--bui-fg-info);
+  outline-offset: 2px;
+}
+
+.dk-badge[data-tone='info'] {
+  background: var(--bui-bg-info);
+  color: var(--bui-fg-primary);
+}
+
+.dk-badge[data-tone='success'] {
+  background: var(--bui-bg-success);
+  color: var(--bui-fg-primary);
+}
+
+.dk-badge[data-tone='warning'] {
+  background: var(--bui-bg-warning);
+  color: var(--bui-fg-primary);
+}
+
+.dk-badge[data-tone='danger'] {
+  background: var(--bui-bg-danger);
+  color: var(--bui-fg-primary);
+}
+
+.dk-progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bui-space-1);
+  min-width: 8rem;
+}
+
+.dk-progress-track {
+  height: 0.4rem;
+  border-radius: var(--bui-radius-full);
+  background: var(--bui-bg-neutral-2);
+  overflow: hidden;
+}
+
+.dk-progress-fill {
+  height: 100%;
+  background: var(--bui-fg-info);
+}
+
+.dk-fallback {
+  margin: 0;
+  padding: var(--bui-space-2) var(--bui-space-3);
+  border: 1px dashed var(--bui-border-1);
+  border-radius: var(--bui-radius-2);
+  color: var(--bui-fg-secondary);
+  background: var(--bui-bg-neutral-1);
+  font-size: var(--bui-font-size-2);
+}

@@ -112,6 +112,7 @@ const client: PlatformBotsApi = {
     throw new Error('unused');
   },
   listConnections: async () => ({ items: [] }),
+  mediaBase: async () => 'http://bots.test/api/platform-bots',
 };
 
 describe('BotsWorkspace', () => {

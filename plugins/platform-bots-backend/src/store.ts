@@ -15,6 +15,7 @@ import type {
   ChatAttachment,
   ChatMessage,
   CreateBotInput,
+  UiActionInput,
   ListBotsResponse,
   ListConnectionsResponse,
   ListMemoryResponse,
@@ -27,6 +28,21 @@ import type {
 import type { BotsProvider } from './provider';
 import { draftReply } from './reply';
 import { createSeed, type PlatformBotsSeed } from './seed';
+
+const userParts = (body: string, action?: UiActionInput) => {
+  const text = body ? [{ text: body }] : [];
+  if (!action) return text;
+  return [
+    ...text,
+    {
+      data: {
+        type: 'ui.action',
+        action: action.type,
+        payload: action.payload ?? {},
+      },
+    },
+  ];
+};
 
 const clone = <T>(value: T): T => structuredClone(value);
 
@@ -158,6 +174,7 @@ export class PlatformBotsStore implements BotsProvider {
     botId: string,
     text: string,
     attachments: BotAttachmentInput[],
+    action?: UiActionInput,
   ): Promise<SendMessageResponse> {
     const bot = this.bots.find(item => item.id === botId);
     if (!bot) throw new NotFoundError(`Bot ${botId} not found`);
@@ -178,6 +195,7 @@ export class PlatformBotsStore implements BotsProvider {
       reactions: [],
       activity: [],
       artifacts: [],
+      parts: userParts(body, action),
     });
     const draft = draftReply(
       bot,

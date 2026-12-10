@@ -1,6 +1,7 @@
 import type {
   BotAttachmentInput,
   BotRoutine,
+  UiActionInput,
   ChatMessage,
   CreateBotInput,
   ReactionEmoji,
@@ -27,6 +28,7 @@ export interface BotsProvider {
     botId: string,
     text: string,
     attachments: BotAttachmentInput[],
+    action?: UiActionInput,
   ): Promise<SendMessageResponse>;
   toggleReaction(
     botId: string,

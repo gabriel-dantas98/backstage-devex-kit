@@ -11,7 +11,7 @@
     "types": "dist/index.d.ts"
   },
   "backstage": {
-    "role": "frontend-plugin",
+    "role": "web-library",
     "pluginId": "ui-kit",
     "pluginPackages": [
       "@devex-kit/backstage-plugin-ui-kit"
@@ -32,7 +32,12 @@
   "dependencies": {
     "@backstage/frontend-plugin-api": "^1.0.0",
     "@backstage/plugin-home-react": "^0.1.44",
-    "@backstage/ui": "^0.20.0"
+    "@backstage/ui": "^0.20.0",
+    "react-is": "18.3.1",
+    "react-markdown": "10.1.0",
+    "recharts": "3.11.3",
+    "remark-gfm": "4.0.1",
+    "zod": "4.6.7"
   },
   "peerDependencies": {
     "react": "^18.0.2",
