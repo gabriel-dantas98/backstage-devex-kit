@@ -257,6 +257,33 @@ export interface ListConnectionsResponse {
   items: BotConnection[];
 }
 
+export interface KagentPodSummary {
+  namespace: string;
+  name: string;
+  phase: string;
+  ready: boolean;
+}
+
+export interface KagentResourceSummary {
+  namespace: string;
+  name: string;
+  kind: 'Agent' | 'Harness';
+}
+
+/**
+ * GET /kagent. `configured` is false until `yarn dev:cluster up` has written
+ * the gitignored env file the dev app sources.
+ */
+export interface KagentClusterStatus {
+  configured: boolean;
+  reachable: boolean;
+  clusterName: string;
+  pods: KagentPodSummary[];
+  agents: KagentResourceSummary[];
+  harnesses: KagentResourceSummary[];
+  error?: string;
+}
+
 export interface CreateBotInput {
   name: string;
   role: string;

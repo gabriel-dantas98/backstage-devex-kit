@@ -7,6 +7,14 @@ import {
   type CreateBotInput,
 } from '@devex-kit/backstage-plugin-platform-bots-common';
 import type { NextFunction, Request, Response } from 'express';
+import {
+  createK8sGet,
+  loadKagentStatus,
+  readDevCluster,
+  unconfiguredKagentStatus,
+  type ConfigSlice,
+  type K8sGet,
+} from './kagentCluster';
 import type { BotsProvider } from './provider';
 import { PlatformBotsStore } from './store';
 
@@ -16,6 +24,10 @@ export interface RouterOptions {
   provider?: BotsProvider;
   /** @deprecated Pass `provider`. Still accepted so callers keep working. */
   store?: BotsProvider;
+  /** App config. Absent in unit tests; the dev backend passes rootConfig. */
+  config?: ConfigSlice;
+  /** Kubernetes GET. Tests inject this. Default uses the dev cluster token. */
+  k8sGet?: K8sGet;
 }
 
 const asRecord = (value: unknown): Record<string, unknown> => {
@@ -69,6 +81,21 @@ export async function createRouter(
   router.get('/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
+
+  router.get(
+    '/kagent',
+    settle(async (_req, res) => {
+      const cluster = options.config
+        ? readDevCluster(options.config)
+        : undefined;
+      if (!cluster) {
+        res.json(unconfiguredKagentStatus());
+        return;
+      }
+      const get = options.k8sGet ?? createK8sGet(cluster);
+      res.json(await loadKagentStatus(cluster, get));
+    }),
+  );
 
   router.get(
     '/bots',
