@@ -19397,7 +19397,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:8bac15a8472c9ca36f238dff734c015488eca0ba79713007db466c2c3f1fb92a
+  content_hash: sha256:031655e27d57c0920e0a785928830bf830da9a69b2cad951435825e8f28dc34c
 - kind: project-relative
   target: cursor
   value: .cursor/rules/repo.mdc
@@ -19406,10 +19406,10 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:f6913f7a46910f480228d77d2b8c26a4d3cbba2d104a5dcb570c5d6e1d71bbe9
+  content_hash: sha256:e7099e618692e84e01d0544791c3d9197abebfbf7d8d6ce5347508bb154a4a95
 local_deployed_files:
 - .cursor/rules/cloud-agent.mdc
 - .cursor/rules/repo.mdc
 local_deployed_file_hashes:
-  .cursor/rules/cloud-agent.mdc: sha256:8bac15a8472c9ca36f238dff734c015488eca0ba79713007db466c2c3f1fb92a
-  .cursor/rules/repo.mdc: sha256:f6913f7a46910f480228d77d2b8c26a4d3cbba2d104a5dcb570c5d6e1d71bbe9
+  .cursor/rules/cloud-agent.mdc: sha256:031655e27d57c0920e0a785928830bf830da9a69b2cad951435825e8f28dc34c
+  .cursor/rules/repo.mdc: sha256:e7099e618692e84e01d0544791c3d9197abebfbf7d8d6ce5347508bb154a4a95
