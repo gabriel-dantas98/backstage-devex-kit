@@ -14,8 +14,13 @@ import {
 import {
   BOT_MODELS,
   BOT_TOOL_CATALOG,
+  isBotAvatarPresetId,
   type CreateBotInput,
 } from '@devex-kit/backstage-plugin-platform-bots-common';
+import {
+  BOT_AVATAR_PRESETS,
+  BotAvatarArt,
+} from '@devex-kit/backstage-plugin-ui-kit-react';
 
 const emptyTools = ['catalog.search'];
 
@@ -37,6 +42,7 @@ export const CreateBotDialog = ({
   const [instructions, setInstructions] = useState('');
   const [model, setModel] = useState<string>(BOT_MODELS[0]?.id ?? 'grok-4');
   const [toolIds, setToolIds] = useState<string[]>(emptyTools);
+  const [avatar, setAvatar] = useState('');
 
   useEffect(() => {
     if (!isOpen) return;
@@ -45,6 +51,7 @@ export const CreateBotDialog = ({
     setInstructions('');
     setModel(BOT_MODELS[0]?.id ?? 'grok-4');
     setToolIds(emptyTools);
+    setAvatar('');
   }, [isOpen]);
 
   const ready =
@@ -58,7 +65,7 @@ export const CreateBotDialog = ({
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       isDismissable
-      width={480}
+      width={520}
       className="pb-create-dialog"
     >
       <form
@@ -66,13 +73,15 @@ export const CreateBotDialog = ({
         onSubmit={event => {
           event.preventDefault();
           if (!ready || pending) return;
-          onCreate({
+          const input: CreateBotInput = {
             name: name.trim(),
             role: role.trim(),
             instructions: instructions.trim(),
             model,
             toolIds,
-          });
+          };
+          if (isBotAvatarPresetId(avatar)) input.avatarPreset = avatar;
+          onCreate(input);
         }}
       >
         <DialogHeader>Novo bot</DialogHeader>
@@ -101,6 +110,34 @@ export const CreateBotDialog = ({
                 if (typeof key === 'string') setModel(key);
               }}
             />
+            <fieldset className="pb-avatar-field">
+              <legend>Avatar</legend>
+              <label className="pb-avatar-auto">
+                <input
+                  type="radio"
+                  name="bot-avatar"
+                  value=""
+                  checked={avatar === ''}
+                  onChange={() => setAvatar('')}
+                />
+                Automático
+              </label>
+              <div className="pb-avatar-grid">
+                {BOT_AVATAR_PRESETS.map(item => (
+                  <label key={item.id} className="pb-avatar-choice">
+                    <input
+                      type="radio"
+                      name="bot-avatar"
+                      value={item.id}
+                      checked={avatar === item.id}
+                      aria-label={item.name}
+                      onChange={() => setAvatar(item.id)}
+                    />
+                    <BotAvatarArt preset={item.id} size={32} />
+                  </label>
+                ))}
+              </div>
+            </fieldset>
             <fieldset className="pb-tool-field">
               <legend>Ferramentas</legend>
               {BOT_TOOL_CATALOG.map(tool => (

@@ -14,7 +14,8 @@
     "role": "frontend-plugin",
     "pluginId": "ui-kit",
     "pluginPackages": [
-      "@devex-kit/backstage-plugin-ui-kit"
+      "@devex-kit/backstage-plugin-ui-kit",
+      "@devex-kit/backstage-plugin-ui-kit-react"
     ]
   },
   "sideEffects": [
@@ -32,7 +33,8 @@
   "dependencies": {
     "@backstage/frontend-plugin-api": "^1.0.0",
     "@backstage/plugin-home-react": "^0.1.44",
-    "@backstage/ui": "^0.20.0"
+    "@backstage/ui": "^0.20.0",
+    "@devex-kit/backstage-plugin-ui-kit-react": "workspace:^"
   },
   "peerDependencies": {
     "react": "^18.0.2",

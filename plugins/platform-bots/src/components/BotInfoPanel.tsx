@@ -15,6 +15,7 @@ import {
   type ConnectionStatus,
   type PlatformBot,
 } from '@devex-kit/backstage-plugin-platform-bots-common';
+import type { BotAvatarState } from '@devex-kit/backstage-plugin-ui-kit-react';
 import { BotAvatar } from './BotAvatar';
 import { IconClose } from './icons';
 import { formatWhen, statusLabel } from './sections';
@@ -45,6 +46,7 @@ export const BotInfoPanel = ({
   onDeleteMemory,
   onToggleRoutine,
   onClose,
+  avatarState = 'idle',
 }: {
   bot: PlatformBot;
   memories: BotMemory[];
@@ -57,6 +59,7 @@ export const BotInfoPanel = ({
   onDeleteMemory: (memoryId: string) => void;
   onToggleRoutine: (routineId: string, enabled: boolean) => void;
   onClose: () => void;
+  avatarState?: BotAvatarState;
 }) => {
   const panelRef = useDrawerFocus(onClose);
   return (
@@ -68,7 +71,14 @@ export const BotInfoPanel = ({
       tabIndex={-1}
     >
       <header className="pb-drawer-head">
-        <BotAvatar name={bot.name} status={bot.status} size="medium" />
+        <BotAvatar
+          name={bot.name}
+          botId={bot.id}
+          preset={bot.avatarPreset}
+          status={bot.status}
+          state={avatarState}
+          size="medium"
+        />
         <div className="pb-drawer-id">
           <Text as="h2" variant="title-small" weight="bold">
             {bot.name}

@@ -1,35 +1,57 @@
 import type { BotStatus } from '@devex-kit/backstage-plugin-platform-bots-common';
+import {
+  BotAvatarArt,
+  resolveBotAvatarPreset,
+  type BotAvatarState,
+} from '@devex-kit/backstage-plugin-ui-kit-react';
 
-const initialsOf = (name: string, size: 'small' | 'medium') => {
-  const letters = name
-    .split(' ')
-    .map(part => part[0] ?? '')
-    .join('')
-    .toUpperCase();
-  return size === 'small' ? letters.slice(0, 1) : letters.slice(0, 2);
+export const botAvatarState = ({
+  pending,
+  streaming,
+}: {
+  pending: boolean;
+  streaming: boolean;
+}): BotAvatarState => {
+  if (streaming) return 'responding';
+  if (pending) return 'thinking';
+  return 'idle';
 };
 
-/** Initials mark. BUI Avatar requires an image src; these bots do not have photos. */
+/** Pixel robot plus the presence dot. The sprite is decorative; the name sits beside it. */
 export const BotAvatar = ({
   name,
+  botId,
+  preset,
   status,
+  state = 'idle',
   busy = false,
   size = 'small',
 }: {
   name: string;
+  botId?: string;
+  preset?: string;
   status: BotStatus;
+  state?: BotAvatarState;
   busy?: boolean;
   size?: 'small' | 'medium';
-}) => (
-  <span
-    className="pb-avatar"
-    data-status={status}
-    data-busy={busy ? 'true' : 'false'}
-    data-size={size}
-  >
-    <span className="pb-avatar-face" aria-hidden="true">
-      {initialsOf(name, size)}
+}) => {
+  const art = resolveBotAvatarPreset(botId ?? name, preset);
+  return (
+    <span
+      className="pb-avatar"
+      data-status={status}
+      data-busy={busy ? 'true' : 'false'}
+      data-size={size}
+      data-state={state}
+    >
+      <BotAvatarArt
+        preset={art.id}
+        botId={botId ?? name}
+        state={state}
+        size={size === 'medium' ? 40 : 32}
+        tile="auto"
+      />
+      <span className="pb-presence" />
     </span>
-    <span className="pb-presence" />
-  </span>
-);
+  );
+};

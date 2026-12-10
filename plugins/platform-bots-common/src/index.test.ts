@@ -1,7 +1,9 @@
 import {
+  BOT_AVATAR_PRESET_IDS,
   BOT_STATUSES,
   grantsFor,
   isActivityStatus,
+  isBotAvatarPresetId,
   isBotStatus,
   isKnownModel,
   isKnownTool,
@@ -29,6 +31,15 @@ describe('platform-bots-common', () => {
     expect(isKnownTool('catalog.search')).toBe(true);
     expect(modelLabel('grok-4')).toBe('Grok 4');
     expect(modelLabel('custom')).toBe('custom');
+  });
+
+  it('accepts catalog avatar ids and rejects logo homages', () => {
+    expect(isBotAvatarPresetId('antena')).toBe(true);
+    expect(isBotAvatarPresetId('grafico')).toBe(true);
+    expect(isBotAvatarPresetId('grafana')).toBe(false);
+    expect(isBotAvatarPresetId('datadog')).toBe(false);
+    expect(isBotAvatarPresetId('kube')).toBe(false);
+    expect(BOT_AVATAR_PRESET_IDS).toHaveLength(21);
   });
 
   it('marks only the requested tools as enabled', () => {

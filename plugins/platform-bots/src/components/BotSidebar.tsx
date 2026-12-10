@@ -4,14 +4,31 @@ import type {
   BotGroup,
   PlatformBot,
 } from '@devex-kit/backstage-plugin-platform-bots-common';
+import type { BotAvatarState } from '@devex-kit/backstage-plugin-ui-kit-react';
 import { BotAvatar } from './BotAvatar';
 import { filterBots, sectionsFor, statusLabel } from './sections';
+
+const activityLabel = (state: BotAvatarState): string => {
+  switch (state) {
+    case 'idle':
+      return '';
+    case 'thinking':
+      return 'pensando';
+    case 'responding':
+      return 'respondendo';
+    default: {
+      const exhaustive: never = state;
+      return exhaustive;
+    }
+  }
+};
 
 export const BotSidebar = ({
   groups,
   bots,
   selectedId,
   busyId,
+  avatarState = 'idle',
   onSelect,
   onCreate,
 }: {
@@ -19,6 +36,7 @@ export const BotSidebar = ({
   bots: PlatformBot[];
   selectedId?: string;
   busyId?: string;
+  avatarState?: BotAvatarState;
   onSelect: (botId: string) => void;
   onCreate: () => void;
 }) => {
@@ -67,6 +85,8 @@ export const BotSidebar = ({
               <ul className="pb-bot-list">
                 {section.bots.map(bot => {
                   const selected = bot.id === selectedId;
+                  const state = selected ? avatarState : 'idle';
+                  const activity = activityLabel(state);
                   const unread =
                     bot.unreadCount > 9 ? '9+' : String(bot.unreadCount);
                   return (
@@ -81,7 +101,10 @@ export const BotSidebar = ({
                       >
                         <BotAvatar
                           name={bot.name}
+                          botId={bot.id}
+                          preset={bot.avatarPreset}
                           status={bot.status}
+                          state={state}
                           busy={bot.id === busyId}
                         />
                         <span className="pb-bot-copy">
@@ -103,6 +126,7 @@ export const BotSidebar = ({
                           </Text>
                           <span className="pb-sr">
                             {statusLabel(bot.status)}
+                            {activity ? `, ${activity}` : ''}
                             {bot.unreadCount > 0
                               ? `, ${bot.unreadCount} não lidas`
                               : ''}

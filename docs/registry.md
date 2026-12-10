@@ -29,6 +29,6 @@ Consumer app, in `packages/app` (or wherever your `package.json` is):
 }
 ```
 
-2. `npx shadcn@latest add @devex-kit/cicd-table` (or a local `public/r/cicd-table.json` path / URL).
+2. `npx shadcn@latest add @devex-kit/cicd-table` (or `@devex-kit/bot-avatar`, or a local `public/r/<name>.json` path / URL).
 
 Files land in `src/components/devex-kit/*` (items use `registry:file` + `target: "~/..."`, see docs in fase2.md for why).

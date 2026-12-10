@@ -14,6 +14,7 @@ import type {
 } from '@devex-kit/backstage-plugin-platform-bots-common';
 import type { PlatformBotsApi } from '../api/PlatformBotsClient';
 import { ArtifactPanel } from './ArtifactPanel';
+import { botAvatarState } from './BotAvatar';
 import { BotInfoPanel } from './BotInfoPanel';
 import { BotSidebar } from './BotSidebar';
 import { ChatThread } from './ChatThread';
@@ -173,6 +174,10 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
   );
 
   const selected = bots.find(bot => bot.id === selectedId);
+  const avatarState = botAvatarState({
+    pending: pendingSend,
+    streaming: Boolean(streamingId),
+  });
 
   const showIfCurrent = (botId: string, items: ChatMessage[]) => {
     threads.current.set(botId, items);
@@ -308,6 +313,7 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
               void toggleRoutine(routineId, enabled);
             }}
             onClose={closePanel}
+            avatarState={avatarState}
           />
         ) : null;
       case 'artifact':
@@ -356,6 +362,7 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
           bots={bots}
           selectedId={selectedId}
           busyId={pendingSend || streamingId ? selectedId : undefined}
+          avatarState={avatarState}
           onSelect={botId => {
             void openBot(botId);
           }}

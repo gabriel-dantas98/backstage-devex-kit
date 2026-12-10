@@ -41,6 +41,30 @@
           "target": "~/src/components/devex-kit/pipelines-widget/pipelines-widget.tsx"
         }
       ]
+    },
+    {
+      "name": "bot-avatar",
+      "type": "registry:block",
+      "title": "Pixel-art bot avatar",
+      "description": "16x16 robot avatar with idle, thinking and responding frames. Light and dark tiles. Animations stop under prefers-reduced-motion.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "plugins/ui-kit-react/src/bot-avatar/bot-avatar.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/bot-avatar/bot-avatar.tsx"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/bot-avatar/bot-avatar.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/bot-avatar/bot-avatar.css"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/bot-avatar/presets.generated.ts",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/bot-avatar/presets.generated.ts"
+        }
+      ]
     }
   ]
 }
