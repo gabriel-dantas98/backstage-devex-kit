@@ -18,7 +18,7 @@
     "test:watch": "backstage-cli repo test --watch",
     "test:all": "backstage-cli repo test --coverage --watchAll=false",
     "test:e2e": "playwright test && playwright test -c playwright.bots.config.ts",
-    "verify": "yarn lint:all && yarn prettier:check && yarn tsc && yarn build && yarn test:all && yarn registry:build",
+    "verify": "yarn architecture && yarn lint:all && yarn prettier:check && yarn tsc && yarn build && yarn test:all && yarn registry:build",
     "check": "yarn verify && yarn test:e2e",
     "lint": "backstage-cli repo lint --since origin/main",
     "lint:all": "backstage-cli repo lint",
@@ -29,7 +29,11 @@
     "changeset:status": "changeset status",
     "version-packages": "changeset version",
     "release": "yarn build && changeset publish",
-    "registry:build": "shadcn build"
+    "registry:build": "shadcn build",
+    "architecture:packages": "node scripts/architecture/packages.mjs",
+    "architecture:lint": "node scripts/architecture/lint.mjs",
+    "architecture:test": "node --test scripts/architecture/*.test.mjs",
+    "architecture": "yarn architecture:test && yarn architecture:packages && yarn architecture:lint"
   },
   "workspaces": [
     "plugins/*"
@@ -43,6 +47,7 @@
     "@playwright/test": "^1.32.3",
     "@types/jest": "^30.0.0",
     "concurrently": "^9.0.0",
+    "eslint": "^8.6.0",
     "jest": "^30.5.0",
     "jsdom": "^31.0.1",
     "prettier": "^2.3.2",

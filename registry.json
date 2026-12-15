@@ -11,17 +11,17 @@
       "dependencies": ["@backstage/ui"],
       "files": [
         {
-          "path": "plugins/ui-kit/src/blocks/cicd-table/cicd-table.tsx",
+          "path": "plugins/ui-kit-react/src/blocks/cicd-table/cicd-table.tsx",
           "type": "registry:file",
           "target": "~/src/components/devex-kit/cicd-table/cicd-table.tsx"
         },
         {
-          "path": "plugins/ui-kit/src/blocks/cicd-table/mock-pipelines.ts",
+          "path": "plugins/ui-kit-react/src/blocks/cicd-table/mock-pipelines.ts",
           "type": "registry:file",
           "target": "~/src/components/devex-kit/cicd-table/mock-pipelines.ts"
         },
         {
-          "path": "plugins/ui-kit/src/blocks/cicd-table/cicd-table.css",
+          "path": "plugins/ui-kit-react/src/blocks/cicd-table/cicd-table.css",
           "type": "registry:file",
           "target": "~/src/components/devex-kit/cicd-table/cicd-table.css"
         }
@@ -36,7 +36,12 @@
       "registryDependencies": ["@devex-kit/cicd-table"],
       "files": [
         {
-          "path": "plugins/ui-kit/src/blocks/pipelines-widget/pipelines-widget.tsx",
+          "path": "plugins/ui-kit-react/src/blocks/pipelines-widget/pipelines-widget.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/pipelines-widget/pipelines-summary.tsx"
+        },
+        {
+          "path": "plugins/ui-kit/src/extensions/pipelinesWidget.tsx",
           "type": "registry:file",
           "target": "~/src/components/devex-kit/pipelines-widget/pipelines-widget.tsx"
         }

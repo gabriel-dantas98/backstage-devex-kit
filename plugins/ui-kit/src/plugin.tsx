@@ -2,14 +2,16 @@ import {
   createFrontendPlugin,
   PageBlueprint,
 } from '@backstage/frontend-plugin-api';
-import { pipelinesWidget } from './blocks/pipelines-widget/pipelines-widget';
+import { pipelinesWidget } from './extensions/pipelinesWidget';
 
 const pipelinesPage = PageBlueprint.make({
   name: 'pipelines',
   params: {
     path: '/ui-kit/pipelines',
     loader: async () => {
-      const { CicdTable } = await import('./blocks/cicd-table/cicd-table');
+      const { CicdTable } = await import(
+        '@devex-kit/backstage-plugin-ui-kit-react'
+      );
       return (
         <div style={{ padding: 24 }}>
           <CicdTable />

@@ -1,8 +1,9 @@
 export { uiKitPlugin as default } from './plugin';
-export { CicdTable } from './blocks/cicd-table/cicd-table';
-export type {
-  CicdTableProps,
-  PipelineRun,
-  PipelineStatus,
-} from './blocks/cicd-table/cicd-table';
-export { PipelinesSummary } from './blocks/pipelines-widget/pipelines-widget';
+// Compatibility for applications importing the original UI Kit entry point.
+export {
+  CicdTable,
+  PipelinesSummary,
+  type CicdTableProps,
+  type PipelineRun,
+  type PipelineStatus,
+} from '@devex-kit/backstage-plugin-ui-kit-react';

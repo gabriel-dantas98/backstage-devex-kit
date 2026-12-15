@@ -31,4 +31,6 @@ Consumer app, in `packages/app` (or wherever your `package.json` is):
 
 2. `npx shadcn@latest add @devex-kit/cicd-table` (or a local `public/r/cicd-table.json` path / URL).
 
-Files land in `src/components/devex-kit/*` (items use `registry:file` + `target: "~/..."`, see docs in fase2.md for why).
+Files land in `src/components/devex-kit/*`. To install the widget, use `npx shadcn@latest add @devex-kit/pipelines-widget` with the registry URL configured above. It also installs the table block. Import `pipelinesWidget` from `pipelines-widget/pipelines-widget` and add it to your frontend plugin's extensions. Both the widget and `PipelinesSummary` retain the same import path.
+
+The registry copies the reusable sources from `plugins/ui-kit-react` and the Home extension from `plugins/ui-kit`. Its local `./pipelines-summary` import resolves directly to the copied block, so consumers do not need either DevEx Kit package.
