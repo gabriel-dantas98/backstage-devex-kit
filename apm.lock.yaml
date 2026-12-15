@@ -11723,6 +11723,78 @@ deployments:
   content_hash: sha256:91b605d351d85535931020df550561d620f50077fca44055be4f2161af3a2a67
 - kind: project-relative
   target: claude
+  value: .claude/skills/verify-devex-kit
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/verify-devex-kit/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:36259c0e65d142a4162b4c4de02d77805443d74a2f3ba837c2fa12836d8642f5
+- kind: project-relative
+  target: claude
+  value: .claude/skills/verify-devex-kit/features/README.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:fe2dafc52dc3db075a350dc802d81459cdd5921b935e50bd7de521327a3b1852
+- kind: project-relative
+  target: claude
+  value: .claude/skills/verify-devex-kit/features/agents.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:4e511ca1c58bb4961cf24970793d547d705788108dba6405aaa32382fd46ce14
+- kind: project-relative
+  target: claude
+  value: .claude/skills/verify-devex-kit/features/packages.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:2dc43c155edd0693fdb5a08d8e8d995e47dd68dc8e90e8a39b8c3a9d1dbf6540
+- kind: project-relative
+  target: claude
+  value: .claude/skills/verify-devex-kit/features/platform-bots.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:4fb34f516406e8b6588748ec362ec193007f8a7f7c28ef22d2c6b38f6050c151
+- kind: project-relative
+  target: claude
+  value: .claude/skills/verify-devex-kit/features/registry.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:6acbb3f50b12e370411dd5ecfafe3c8519243607da2a7f588a342f3ee23753d9
+- kind: project-relative
+  target: claude
+  value: .claude/skills/verify-devex-kit/features/ui-kit.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:24adb2c5648d47b30b1ed48920d36625dcf043d03baa58003a9e5b728195c001
+- kind: project-relative
+  target: claude
   value: .claude/skills/web-vitals-ci
   runtime: null
   scope: project
@@ -19247,6 +19319,78 @@ deployments:
   content_hash: sha256:91b605d351d85535931020df550561d620f50077fca44055be4f2161af3a2a67
 - kind: project-relative
   target: codex
+  value: .agents/skills/verify-devex-kit
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/verify-devex-kit/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:36259c0e65d142a4162b4c4de02d77805443d74a2f3ba837c2fa12836d8642f5
+- kind: project-relative
+  target: codex
+  value: .agents/skills/verify-devex-kit/features/README.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:fe2dafc52dc3db075a350dc802d81459cdd5921b935e50bd7de521327a3b1852
+- kind: project-relative
+  target: codex
+  value: .agents/skills/verify-devex-kit/features/agents.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:4e511ca1c58bb4961cf24970793d547d705788108dba6405aaa32382fd46ce14
+- kind: project-relative
+  target: codex
+  value: .agents/skills/verify-devex-kit/features/packages.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:2dc43c155edd0693fdb5a08d8e8d995e47dd68dc8e90e8a39b8c3a9d1dbf6540
+- kind: project-relative
+  target: codex
+  value: .agents/skills/verify-devex-kit/features/platform-bots.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:4fb34f516406e8b6588748ec362ec193007f8a7f7c28ef22d2c6b38f6050c151
+- kind: project-relative
+  target: codex
+  value: .agents/skills/verify-devex-kit/features/registry.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:6acbb3f50b12e370411dd5ecfafe3c8519243607da2a7f588a342f3ee23753d9
+- kind: project-relative
+  target: codex
+  value: .agents/skills/verify-devex-kit/features/ui-kit.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:24adb2c5648d47b30b1ed48920d36625dcf043d03baa58003a9e5b728195c001
+- kind: project-relative
+  target: codex
   value: .agents/skills/web-vitals-ci
   runtime: null
   scope: project
@@ -19397,7 +19541,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:3f1d08d0e978d18bff5d6d82f39b43e9b2996a5f004c3247d0814cee06c86909
+  content_hash: sha256:ee58934e295f7fdddab6ad90d402ed69cd5199436e461273c4602c3ed91ff45f
 - kind: project-relative
   target: cursor
   value: .cursor/rules/cloud-agent.mdc
@@ -19417,10 +19561,40 @@ deployments:
   active_owner: .
   content_hash: sha256:ffeaf2d931b873a475d1359ea6867da74f74e45c6ac26899f5aecc0dfc07869f
 local_deployed_files:
+- .agents/skills/verify-devex-kit
+- .agents/skills/verify-devex-kit/SKILL.md
+- .agents/skills/verify-devex-kit/features/README.md
+- .agents/skills/verify-devex-kit/features/agents.md
+- .agents/skills/verify-devex-kit/features/packages.md
+- .agents/skills/verify-devex-kit/features/platform-bots.md
+- .agents/skills/verify-devex-kit/features/registry.md
+- .agents/skills/verify-devex-kit/features/ui-kit.md
+- .claude/skills/verify-devex-kit
+- .claude/skills/verify-devex-kit/SKILL.md
+- .claude/skills/verify-devex-kit/features/README.md
+- .claude/skills/verify-devex-kit/features/agents.md
+- .claude/skills/verify-devex-kit/features/packages.md
+- .claude/skills/verify-devex-kit/features/platform-bots.md
+- .claude/skills/verify-devex-kit/features/registry.md
+- .claude/skills/verify-devex-kit/features/ui-kit.md
 - .cursor/rules/architecture.mdc
 - .cursor/rules/cloud-agent.mdc
 - .cursor/rules/repo.mdc
 local_deployed_file_hashes:
-  .cursor/rules/architecture.mdc: sha256:3f1d08d0e978d18bff5d6d82f39b43e9b2996a5f004c3247d0814cee06c86909
+  .agents/skills/verify-devex-kit/SKILL.md: sha256:36259c0e65d142a4162b4c4de02d77805443d74a2f3ba837c2fa12836d8642f5
+  .agents/skills/verify-devex-kit/features/README.md: sha256:fe2dafc52dc3db075a350dc802d81459cdd5921b935e50bd7de521327a3b1852
+  .agents/skills/verify-devex-kit/features/agents.md: sha256:4e511ca1c58bb4961cf24970793d547d705788108dba6405aaa32382fd46ce14
+  .agents/skills/verify-devex-kit/features/packages.md: sha256:2dc43c155edd0693fdb5a08d8e8d995e47dd68dc8e90e8a39b8c3a9d1dbf6540
+  .agents/skills/verify-devex-kit/features/platform-bots.md: sha256:4fb34f516406e8b6588748ec362ec193007f8a7f7c28ef22d2c6b38f6050c151
+  .agents/skills/verify-devex-kit/features/registry.md: sha256:6acbb3f50b12e370411dd5ecfafe3c8519243607da2a7f588a342f3ee23753d9
+  .agents/skills/verify-devex-kit/features/ui-kit.md: sha256:24adb2c5648d47b30b1ed48920d36625dcf043d03baa58003a9e5b728195c001
+  .claude/skills/verify-devex-kit/SKILL.md: sha256:36259c0e65d142a4162b4c4de02d77805443d74a2f3ba837c2fa12836d8642f5
+  .claude/skills/verify-devex-kit/features/README.md: sha256:fe2dafc52dc3db075a350dc802d81459cdd5921b935e50bd7de521327a3b1852
+  .claude/skills/verify-devex-kit/features/agents.md: sha256:4e511ca1c58bb4961cf24970793d547d705788108dba6405aaa32382fd46ce14
+  .claude/skills/verify-devex-kit/features/packages.md: sha256:2dc43c155edd0693fdb5a08d8e8d995e47dd68dc8e90e8a39b8c3a9d1dbf6540
+  .claude/skills/verify-devex-kit/features/platform-bots.md: sha256:4fb34f516406e8b6588748ec362ec193007f8a7f7c28ef22d2c6b38f6050c151
+  .claude/skills/verify-devex-kit/features/registry.md: sha256:6acbb3f50b12e370411dd5ecfafe3c8519243607da2a7f588a342f3ee23753d9
+  .claude/skills/verify-devex-kit/features/ui-kit.md: sha256:24adb2c5648d47b30b1ed48920d36625dcf043d03baa58003a9e5b728195c001
+  .cursor/rules/architecture.mdc: sha256:ee58934e295f7fdddab6ad90d402ed69cd5199436e461273c4602c3ed91ff45f
   .cursor/rules/cloud-agent.mdc: sha256:8bac15a8472c9ca36f238dff734c015488eca0ba79713007db466c2c3f1fb92a
   .cursor/rules/repo.mdc: sha256:ffeaf2d931b873a475d1359ea6867da74f74e45c6ac26899f5aecc0dfc07869f

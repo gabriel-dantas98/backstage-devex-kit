@@ -32,3 +32,9 @@ Run `yarn architecture` before review. The two GitHub Actions check runs are ava
 - **Backstage ESLint policy** inspects the effective ESLint config and lints every JS/TS source in `plugins/*/src`. The Backstage rules for mixed plugins, cross-package relative imports, self-imports, private subpaths and undeclared imports must be errors without exclusions. ESLint ignores and inline directives cannot exempt source files. Dev app setup remains outside this stricter policy.
 
 Keep the package ESLint config wired to `scripts/architecture/eslint.cjs`. Extend the positive and negative tests alongside policy changes. The checks cover mechanical constraints. Reviewers still decide whether an API belongs in a library and whether an extension works in a consuming app.
+
+## Agent verification
+
+The [verify-devex-kit skill](../../.apm/skills/verify-devex-kit/SKILL.md) pairs the automated checks with a review of the actual consumers and a [feature map](../../.apm/skills/verify-devex-kit/features/README.md). Start there before handing off a change. The map covers package ownership, agent instructions, registry delivery and both development apps.
+
+Edit the source under `.apm/skills/verify-devex-kit`. APM deploys it to `.agents/skills` and `.claude/skills`. Cursor's project skill links to the same source. After installing and compiling, run `./scripts/architecture/verify-agents.sh` to verify the three entry points. The APM workflow runs this check on every pull request to main. Use pstack's `/maintain-verification-skill` when behavior or entry points change.

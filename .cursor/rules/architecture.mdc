@@ -12,3 +12,7 @@ Follow the [Backstage architecture](https://backstage.io/docs/overview/architect
 - Import sibling packages by their public names. Never depend on another plugin implementation at runtime. Keep dev app dependencies in devDependencies. Match each folder, name, role and pluginId and update pluginPackages across the whole family.
 - Add reusable UI blocks once in ui-kit-react. Keep registry imports relative and verify that each item works outside the monorepo. Register pages and Home extensions in ui-kit. The old ui-kit component exports are for existing applications only.
 - Use the shared ESLint factory in every workspace. Fix boundary violations at the source. Do not silence checks with overrides, ignore patterns, inline directives or a misleading package role. Run `yarn architecture` and `yarn lint:all`. Include a changeset for affected published packages.
+
+## Verification before handoff
+
+Use `verify-devex-kit` for plugin, registry, architecture, CI and agent instruction changes. If skill discovery is unavailable, read `.apm/skills/verify-devex-kit/SKILL.md` directly. Start with the architecture review in its feature map and drive the affected paths. For changes to agent files, also verify the generated instructions and deployed skills. Record the changed dependency or public contract, the evidence and any unverified path in the PR. A passing lint run alone cannot establish that a component belongs in a shared library.
