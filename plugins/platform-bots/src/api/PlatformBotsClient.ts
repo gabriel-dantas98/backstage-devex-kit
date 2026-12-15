@@ -58,6 +58,8 @@ export interface PlatformBotsApi {
     enabled: boolean,
   ): Promise<BotRoutine>;
   listConnections(botId: string): Promise<ListConnectionsResponse>;
+  /** Backend base URL, used to resolve `media/…` file parts. */
+  mediaBase(): Promise<string>;
 }
 
 const botPath = (botId: string) => `bots/${encodeURIComponent(botId)}`;
@@ -150,6 +152,10 @@ export class PlatformBotsClient implements PlatformBotsApi {
 
   listConnections(botId: string): Promise<ListConnectionsResponse> {
     return this.send(`/${botPath(botId)}/connections`);
+  }
+
+  mediaBase(): Promise<string> {
+    return this.discoveryApi.getBaseUrl(PLATFORM_BOTS_PLUGIN_ID);
   }
 
   private async send<T>(

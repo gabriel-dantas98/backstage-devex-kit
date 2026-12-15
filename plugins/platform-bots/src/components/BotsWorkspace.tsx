@@ -11,6 +11,7 @@ import type {
   ChatMessage,
   CreateBotInput,
   PlatformBot,
+  UiActionInput,
   ReactionEmoji,
 } from '@devex-kit/backstage-plugin-platform-bots-common';
 import type { PlatformBotsApi } from '../api/PlatformBotsClient';
@@ -65,6 +66,7 @@ export const BotsWorkspace = ({
   const [createOpen, setCreateOpen] = useState(false);
   const [createPending, setCreatePending] = useState(false);
   const [createError, setCreateError] = useState<string>();
+  const [mediaBase, setMediaBase] = useState('');
   const ticket = useRef(0);
   const selectedIdRef = useRef(selectedId);
   selectedIdRef.current = selectedId;
@@ -106,6 +108,19 @@ export const BotsWorkspace = ({
     },
     [client],
   );
+
+  useEffect(() => {
+    let cancelled = false;
+    client
+      .mediaBase()
+      .then(base => {
+        if (!cancelled) setMediaBase(base);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [client]);
 
   useEffect(() => {
     let cancelled = false;
@@ -198,15 +213,23 @@ export const BotsWorkspace = ({
     if (selectedIdRef.current === botId) setMessages(items);
   };
 
-  const send = async (text: string, attachments: ChatAttachmentInput[]) => {
+  const send = async (
+    text: string,
+    attachments: ChatAttachmentInput[],
+    action?: UiActionInput,
+  ) => {
     const botId = selectedIdRef.current;
     if (!botId) return;
     pendingByBot.current.add(botId);
     setPendingSend(true);
     setNotice(undefined);
     try {
-      const sent = await client.sendMessage(botId, { text, attachments });
-      setDraft(current => (current?.botId === botId ? undefined : current));
+      const sent = await client.sendMessage(botId, {
+        text,
+        attachments,
+        action,
+      });
+      setDraft(current => current?.botId===botId ? undefined:current);
       const merged = mergeMessages(threads.current.get(botId) ?? [], [
         sent.userMessage,
         sent.botMessage,
@@ -333,7 +356,13 @@ export const BotsWorkspace = ({
           />
         ) : null;
       case 'artifact':
-        return <ArtifactPanel artifact={panel.artifact} onClose={closePanel} />;
+        return (
+          <ArtifactPanel
+            artifact={panel.artifact}
+            mediaBase={mediaBase}
+            onClose={closePanel}
+          />
+        );
       default: {
         const exhaustive: never = panel;
         return exhaustive;
@@ -418,6 +447,7 @@ export const BotsWorkspace = ({
             notice={notice}
             loading={threadLoading}
             infoOpen={panel.type === 'info'}
+            mediaBase={mediaBase}
             onSend={send}
             onReact={(messageId, emoji) => {
               void react(messageId, emoji);

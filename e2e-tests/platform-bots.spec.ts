@@ -91,6 +91,45 @@ test('keyboard switches bots, sends, and closes artifact and create dialogs', as
   await expect(page.getByTestId('create-bot-dialog')).toBeHidden();
 });
 
+test('renders markdown, a gif, a video, a dashboard and a generated card', async ({
+  page,
+}) => {
+  await openBots(page);
+  await expect(page.getByRole('cell', { name: 'verde' })).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'payments-api' }).first(),
+  ).toHaveAttribute('rel', 'noopener noreferrer');
+  const gif = page.getByRole('button', {
+    name: 'GIF do rollout do payments-api',
+  });
+  await expect(gif).toBeVisible();
+  await expect
+    .poll(async () =>
+      gif
+        .locator('img')
+        .evaluate(node => (node as HTMLImageElement).naturalWidth),
+    )
+    .toBeGreaterThan(0);
+  const video = page.getByLabel('Vídeo curto do rollout');
+  await expect(video).toBeVisible();
+  await expect(video).not.toHaveAttribute('autoplay');
+  await expect(page.getByText('Custo por dia')).toBeVisible();
+  await expect(
+    page.getByRole('paragraph').filter({
+      hasText: 'Custo diário de payments-api na semana, pico na quinta.',
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Pedir ok do owner' }),
+  ).toBeVisible();
+  await expect(page.getByText(/k8s_get_resources/)).toBeVisible();
+
+  await gif.click();
+  await expect(page.getByTestId('artifact-panel')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('artifact-panel')).toBeHidden();
+});
+
 test('axe finds no serious or critical issues in light or dark', async ({
   page,
 }) => {

@@ -70,9 +70,18 @@ const pipelinesPage = PageBlueprint.make({
   },
 });
 
+const richPage = PageBlueprint.make({
+  name: 'rich',
+  params: {
+    path: '/ui-kit/rich',
+    loader: () =>
+      import('./blocks/showcase/showcase').then(m => <m.RichShowcasePage />),
+  },
+});
+
 export const uiKitPlugin = createFrontendPlugin({
   pluginId: 'ui-kit',
   routes: { root },
   externalRoutes: { bots },
-  extensions: [pipelinesPage, pipelinesWidget],
+  extensions: [pipelinesPage, richPage, pipelinesWidget],
 });
