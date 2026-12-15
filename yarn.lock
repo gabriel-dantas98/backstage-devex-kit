@@ -3007,7 +3007,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@devex-kit/backstage-plugin-platform-bots@workspace:^, @devex-kit/backstage-plugin-platform-bots@workspace:plugins/platform-bots":
+"@devex-kit/backstage-plugin-platform-bots@workspace:plugins/platform-bots":
   version: 0.0.0-use.local
   resolution: "@devex-kit/backstage-plugin-platform-bots@workspace:plugins/platform-bots"
   dependencies:
@@ -3066,8 +3066,6 @@ __metadata:
     "@backstage/plugin-home": "npm:^0.9.12"
     "@backstage/plugin-home-react": "npm:^0.1.44"
     "@backstage/ui": "npm:^0.20.0"
-    "@devex-kit/backstage-plugin-platform-bots": "workspace:^"
-    "@devex-kit/backstage-plugin-platform-bots-common": "workspace:^"
     "@devex-kit/backstage-plugin-ui-kit-react": "workspace:^"
     "@testing-library/dom": "npm:^9.0.0"
     "@testing-library/jest-dom": "npm:^6.0.0"
