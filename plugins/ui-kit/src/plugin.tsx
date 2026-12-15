@@ -1,3 +1,4 @@
+import {ThemeShowcase} from '@devex-kit/backstage-plugin-ui-kit-react';
 import {
   createFrontendPlugin,
   createExternalRouteRef,
@@ -70,6 +71,15 @@ const pipelinesPage = PageBlueprint.make({
   },
 });
 
+const themeShowcasePage = PageBlueprint.make({
+  name: 'theme',
+  params: {
+    path: '/ui-kit/theme',
+    title: 'Theme controls',
+    loader: async () => <ThemeShowcase />,
+  },
+});
+
 const richPage = PageBlueprint.make({
   name: 'rich',
   params: {
@@ -83,5 +93,5 @@ export const uiKitPlugin = createFrontendPlugin({
   pluginId: 'ui-kit',
   routes: { root },
   externalRoutes: { bots },
-  extensions: [pipelinesPage, richPage, pipelinesWidget],
+  extensions: [pipelinesPage, richPage, themeShowcasePage, pipelinesWidget],
 });

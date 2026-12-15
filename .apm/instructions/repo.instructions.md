@@ -4,12 +4,13 @@ description: Repository map, commands, dev servers, and the APM workflow
 
 # backstage-devex-kit
 
-Plugin monorepo for Backstage. Not a Backstage app scaffold (`packages/app` does not exist). Five workspaces. Dev apps live inside runnable plugins (same shape as `drodil/backstage-plugin-qeta`).
+Plugin monorepo for Backstage. Not a Backstage app scaffold (`packages/app` does not exist). Six workspaces. Dev apps live inside runnable plugins (same shape as `drodil/backstage-plugin-qeta`).
 
 | package                                             | path                            | role                                                                  |
 | --------------------------------------------------- | ------------------------------- | --------------------------------------------------------------------- |
 | `@devex-kit/backstage-plugin-ui-kit`                | `plugins/ui-kit`                | UI Kit frontend plugin. Pages and Home extensions                     |
 | `@devex-kit/backstage-plugin-ui-kit-react`          | `plugins/ui-kit-react`          | Shared React blocks on `@backstage/ui` and source for `registry.json` |
+| `@devex-kit/backstage-plugin-theme-customizer` | `plugins/theme-customizer` | Theme settings, identity and storage |
 | `@devex-kit/backstage-plugin-platform-bots`         | `plugins/platform-bots`         | Frontend. Page `/platform-bots`                                       |
 | `@devex-kit/backstage-plugin-platform-bots-backend` | `plugins/platform-bots-backend` | Backend plugin. Guest auth in dev                                     |
 | `@devex-kit/backstage-plugin-platform-bots-common`  | `plugins/platform-bots-common`  | Shared types                                                          |
@@ -63,7 +64,7 @@ Run from the repo root. One frontend at a time.
 | ------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------ |
 | `yarn start-backend`      | platform-bots backend                          | http://localhost:7007 (`/api/platform-bots/health`, `/api/platform-bots/bots`) |
 | `yarn start:bots`         | platform-bots dev app                          | http://localhost:3000/platform-bots                                            |
-| `yarn start` / `yarn dev` | ui-kit dev app (`dev` also starts the backend) | http://localhost:3000/ui-kit/pipelines                                         |
+| `yarn start` / `yarn dev` | theme-customizer app with UI Kit and Bots (`dev` also starts the backend) | http://localhost:3000/ui-kit/pipelines                                         |
 
 Auth is the guest provider (`app-config.yaml`). The dev app shows a sign-in page; click **Enter**. Seeded bots: Deploy (Antena), Docs (CRT), Custo (Cápsula), Drift (Esteira), Plantão (Sirene), in groups Entrega, FinOps, Plataforma. Bot state is in-memory in the plugin router; Backstage itself still uses sqlite `:memory:`.
 

@@ -6,6 +6,7 @@ Plugin pack **for Backstage**. Not affiliated with or endorsed by the Backstage 
 | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | `@devex-kit/backstage-plugin-ui-kit`                                  | Pipelines page and Home widget for Backstage apps                                               |
 | `@devex-kit/backstage-plugin-ui-kit-react`                            | Shared blocks on `@backstage/ui` for plugin authors and the [shadcn registry](docs/registry.md) |
+| `@devex-kit/backstage-plugin-theme-customizer` | Per-user theme controls backed by StorageApi |
 | `@devex-kit/backstage-plugin-platform-bots` (+ `-backend`, `-common`) | Platform Bots workspace: sidebar, chat, activity stream, bot info. Dev data is in-memory.       |
 
 See [Plugin architecture](docs/architecture/README.md) for package boundaries and the Backstage and Qeta references.
@@ -14,7 +15,7 @@ See [Plugin architecture](docs/architecture/README.md) for package boundaries an
 
 ```bash
 yarn install
-yarn dev          # both plugins on :3000 and the dev backend on :7007
+yarn dev          # all three plugins on :3000 and the dev backend on :7007
 yarn start:bots   # standalone frontend instead of yarn dev (needs yarn start-backend)
 yarn architecture # package families, runtime dependencies, ESLint policy and regression tests
 yarn verify       # architecture, lint, prettier, tsc, build, unit tests, registry build and consumer check
