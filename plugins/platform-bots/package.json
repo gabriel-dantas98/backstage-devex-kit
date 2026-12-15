@@ -34,7 +34,8 @@
   "dependencies": {
     "@backstage/frontend-plugin-api": "^1.0.0",
     "@backstage/ui": "^0.20.0",
-    "@devex-kit/backstage-plugin-platform-bots-common": "workspace:^"
+    "@devex-kit/backstage-plugin-platform-bots-common": "workspace:^",
+    "@devex-kit/backstage-plugin-ui-kit-react": "workspace:^"
   },
   "peerDependencies": {
     "react": "^18.0.2",

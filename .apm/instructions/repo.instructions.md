@@ -42,6 +42,7 @@ All of these exit. They do not watch.
 | `yarn test`                | unit tests, one shot                                                                    |
 | `yarn test:all`            | unit tests + coverage, one shot                                                         |
 | `yarn test:watch`          | Jest watch. Humans only. Hangs agents                                                   |
+| `yarn avatars:generate` | Rebuild bot avatars from pixel matrices |
 | `yarn architecture`        | Test and check package boundaries and effective ESLint rules                            |
 | `yarn lint:all`            | eslint all packages                                                                     |
 | `yarn prettier:check`      | prettier                                                                                |
@@ -64,9 +65,9 @@ Run from the repo root. One frontend at a time.
 | `yarn start:bots`         | platform-bots dev app                          | http://localhost:3000/platform-bots                                            |
 | `yarn start` / `yarn dev` | ui-kit dev app (`dev` also starts the backend) | http://localhost:3000/ui-kit/pipelines                                         |
 
-Auth is the guest provider (`app-config.yaml`). The dev app shows a sign-in page; click **Enter**. Seeded bots: Deploy, Docs, Custo, Drift, Plantão (groups Entrega, FinOps, Plataforma). Bot state is in-memory in the plugin router; Backstage itself still uses sqlite `:memory:`.
+Auth is the guest provider (`app-config.yaml`). The dev app shows a sign-in page; click **Enter**. Seeded bots: Deploy (Antena), Docs (CRT), Custo (Cápsula), Drift (Esteira), Plantão (Sirene), in groups Entrega, FinOps, Plataforma. Bot state is in-memory in the plugin router; Backstage itself still uses sqlite `:memory:`.
 
-Browser check for platform-bots: backend + `yarn start:bots`, open `/platform-bots`, Enter. The workspace lists those bots. Open Deploy to see the chat, the activity stream, and the info panel (click the bot name). ui-kit e2e is `e2e-tests/ui-kit.spec.ts`. Platform bots e2e is `e2e-tests/platform-bots.spec.ts` and runs from `playwright.bots.config.ts` because that dev app also binds :3000. `yarn test:e2e` runs both configs.
+Browser check for platform-bots: backend + `yarn start:bots`, open `/platform-bots`, Enter. The workspace lists those bots with pixel-art avatars. Open Deploy to see the chat, the activity stream, and the info panel (click the bot name). The selected avatar thinks while a send is in flight and responds while the reply streams. ui-kit e2e is `e2e-tests/ui-kit.spec.ts`. Platform bots e2e is `e2e-tests/platform-bots.spec.ts` and runs from `playwright.bots.config.ts` because that dev app also binds :3000. `yarn test:e2e` runs both configs.
 
 ## Agent packages (APM)
 

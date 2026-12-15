@@ -34,7 +34,8 @@
     "architecture:packages": "node scripts/architecture/packages.mjs",
     "architecture:lint": "node scripts/architecture/lint.mjs",
     "architecture:test": "node --test scripts/architecture/*.test.mjs",
-    "architecture": "yarn architecture:test && yarn architecture:packages && yarn architecture:lint"
+    "architecture": "yarn architecture:test && yarn architecture:packages && yarn architecture:lint",
+    "avatars:generate": "python3 plugins/ui-kit-react/bot-avatars/generate.py && yarn prettier --write plugins/ui-kit-react/src/bot-avatar/presets.generated.ts plugins/platform-bots-common/src/avatarPresetIds.generated.ts"
   },
   "workspaces": [
     "plugins/*"

@@ -41,6 +41,7 @@ describe('platform-bots router', () => {
     ]);
     expect(res.body.items[0].role).toBe('Release');
     expect(res.body.items[0].instructions).toContain('sexta');
+    expect(res.body.items[0].avatarPreset).toBe('antena');
   });
 
   it('GET /bots/:id returns 404 for unknown bot', async () => {
@@ -90,6 +91,29 @@ describe('platform-bots router', () => {
         toolIds: [],
       });
     expect(res.status).toBe(400);
+  });
+
+  it('POST /bots stores a catalog avatar and rejects a logo id', async () => {
+    const ok = await request(app).post('/bots').send({
+      name: 'Farol',
+      role: 'Monitor',
+      instructions: 'Observa métricas.',
+      model: 'grok-4',
+      toolIds: [],
+      avatarPreset: 'farol',
+    });
+    expect(ok.status).toBe(201);
+    expect(ok.body.avatarPreset).toBe('farol');
+
+    const banned = await request(app).post('/bots').send({
+      name: 'Marca',
+      role: 'Monitor',
+      instructions: 'Não usa logo.',
+      model: 'grok-4',
+      toolIds: [],
+      avatarPreset: 'grafana',
+    });
+    expect(banned.status).toBe(400);
   });
 
   it('POST /bots rejects an unknown model', async () => {

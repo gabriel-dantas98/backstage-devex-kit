@@ -1,4 +1,12 @@
+import type { BotAvatarPresetId } from './avatarPresetIds.generated';
+
 export const PLATFORM_BOTS_PLUGIN_ID = 'platform-bots';
+
+export {
+  BOT_AVATAR_PRESET_IDS,
+  isBotAvatarPresetId,
+} from './avatarPresetIds.generated';
+export type { BotAvatarPresetId };
 
 export const BOT_STATUSES = ['active', 'paused', 'error'] as const;
 export type BotStatus = (typeof BOT_STATUSES)[number];
@@ -136,6 +144,8 @@ export interface PlatformBot {
   unreadCount: number;
   groupId: string;
   lastRunAt?: string;
+  /** Catalog id. Omitted: the client hashes `id` into a preset. */
+  avatarPreset?: BotAvatarPresetId;
 }
 
 export interface BotGroup {
@@ -263,6 +273,7 @@ export interface CreateBotInput {
   instructions: string;
   model: string;
   toolIds: string[];
+  avatarPreset?: BotAvatarPresetId;
 }
 
 export const isBotStatus = (value: unknown): value is BotStatus =>

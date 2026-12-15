@@ -8,7 +8,9 @@
       "type": "registry:block",
       "title": "CI/CD pipelines table",
       "description": "Sortable, searchable, paginated pipelines table for Backstage (@backstage/ui Table + useTable). Mock data by default.",
-      "dependencies": ["@backstage/ui"],
+      "dependencies": [
+        "@backstage/ui"
+      ],
       "files": [
         {
           "path": "plugins/ui-kit-react/src/blocks/cicd-table/cicd-table.tsx",
@@ -52,8 +54,13 @@
       "type": "registry:block",
       "title": "Pipelines homepage widget",
       "description": "HomePageWidgetBlueprint widget for @backstage/plugin-home with a recent pipelines summary. Depends on cicd-table.",
-      "dependencies": ["@backstage/ui", "@backstage/plugin-home-react"],
-      "registryDependencies": ["@devex-kit/cicd-table"],
+      "dependencies": [
+        "@backstage/ui",
+        "@backstage/plugin-home-react"
+      ],
+      "registryDependencies": [
+        "@devex-kit/cicd-table"
+      ],
       "files": [
         {
           "path": "plugins/ui-kit-react/src/blocks/pipelines-widget/pipelines-widget.tsx",
@@ -72,7 +79,9 @@
       "type": "registry:block",
       "title": "Status filters",
       "description": "Reusable status counts, search and filtering for arbitrary records.",
-      "dependencies": ["@backstage/ui"],
+      "dependencies": [
+        "@backstage/ui"
+      ],
       "files": [
         {
           "path": "plugins/ui-kit-react/src/blocks/status-filters/status-engine.ts",
@@ -88,6 +97,30 @@
           "path": "plugins/ui-kit-react/src/blocks/status-filters/status-filters.css",
           "type": "registry:file",
           "target": "~/src/components/devex-kit/status-filters/status-filters.css"
+        }
+      ]
+    },
+    {
+      "name": "bot-avatar",
+      "type": "registry:block",
+      "title": "Pixel-art bot avatar",
+      "description": "16x16 robot avatar with idle, thinking and responding frames. Light and dark tiles. Animations stop under prefers-reduced-motion.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "plugins/ui-kit-react/src/bot-avatar/bot-avatar.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/bot-avatar/bot-avatar.tsx"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/bot-avatar/bot-avatar.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/bot-avatar/bot-avatar.css"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/bot-avatar/presets.generated.ts",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/bot-avatar/presets.generated.ts"
         }
       ]
     }

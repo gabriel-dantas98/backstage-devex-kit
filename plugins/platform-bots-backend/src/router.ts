@@ -2,8 +2,10 @@ import express from 'express';
 import type { LoggerService } from '@backstage/backend-plugin-api';
 import { InputError } from '@backstage/errors';
 import {
+  isBotAvatarPresetId,
   isReactionEmoji,
   type BotAttachmentInput,
+  type BotAvatarPresetId,
   type CreateBotInput,
 } from '@devex-kit/backstage-plugin-platform-bots-common';
 import type { NextFunction, Request, Response } from 'express';
@@ -28,6 +30,14 @@ const asRecord = (value: unknown): Record<string, unknown> => {
 const idOf = (value: string | string[] | undefined, label: string): string => {
   if (typeof value !== 'string' || value.length === 0) {
     throw new InputError(`${label} ausente.`);
+  }
+  return value;
+};
+
+const parseAvatarPreset = (value: unknown): BotAvatarPresetId | undefined => {
+  if (value === undefined || value === '') return undefined;
+  if (!isBotAvatarPresetId(value)) {
+    throw new InputError('Avatar desconhecido.');
   }
   return value;
 };
@@ -87,6 +97,7 @@ export async function createRouter(
         instructions: String(body.instructions ?? ''),
         model: String(body.model ?? ''),
         toolIds: Array.isArray(body.toolIds) ? body.toolIds.map(String) : [],
+        avatarPreset: parseAvatarPreset(body.avatarPreset),
       };
       const bot = await store.createBot(input);
       logger.info(`Created bot ${bot.id}`);

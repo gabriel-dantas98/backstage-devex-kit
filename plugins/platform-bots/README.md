@@ -2,7 +2,7 @@
 
 Platform Bots workspace inside Backstage: a team of platform bots, one chat at a time.
 
-- Sidebar with groups, role, presence and unread.
+- Sidebar with groups, role, presence, a pixel-art avatar and unread. The selected bot idles, thinks while a send is in flight, and responds while the reply streams. Animations honor `prefers-reduced-motion`.
 - Chat with a simulated stream, attachments and reactions.
 - Activity in plain language (`Pesquisando`, `Criou o relatório`) with expandable details.
 - Info panel (instructions, model, tools, memory, routines, connections) opened from the bot name.

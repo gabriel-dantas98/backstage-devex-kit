@@ -1,11 +1,13 @@
 import { InputError, NotFoundError } from '@backstage/errors';
 import {
   grantsFor,
+  isBotAvatarPresetId,
   isKnownModel,
   isKnownTool,
   isReactionEmoji,
 } from '@devex-kit/backstage-plugin-platform-bots-common';
 import type {
+  BotAvatarPresetId,
   BotAttachmentInput,
   BotConnection,
   BotGroup,
@@ -31,6 +33,16 @@ import { createSeed, type PlatformBotsSeed } from './seed';
 const clone = <T>(value: T): T => structuredClone(value);
 
 const LIMIT = { name: 80, role: 80, instructions: 4000 } as const;
+
+const optionalPreset = (
+  value: BotAvatarPresetId | undefined,
+): BotAvatarPresetId | undefined => {
+  if (value === undefined) return undefined;
+  if (!isBotAvatarPresetId(value)) {
+    throw new InputError('Avatar desconhecido.');
+  }
+  return value;
+};
 
 const requireText = (value: unknown, label: string, max: number): string => {
   if (typeof value !== 'string' || value.trim().length === 0) {
@@ -142,6 +154,7 @@ export class PlatformBotsStore implements BotsProvider {
       tools: grantsFor(toolIds),
       unreadCount: 0,
       groupId,
+      avatarPreset: optionalPreset(input.avatarPreset),
     };
     this.bots.push(bot);
     return clone(bot);

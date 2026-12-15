@@ -51,6 +51,7 @@ export const createSeed = (): PlatformBotsSeed => {
       unreadCount: 0,
       groupId: 'entrega',
       lastRunAt: '2026-12-08T18:42:00.000Z',
+      avatarPreset: 'antena',
     },
     {
       id: 'docs-bot',
@@ -65,6 +66,7 @@ export const createSeed = (): PlatformBotsSeed => {
       unreadCount: 0,
       groupId: 'entrega',
       lastRunAt: '2026-12-06T11:05:00.000Z',
+      avatarPreset: 'crt',
     },
     {
       id: 'cost-bot',
@@ -79,6 +81,7 @@ export const createSeed = (): PlatformBotsSeed => {
       unreadCount: 2,
       groupId: 'finops',
       lastRunAt: '2026-12-08T09:00:00.000Z',
+      avatarPreset: 'capsula',
     },
     {
       id: 'drift-bot',
@@ -93,6 +96,7 @@ export const createSeed = (): PlatformBotsSeed => {
       unreadCount: 1,
       groupId: 'plataforma',
       lastRunAt: '2026-12-07T22:10:00.000Z',
+      avatarPreset: 'esteira',
     },
     {
       id: 'plantao-bot',
@@ -107,6 +111,7 @@ export const createSeed = (): PlatformBotsSeed => {
       unreadCount: 0,
       groupId: 'plataforma',
       lastRunAt: '2026-12-08T21:16:00.000Z',
+      avatarPreset: 'sirene',
     },
   ];
 

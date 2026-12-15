@@ -4,6 +4,8 @@ Frontend plugin for the pipelines page and Home widget. Add it to your Backstage
 
 Start the dev app with `yarn dev` at the repository root, sign in as a guest and visit `/ui-kit/pipelines`.
 
+`BotAvatarArt` lives in `@devex-kit/backstage-plugin-ui-kit-react` (role `web-library`) so other frontend plugins can import it. This package re-exports it. Regenerate with `yarn avatars:generate`.
+
 Dev app: `yarn start` at the repo root (frontend :3000; `yarn start-backend` provides guest auth on :7007).
 
 ## Build another status view
