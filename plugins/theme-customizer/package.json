@@ -42,6 +42,8 @@
     "@backstage/frontend-defaults": "^0.5.8",
     "@backstage/plugin-auth": "^0.1.14",
     "@backstage/plugin-home": "^0.9.12",
+    "@devex-kit/backstage-plugin-platform-bots": "workspace:^",
+    "@devex-kit/backstage-plugin-ui-kit": "workspace:^",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^6.0.0",
     "@testing-library/react": "^16.3.3",
@@ -50,9 +52,7 @@
     "@types/react-dom": "^18",
     "react": "^18.0.2",
     "react-dom": "^18.0.2",
-    "react-router-dom": "^6.30.2",
-    "@devex-kit/backstage-plugin-ui-kit": "workspace:^",
-    "@devex-kit/backstage-plugin-platform-bots": "workspace:^"
+    "react-router-dom": "^6.30.2"
   },
   "files": [
     "dist"

@@ -10,6 +10,7 @@ import type {
   ChatAttachmentInput,
   ChatMessage,
   CreateBotInput,
+  KagentClusterStatus,
   PlatformBot,
   UiActionInput,
   ReactionEmoji,
@@ -17,6 +18,7 @@ import type {
 import type { PlatformBotsApi } from '../api/PlatformBotsClient';
 import { ArtifactPanel } from './ArtifactPanel';
 import { botAvatarState } from './BotAvatar';
+import { kagentClusterLabel } from './kagentClusterLabel';
 import { BotInfoPanel } from './BotInfoPanel';
 import { BotSidebar } from './BotSidebar';
 import { ChatThread } from './ChatThread';
@@ -38,13 +40,14 @@ const mergeMessages = (base: ChatMessage[], extra: ChatMessage[]) => {
 
 export const BotsWorkspace = ({
   client,
-  initialDraft,
+  kagent,initialDraft,
 }: {
   client: PlatformBotsApi;
-  initialDraft?: BotDraft;
+  kagent?: KagentClusterStatus;initialDraft?: BotDraft;
 }) => {
   const [showBots, setShowBots] = useState(false);
   const [draft, setDraft] = useState(initialDraft);
+
   const [reloadKey, setReloadKey] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>();
@@ -398,6 +401,13 @@ export const BotsWorkspace = ({
 
   return (
     <main className="pb-root">
+      {kagent ? (
+        <div className="pb-kagent" data-testid="kagent-cluster">
+          <Text as="p" variant="body-small" color="secondary">
+            {kagentClusterLabel(kagent)}
+          </Text>
+        </div>
+      ) : null}
       <div
         className="pb-shell"
         data-list={showBots || !selected ? 'open' : 'closed'}

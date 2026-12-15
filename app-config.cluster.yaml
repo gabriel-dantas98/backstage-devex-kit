@@ -1,0 +1,29 @@
+# Loaded only when .dev-cluster/backstage.env exists (yarn start-backend / yarn start:bots).
+# The env file is gitignored and holds the service-account token. This file does not.
+catalog:
+  locations:
+    - type: file
+      target: ${KAGENT_CATALOG_PATH}
+      rules:
+        - allow: [Component]
+kubernetes:
+  serviceLocatorMethod:
+    type: multiTenant
+  clusterLocatorMethods:
+    - type: config
+      clusters:
+        # Name matches PlatformBot.placement.cluster ("dev").
+        - name: dev
+          url: ${K8S_CLUSTER_URL}
+          authProvider: serviceAccount
+          serviceAccountToken: ${K8S_SERVICE_ACCOUNT_TOKEN}
+          caData: ${K8S_CA_DATA}
+          skipTLSVerify: false
+          skipMetricsLookup: true
+          customResources:
+            - group: api.kagent.dev
+              apiVersion: v1alpha3
+              plural: agents
+            - group: api.kagent.dev
+              apiVersion: v1alpha3
+              plural: harnesses

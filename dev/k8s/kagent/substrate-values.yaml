@@ -1,0 +1,9 @@
+# Replaces the CLI's namespacePolicies array (Helm replaces arrays).
+# The kagent atespace entry is what `kagent install` would have written.
+# platform-bots is where Platform Bots places Agent objects (placement.namespace).
+credentialProvider:
+  namespacePolicies:
+    - atespace: kagent
+      allowedNamespaces: [kagent]
+    - atespace: platform-bots
+      allowedNamespaces: [platform-bots]

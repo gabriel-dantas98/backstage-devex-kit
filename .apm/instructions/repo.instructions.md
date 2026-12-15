@@ -68,7 +68,17 @@ Run from the repo root. One frontend at a time.
 
 Auth is the guest provider (`app-config.yaml`). The dev app shows a sign-in page; click **Enter**. Seeded bots: Deploy (Antena), Docs (CRT), Custo (Cápsula), Drift (Esteira), Plantão (Sirene), in groups Entrega, FinOps, Plataforma. Bot state is in-memory in the plugin router; Backstage itself still uses sqlite `:memory:`.
 
-Browser check for platform-bots: backend + `yarn start:bots`, open `/platform-bots`, Enter. The workspace lists those bots with pixel-art avatars. Open Deploy to see the chat, the activity stream, and the info panel (click the bot name). The selected avatar thinks while a send is in flight and responds while the reply streams. ui-kit e2e is `e2e-tests/ui-kit.spec.ts`. Platform bots e2e is `e2e-tests/platform-bots.spec.ts` and runs from `playwright.bots.config.ts` because that dev app also binds :3000. `yarn test:e2e` runs both configs.
+Browser check for platform-bots: backend + `yarn start:bots`, open `/platform-bots`, Enter. The workspace lists those bots with pixel-art avatars. Open Deploy to see the chat, the activity stream, and the info panel (click the bot name). The selected avatar thinks while a send is in flight and responds while the reply streams. Theme controls are at /theme-customizer and the component gallery at /ui-kit/showcase. ui-kit e2e is `e2e-tests/ui-kit.spec.ts`. Platform bots e2e is `e2e-tests/platform-bots.spec.ts` and runs from `playwright.bots.config.ts` because that dev app also binds :3000. `yarn test:e2e` runs both configs.
+
+## Local Kubernetes
+
+`yarn dev:cluster up` creates a k3d cluster and installs kagent. `yarn dev:cluster down` deletes it and the iptables-legacy rules `up` added. Pins are only in `dev/k8s/versions.env` (k3d v5.9.0, k3s v1.37.3-k3s1 by digest, Helm v3.22.2, kubectl v1.37.3, kagent CLI and chart 1.0.1, Agent Substrate charts 1.0.0). The script renders the kagent CLI config from that file. The worker image and the bundled Postgres image are digest-pinned. Chart OCI digests are checked before install; `kagent install` can only pass a semver to `helm --version`. Idempotent. Binaries land in `.dev-cluster/bin` (gitignored).
+
+Docker is required, plus `python3` and `curl`. Flannel uses `host-gw` (one node; some kernels have no `CONFIG_VXLAN`). kube-proxy uses nftables mode so rules do not need `xt_statistic`. If iptables-legacy `FORWARD` is `DROP` beside Docker's nftables rules, the script opens the k3d bridge there. `OPENAI_API_KEY` is read from the environment and stored only in a Kubernetes Secret. If it is unset, install uses a placeholder so pods start; model calls fail until a real key is exported and `up` runs again. Never commit `.dev-cluster/` (kubeconfig, service-account token) or an API key.
+
+After `up`, `yarn start-backend` and `yarn start:bots` load `app-config.cluster.yaml`. The Kubernetes plugin uses cluster `dev`. `GET /api/platform-bots/kagent` lists Agents and Harnesses. Port-forwards: controller `127.0.0.1:8083`, UI `127.0.0.1:8082`.
+
+`yarn verify` does not start the cluster. `.github/workflows/dev-cluster.yml` is the smoke test (`workflow_dispatch`, and pull requests that touch the cluster files).
 
 ## Agent packages (APM)
 
