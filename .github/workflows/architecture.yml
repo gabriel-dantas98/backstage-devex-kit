@@ -1,0 +1,37 @@
+name: Architecture
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  merge_group:
+
+permissions:
+  contents: read
+
+jobs:
+  packages:
+    name: Backstage package boundaries
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+      - run: node --test scripts/architecture/packages.test.mjs
+      - run: node scripts/architecture/packages.mjs
+
+  lint:
+    name: Backstage ESLint policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+          cache: yarn
+      - run: yarn install --immutable --mode=skip-build
+      - run: node --test scripts/architecture/lint.test.mjs scripts/architecture/registry.test.mjs
+      - run: yarn architecture:lint

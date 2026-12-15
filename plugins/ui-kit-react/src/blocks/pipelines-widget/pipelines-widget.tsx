@@ -1,5 +1,4 @@
-import { pipelineHealth } from '../cicd-table/pipelines';
-import { HomePageWidgetBlueprint } from '@backstage/plugin-home-react/alpha';
+import { pipelineHealth } from "../cicd-table/pipelines";
 import { Flex, Text } from '@backstage/ui';
 import {
   StatusBadge,
@@ -36,16 +35,3 @@ export const PipelinesSummary = ({
     </Flex>
   );
 };
-
-/** Add to a home frontend module: createFrontendModule({ pluginId: 'home', extensions: [pipelinesWidget] }) */
-export const pipelinesWidget = HomePageWidgetBlueprint.make({
-  name: 'devex-kit-pipelines',
-  params: {
-    name: 'Devex-KitPipelines',
-    title: 'Recent pipelines',
-    description: 'Latest CI/CD runs with status (mock data by default)',
-    components: async () => ({
-      Content: () => <PipelinesSummary />,
-    }),
-  },
-});

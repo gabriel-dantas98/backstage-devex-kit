@@ -1,8 +1,8 @@
 # @devex-kit/backstage-plugin-ui-kit
 
-UI kit for Backstage built on `@backstage/ui` (React Aria + `--bui-*` tokens, no Tailwind).
+Frontend plugin for the pipelines page and Home widget. Add it to your Backstage app's dependencies for feature discovery or use the default export with `createApp`.
 
-Blocks live in `src/blocks/*`. They are plain relative-import files so they can be shipped both as an npm package and as a shadcn-style registry (`/registry.json` at the repo root).
+Start the dev app with `yarn dev` at the repository root, sign in as a guest and visit `/ui-kit/pipelines`.
 
 Dev app: `yarn start` at the repo root (frontend :3000; `yarn start-backend` provides guest auth on :7007).
 
@@ -17,7 +17,7 @@ import { useState } from 'react';
 import {
   createStatusEngine,
   StatusFilters,
-} from '@devex-kit/backstage-plugin-ui-kit';
+} from '@devex-kit/backstage-plugin-ui-kit-react';
 
 type Check = { name: string; ok: boolean };
 type State = 'healthy' | 'down';
@@ -67,3 +67,4 @@ in `createApp`'s `bindRoutes` callback, as shown in [the dev app](dev/index.tsx)
 The page targets `deploy-bot` and sends a `BotDraft` through navigation state.
 Review and edit the draft before sending. Never include secrets or raw logs
 in `evidence`. Browser history state is not a secret store.
+For use inside another plugin, import blocks and types from [UI Kit React](../ui-kit-react/README.md). The original component exports remain available to existing applications. See the [registry guide](../../docs/registry.md) to copy the blocks into your own application.

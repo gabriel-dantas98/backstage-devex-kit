@@ -7,8 +7,8 @@ import {
   useRouteRef,
 } from '@backstage/frontend-plugin-api';
 import type { BotDraft } from '@devex-kit/backstage-plugin-platform-bots-common';
-import { pipelinesWidget } from './blocks/pipelines-widget/pipelines-widget';
-import { CicdTable, type PipelineRun } from './blocks/cicd-table/cicd-table';
+import { pipelinesWidget } from './extensions/pipelinesWidget';
+import { CicdTable, type PipelineRun } from '@devex-kit/backstage-plugin-ui-kit-react';
 
 const root = createRouteRef();
 const bots = createExternalRouteRef();

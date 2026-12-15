@@ -2,10 +2,13 @@
 
 Plugin pack **for Backstage**. Not affiliated with or endorsed by the Backstage project or the Linux Foundation.
 
-| package                                                               | role                                                                                                                               |
-| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `@devex-kit/backstage-plugin-ui-kit`                                  | UI blocks on top of `@backstage/ui` (CI/CD table, homepage widgets); also distributed as a shadcn-style registry (`registry.json`) |
-| `@devex-kit/backstage-plugin-platform-bots` (+ `-backend`, `-common`) | Platform Bots workspace: sidebar, chat, activity stream, bot info. Dev data is in-memory.                                          |
+| package                                                               | role                                                                                            |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `@devex-kit/backstage-plugin-ui-kit`                                  | Pipelines page and Home widget for Backstage apps                                               |
+| `@devex-kit/backstage-plugin-ui-kit-react`                            | Shared blocks on `@backstage/ui` for plugin authors and the [shadcn registry](docs/registry.md) |
+| `@devex-kit/backstage-plugin-platform-bots` (+ `-backend`, `-common`) | Platform Bots workspace: sidebar, chat, activity stream, bot info. Dev data is in-memory.       |
+
+See [Plugin architecture](docs/architecture/README.md) for package boundaries and the Backstage and Qeta references.
 
 ## Develop
 
@@ -13,7 +16,8 @@ Plugin pack **for Backstage**. Not affiliated with or endorsed by the Backstage 
 yarn install
 yarn dev          # both plugins on :3000 and the dev backend on :7007
 yarn start:bots   # standalone frontend instead of yarn dev (needs yarn start-backend)
-yarn verify       # lint, prettier, tsc, build, unit tests, registry:build (no watch)
+yarn architecture # package families, runtime dependencies, ESLint policy and regression tests
+yarn verify       # architecture, lint, prettier, tsc, build, unit tests, registry build and consumer check
 yarn test         # unit tests, one shot; yarn test:watch for Jest watch
 yarn test:e2e     # Playwright
 yarn registry:build && npx shadcn@latest add ./public/r/cicd-table.json   # see docs/registry.md
