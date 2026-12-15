@@ -42,3 +42,15 @@ describe('CicdTable', () => {
     expect(sorted[0].durationSec).toBe(312);
   });
 });
+
+it('filters across pages, clears empty results, and passes the selected failure to its host', async () => {
+  const investigate = jest.fn();
+  render(<CicdTable pageSize={2} onInvestigate={investigate} />);
+  await userEvent.click(screen.getByRole('button', { name: /Failed 1/ }));
+  await userEvent.click(screen.getByRole('button', { name: 'Investigate' }));
+  expect(investigate).toHaveBeenCalledWith(mockPipelineRuns[2]);
+  await userEvent.type(screen.getByRole('searchbox'), 'infra');
+  await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+  expect(screen.getByRole('searchbox')).toHaveValue('');
+  expect(screen.getByText('api / build-and-test')).toBeInTheDocument();
+});

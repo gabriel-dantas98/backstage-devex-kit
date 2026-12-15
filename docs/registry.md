@@ -32,3 +32,8 @@ Consumer app, in `packages/app` (or wherever your `package.json` is):
 2. `npx shadcn@latest add @devex-kit/cicd-table` (or a local `public/r/cicd-table.json` path / URL).
 
 Files land in `src/components/devex-kit/*` (items use `registry:file` + `target: "~/..."`, see docs in fase2.md for why).
+
+For a standalone filter bar, use `@devex-kit/status-filters`. Import
+`createStatusEngine` from `status-filters/status-engine` and `StatusFilters`
+from `status-filters/status-filters` under the generated directory. The
+`cicd-table` item already includes these files for offline installation.

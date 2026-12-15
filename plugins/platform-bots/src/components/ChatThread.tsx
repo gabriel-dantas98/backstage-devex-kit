@@ -49,6 +49,8 @@ export const ChatThread = ({
   bot,
   messages,
   streamingMessageId,
+  initialText,
+  onDraftChange,
   pending = false,
   notice,
   loading = false,
@@ -61,6 +63,8 @@ export const ChatThread = ({
   bot: PlatformBot;
   messages: ChatMessage[];
   streamingMessageId?: string;
+  initialText?: string;
+  onDraftChange?: (text: string) => void;
   pending?: boolean;
   notice?: string;
   loading?: boolean;
@@ -70,7 +74,7 @@ export const ChatThread = ({
   onOpenArtifact: (artifact: ChatArtifact) => void;
   onOpenInfo: () => void;
 }) => {
-  const [draft, setDraft] = useState('');
+  const [draft, setDraft] = useState(initialText ?? '');
   const [files, setFiles] = useState<
     Array<ChatAttachmentInput & { id: string }>
   >([]);
@@ -280,6 +284,11 @@ export const ChatThread = ({
             ))}
           </ul>
         ) : null}
+        {initialText && draft && (
+          <Text as="p" variant="body-small" color="secondary">
+            Revise o pedido antes de enviar.
+          </Text>
+        )}
         <div className="pb-composer-box">
           <ButtonIcon
             variant="tertiary"
@@ -293,8 +302,12 @@ export const ChatThread = ({
             placeholder={`Mensagem para ${bot.name}…`}
             rows={Math.min(6, Math.max(1, draft.split('\n').length))}
             value={draft}
+            maxLength={4000}
             disabled={pending}
-            onChange={event => setDraft(event.target.value)}
+            onChange={event => {
+              setDraft(event.target.value);
+              onDraftChange?.(event.target.value);
+            }}
             onKeyDown={(event: ReactKeyboardEvent<HTMLTextAreaElement>) => {
               if (
                 event.key === 'Enter' &&

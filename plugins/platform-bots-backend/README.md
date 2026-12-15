@@ -18,3 +18,8 @@ The router talks to a `BotsProvider` (`src/provider.ts`). The default is the in-
 **Before production:** require Backstage credentials on every route except `/health` (`httpRouter.addAuthPolicy` is only open for health today) and authorize with the permission framework. Guest auth is a dev convenience.
 
 **Next runtime, not this package yet:** a `KagentProvider` for **kagent 1.0** (`api.kagent.dev/v1alpha3`). An Agent points at an AgentTemplate (`systemPrompt`, `modelConfig`, `tools`). A tool binding is either `mcp` (MCP server) or `subAgent` (another AgentTemplate compiled into the parent's runtime, not an A2A hop). `namespace` on a binding is the only namespace that reference may use; omit it to stay in the agent's namespace. The cluster is a Backstage Kubernetes cluster (`kubernetes.clusterLocatorMethods`, auth via `@backstage/plugin-kubernetes-node`). Talking to the agent itself is A2A at `/agents/{namespace}/{name}`; those deltas fold into `BotTurnEvent` / `SendMessageResponse`. Memory stays per agent.
+
+In the demo, Deploy recognizes `Investigue a falha de ...` or a line starting with
+`Log:`. The first log line is checked locally for `401 Unauthorized` or
+`ETIMEDOUT`. Other evidence yields a request for more information. The report
+is a simulation. No CI service is queried and no action is executed.

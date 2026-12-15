@@ -295,3 +295,32 @@ export const grantsFor = (enabledIds: readonly string[]): BotToolGrant[] => {
     enabled: enabled.has(tool.id),
   }));
 };
+
+/** A user-reviewable draft passed in Backstage navigation state. Never auto-send. */
+export interface BotDraft {
+  botId: string;
+  text: string;
+}
+
+export function readBotDraft(state: unknown): BotDraft | undefined {
+  if (!state || typeof state !== 'object' || !('botDraft' in state))
+    return undefined;
+  const draft = state.botDraft;
+  if (
+    !draft ||
+    typeof draft !== 'object' ||
+    !('botId' in draft) ||
+    !('text' in draft)
+  )
+    return undefined;
+  const { botId, text } = draft;
+  if (
+    typeof botId !== 'string' ||
+    !botId ||
+    typeof text !== 'string' ||
+    !text.trim() ||
+    text.length > 4000
+  )
+    return undefined;
+  return { botId, text };
+}

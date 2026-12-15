@@ -3,6 +3,7 @@ import { Button, Skeleton, Text } from '@backstage/ui';
 import type {
   BotConnection,
   BotGroup,
+  BotDraft,
   BotMemory,
   BotRoutine,
   ChatArtifact,
@@ -33,7 +34,15 @@ const mergeMessages = (base: ChatMessage[], extra: ChatMessage[]) => {
   return [...base, ...extra.filter(message => !seen.has(message.id))];
 };
 
-export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
+export const BotsWorkspace = ({
+  client,
+  initialDraft,
+}: {
+  client: PlatformBotsApi;
+  initialDraft?: BotDraft;
+}) => {
+  const [showBots, setShowBots] = useState(false);
+  const [draft, setDraft] = useState(initialDraft);
   const [reloadKey, setReloadKey] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>();
@@ -107,7 +116,12 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
         if (cancelled) return;
         setBots(workspace.items);
         setGroups(workspace.groups);
-        const first = workspace.items[0];
+        const target = workspace.items.find(
+          item => item.id === initialDraft?.botId,
+        );
+        if (initialDraft && !target)
+          setNotice('Bot indisponível. O pedido não foi enviado.');
+        const first = target ?? workspace.items[0];
         if (!first) {
           setSelectedId(undefined);
           setMessages([]);
@@ -134,7 +148,7 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
     return () => {
       cancelled = true;
     };
-  }, [client, reloadKey]);
+  }, [client, reloadKey, initialDraft]);
 
   useEffect(() => {
     if (panel.type !== 'info' || !selectedId) return undefined;
@@ -187,6 +201,7 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
     setNotice(undefined);
     try {
       const sent = await client.sendMessage(botId, { text, attachments });
+      setDraft(current => (current?.botId === botId ? undefined : current));
       const merged = mergeMessages(threads.current.get(botId) ?? [], [
         sent.userMessage,
         sent.botMessage,
@@ -276,6 +291,7 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
       setBots(workspace.items);
       setGroups(workspace.groups);
       setCreateOpen(false);
+      setShowBots(false);
       await openBot(bot.id);
     } catch (err) {
       setCreateError(messageOf(err));
@@ -349,14 +365,29 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
     <main className="pb-root">
       <div
         className="pb-shell"
+        data-list={showBots || !selected ? 'open' : 'closed'}
         data-drawer={panel.type === 'none' ? 'closed' : 'open'}
       >
+        {selected && (
+          <button
+            type="button"
+            className="pb-switch"
+            aria-expanded={showBots}
+            onClick={() => {
+              closePanel();
+              setShowBots(current => !current);
+            }}
+          >
+            {showBots ? 'Voltar à conversa' : 'Trocar de bot'}
+          </button>
+        )}
         <BotSidebar
           groups={groups}
           bots={bots}
           selectedId={selectedId}
           busyId={pendingSend || streamingId ? selectedId : undefined}
           onSelect={botId => {
+            setShowBots(false);
             void openBot(botId);
           }}
           onCreate={() => {
@@ -367,6 +398,12 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
         {selected ? (
           <ChatThread
             key={selected.id}
+            initialText={draft?.botId === selected.id ? draft.text : undefined}
+            onDraftChange={text =>
+              setDraft(current =>
+                current?.botId === selected.id ? { ...current, text } : current,
+              )
+            }
             bot={selected}
             messages={messages}
             streamingMessageId={streamingId}

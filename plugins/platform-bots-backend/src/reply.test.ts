@@ -35,3 +35,20 @@ describe('draftReply', () => {
     expect(reply.artifacts[0]?.body).toContain('gera um relatório do promote');
   });
 });
+
+it.each([
+  ['Log: Checkout.test.tsx received 401 Unauthorized', 'HTTP 401'],
+  ['Log: ETIMEDOUT', 'tempo de espera'],
+  ['Log: exit 1', 'não permite identificar'],
+  ['', 'não permite identificar'],
+])(
+  'uses the provided evidence for a simulated investigation (%s)',
+  (log, expected) => {
+    const text = `Investigue a falha de web (#3).\n${log}`;
+    const result = draftReply(bot, text);
+    expect(result.text).toContain(expected);
+    expect(result.artifacts[0].body).toContain(text);
+    expect(result.artifacts[0].body).toContain(expected);
+    expect(draftReply({ ...bot, id: 'docs-bot' }, text).artifacts).toEqual([]);
+  },
+);

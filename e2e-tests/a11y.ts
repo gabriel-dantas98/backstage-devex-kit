@@ -1,9 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 
-const scopes = ['.pb-root', '.pb-create-dialog'];
+const scopes = ['.pb-root', '.pb-create-dialog', '.dx-pipelines'];
 
-/** Fail the test on serious or critical axe violations inside the bots UI. */
+/** Fail the test on serious or critical axe violations inside plugin content. */
 export async function expectNoSeriousA11yViolations(page: Page) {
   await page.evaluate(
     () =>

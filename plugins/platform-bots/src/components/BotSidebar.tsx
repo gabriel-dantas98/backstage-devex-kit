@@ -32,8 +32,8 @@ export const BotSidebar = ({
           <Text as="h1" variant="title-small" weight="bold">
             Platform Bots
           </Text>
-          <Text as="p" variant="body-x-small" color="secondary">
-            Time de plataforma
+          <Text as="p" variant="body-small" color="secondary">
+            Ambiente de demonstração
           </Text>
         </div>
         <Button variant="secondary" size="small" onPress={onCreate}>
@@ -57,7 +57,7 @@ export const BotSidebar = ({
             <section key={section.id} className="pb-group">
               <Text
                 as="h2"
-                variant="body-x-small"
+                variant="body-small"
                 weight="bold"
                 color="secondary"
                 className="pb-group-label"
@@ -95,7 +95,7 @@ export const BotSidebar = ({
                           </Text>
                           <Text
                             as="span"
-                            variant="body-x-small"
+                            variant="body-small"
                             color="secondary"
                             truncate
                           >

@@ -1,5 +1,6 @@
 import {
   BOT_STATUSES,
+  readBotDraft,
   grantsFor,
   isActivityStatus,
   isBotStatus,
@@ -39,4 +40,17 @@ describe('platform-bots-common', () => {
     expect(grants.find(tool => tool.id === 'github.prs')?.enabled).toBe(false);
     expect(grants).toHaveLength(6);
   });
+});
+
+it('accepts bounded drafts and rejects malformed navigation state', () => {
+  const botDraft = { botId: 'docs', text: 'Review changelog' };
+  expect(readBotDraft({ botDraft })).toEqual(botDraft);
+  for (const state of [
+    null,
+    {},
+    { botDraft: 42 },
+    { botDraft: { ...botDraft, text: ' ' } },
+    { botDraft: { ...botDraft, text: 'a'.repeat(4001) } },
+  ])
+    expect(readBotDraft(state)).toBeUndefined();
 });

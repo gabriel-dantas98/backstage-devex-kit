@@ -11,8 +11,8 @@ Plugin pack **for Backstage**. Not affiliated with or endorsed by the Backstage 
 
 ```bash
 yarn install
-yarn dev          # ui-kit dev app on :3000 and platform-bots backend on :7007
-yarn start:bots   # platform-bots frontend dev app (needs yarn start-backend)
+yarn dev          # both plugins on :3000 and the dev backend on :7007
+yarn start:bots   # standalone frontend instead of yarn dev (needs yarn start-backend)
 yarn verify       # lint, prettier, tsc, build, unit tests, registry:build (no watch)
 yarn test         # unit tests, one shot; yarn test:watch for Jest watch
 yarn test:e2e     # Playwright
@@ -23,6 +23,17 @@ Requires Node 24.15+ (Backstage create-app requirement as of 1.57) and Yarn 4 (v
 `yarn test` does not enter watch mode; use `yarn test:watch` locally if you want that.
 Releases use changesets: `yarn changeset`. Publishing is manual (`.github/workflows/release.yml`) and needs an owner OK.
 Cloud agents: see `AGENTS.md`.
+
+## Try the investigation demo
+
+Run `yarn dev`, visit `http://localhost:3000/ui-kit/pipelines` and click **Enter** for guest access.
+Choose **Failed** and **Investigate**. Review the draft in Deploy, send it and open
+`investigacao.md`. The demo uses local fixtures and in-memory messages shared between
+guests. Use sample data only. Restarting the backend clears the conversation.
+
+See [building another status view](plugins/ui-kit/README.md) for the reusable
+engine and optional route binding. The standalone bots app still works at
+`/platform-bots`. Both frontends use port 3000, so run only one dev app at a time.
 
 ## Agent packages
 

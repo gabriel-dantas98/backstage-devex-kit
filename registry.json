@@ -24,6 +24,26 @@
           "path": "plugins/ui-kit/src/blocks/cicd-table/cicd-table.css",
           "type": "registry:file",
           "target": "~/src/components/devex-kit/cicd-table/cicd-table.css"
+        },
+        {
+          "path": "plugins/ui-kit/src/blocks/cicd-table/pipelines.ts",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/cicd-table/pipelines.ts"
+        },
+        {
+          "path": "plugins/ui-kit/src/blocks/status-filters/status-engine.ts",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/status-filters/status-engine.ts"
+        },
+        {
+          "path": "plugins/ui-kit/src/blocks/status-filters/status-filters.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/status-filters/status-filters.tsx"
+        },
+        {
+          "path": "plugins/ui-kit/src/blocks/status-filters/status-filters.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/status-filters/status-filters.css"
         }
       ]
     },
@@ -39,6 +59,30 @@
           "path": "plugins/ui-kit/src/blocks/pipelines-widget/pipelines-widget.tsx",
           "type": "registry:file",
           "target": "~/src/components/devex-kit/pipelines-widget/pipelines-widget.tsx"
+        }
+      ]
+    },
+    {
+      "name": "status-filters",
+      "type": "registry:block",
+      "title": "Status filters",
+      "description": "Reusable status counts, search and filtering for arbitrary records.",
+      "dependencies": ["@backstage/ui"],
+      "files": [
+        {
+          "path": "plugins/ui-kit/src/blocks/status-filters/status-engine.ts",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/status-filters/status-engine.ts"
+        },
+        {
+          "path": "plugins/ui-kit/src/blocks/status-filters/status-filters.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/status-filters/status-filters.tsx"
+        },
+        {
+          "path": "plugins/ui-kit/src/blocks/status-filters/status-filters.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/status-filters/status-filters.css"
         }
       ]
     }

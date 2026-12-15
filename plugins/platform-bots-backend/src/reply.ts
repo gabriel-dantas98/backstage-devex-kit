@@ -1,3 +1,4 @@
+import { investigate } from './investigation';
 import type {
   ActivityEvent,
   ChatArtifact,
@@ -17,6 +18,8 @@ const clip = (text: string) => text.trim().slice(0, 80);
  * function; the message shape stays the same.
  */
 export const draftReply = (bot: PlatformBot, text: string): BotReplyDraft => {
+  if (bot.id === 'deploy-bot' && /(^Investigue a falha de |^Log:)/im.test(text))
+    return investigate(text);
   const wantsReport = /relat[oó]rio/i.test(text);
   const activity: ActivityEvent[] = [
     {

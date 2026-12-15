@@ -1,4 +1,4 @@
-import type { PipelineRun } from './cicd-table';
+import type { PipelineRun } from './pipelines';
 
 export const mockPipelineRuns: PipelineRun[] = [
   {
@@ -28,6 +28,7 @@ export const mockPipelineRuns: PipelineRun[] = [
     commit: '9f8e7d6',
     actor: 'bruno',
     status: 'failed',
+    evidence: 'Checkout.test.tsx · Expected 200, received 401 Unauthorized',
     durationSec: 188,
     startedAt: '2026-12-08T09:40:00Z',
   },

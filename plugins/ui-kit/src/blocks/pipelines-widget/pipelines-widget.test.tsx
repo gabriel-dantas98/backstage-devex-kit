@@ -11,10 +11,10 @@ describe('PipelinesSummary', () => {
       screen.queryByText(mockPipelineRuns[2].pipeline),
     ).not.toBeInTheDocument();
   });
-  it('all green when no failures', () => {
+  it('all green when every run succeeded', () => {
     render(
       <PipelinesSummary
-        runs={mockPipelineRuns.filter(r => r.status !== 'failed')}
+        runs={mockPipelineRuns.filter(r => r.status === 'success')}
       />,
     );
     expect(screen.getByText('All green')).toBeInTheDocument();

@@ -1,3 +1,4 @@
+import { pipelineHealth } from '../cicd-table/pipelines';
 import { HomePageWidgetBlueprint } from '@backstage/plugin-home-react/alpha';
 import { Flex, Text } from '@backstage/ui';
 import {
@@ -15,11 +16,11 @@ export const PipelinesSummary = ({
   runs?: PipelineRun[];
   limit?: number;
 }) => {
-  const failed = runs.filter(r => r.status === 'failed').length;
+  const health = pipelineHealth(runs);
   return (
     <Flex direction="column" gap="2">
-      <Text color={failed ? 'danger' : 'success'} variant="body-small">
-        {failed ? `${failed} failed` : 'All green'}
+      <Text color={health.color} variant="body-small">
+        {health.text}
       </Text>
       {runs.slice(0, limit).map(run => (
         <Flex key={run.id} justify="between" align="center">
