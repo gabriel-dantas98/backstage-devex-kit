@@ -6,6 +6,7 @@ coverage
 public
 playwright-report
 test-results
+.tools/verify-devex-kit.*/
 CHANGELOG.md
 yarn.lock
 # Compile roots and the lockfile. Formatting them makes the next compile or

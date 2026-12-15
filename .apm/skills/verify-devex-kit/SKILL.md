@@ -10,7 +10,7 @@ description: Verify Backstage DevEx Kit changes before review. Check Backstage a
 Work from the repository root. Read [the feature map](features/README.md). Start with the package review for every change. Select additional journeys from the diff, including staged, unstaged and new files.
 
 - Use Node 24.15+ in the 24.x line and Yarn 4.18.1. The manifest check runs directly with Node. For the full architecture, registry or app journeys, run `yarn install --immutable`. For agent files use APM 0.40.0 and a clean checkout with the candidate commit.
-- For browser journeys run `yarn playwright install chromium` once. Use the mapped `CI=true` commands in sequence. Each starts its own dev app and in-memory backend. Both frontends use port 3000 and both suites need 7007. If occupied, report the conflict and leave those processes alone.
+- For headless browser journeys run `yarn playwright install chromium --only-shell --no-remove` once. Use the mapped `CI=true` commands in sequence. Each starts its own dev app and in-memory backend. Both frontends use port 3000 and both suites need 7007. If occupied, report the conflict and leave those processes alone.
 - CLI checks are one-shot. A usable browser run must reach the seeded table or bot after guest sign-in. The backend health endpoint alone cannot prove either.
 
 ## Doctor
@@ -60,4 +60,4 @@ One-shot commands exit on their own. Playwright owns its servers. On failure sto
 
 ## Helpers
 
-`./scripts/architecture/verify-agents.sh` checks the installed skill, map and instruction entry points without changing files. Run it after the frozen install and compilation. Use `/maintain-verification-skill` when commands, routes, selectors or architectural contracts change. Edit the source under `.apm/skills/verify-devex-kit` and regenerate with APM.
+`./scripts/architecture/verify-agents.sh` checks the installed skill, map and instruction entry points without changing files. Run it after the frozen install and compilation. After `yarn registry:build`, run `yarn registry:verify` to exercise the isolated consumer helper in `scripts/architecture/verify-registry-consumer.mjs`. Use `/maintain-verification-skill` when commands, routes, selectors or architectural contracts change. Edit the source under `.apm/skills/verify-devex-kit` and regenerate with APM.

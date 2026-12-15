@@ -17,7 +17,7 @@ yarn install
 yarn dev          # ui-kit dev app on :3000 and platform-bots backend on :7007
 yarn start:bots   # platform-bots frontend dev app (needs yarn start-backend)
 yarn architecture # package families, runtime dependencies, ESLint policy and regression tests
-yarn verify       # architecture, lint, prettier, tsc, build, unit tests, registry:build (no watch)
+yarn verify       # architecture, lint, prettier, tsc, build, unit tests, registry build and consumer check
 yarn test         # unit tests, one shot; yarn test:watch for Jest watch
 yarn test:e2e     # Playwright
 yarn registry:build && npx shadcn@latest add ./public/r/cicd-table.json   # see docs/registry.md

@@ -15,7 +15,7 @@ Open `http://localhost:3000/ui-kit/pipelines`, choose **Enter** and use the sear
 
 Preconditions: Chromium installed, ports 3000 and 7007 free, evidence directory initialized.
 
-- **Open and filter.** Run `record pipelines env CI=true yarn playwright test e2e-tests/ui-kit.spec.ts --trace on --output "$proof/pipelines"`. Inspect the trace before and after filling the search box with `infra`.
+- **Open and filter.** Run `record pipelines env CI=true PLAYWRIGHT_HTML_OPEN=never PLAYWRIGHT_HTML_OUTPUT_DIR="$proof/pipelines-report" yarn playwright test e2e-tests/ui-kit.spec.ts --trace on --output "$proof/pipelines"`. Inspect the trace before and after filling the search box with `infra`.
 - **Observe.** Expect `1 - 5 of 7` and `api / build-and-test` initially, then `infra / plan` and no API row. Check that startup produced no app warnings.
 
 ## Gotchas

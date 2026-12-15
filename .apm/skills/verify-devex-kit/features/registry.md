@@ -17,8 +17,8 @@ Preconditions: immutable install and the candidate registry manifest.
 
 - **Build.** Run `record registry yarn registry:build`. Inspect `public/r/cicd-table.json` and `public/r/pipelines-widget.json`. Require nonempty file content and the destinations in `registry.json`.
 - **Check imports.** Run `record imports node --test scripts/architecture/registry.test.mjs`. Expect the relative summary import to resolve to the copied component, with the table supplied through registryDependencies.
-- **Check a consumer when changing install paths.** In a disposable configured Backstage app run `npx shadcn@latest add @devex-kit/pipelines-widget` against the candidate registry. Inspect the added files under `src/components/devex-kit` and typecheck the app. Report the consumer path separately if the registry is unavailable.
+- **Check an isolated app.** Run `record consumer yarn registry:verify`. The repository's shadcn CLI installs `@devex-kit/pipelines-widget` from a loopback registry into a temporary Backstage app. Check the installed paths for both items and require the app to typecheck with the widget registered and no DevEx Kit package dependency.
 
 ## Gotchas
 
-- A registry build alone does not exercise installation. The CLI may access the network and modify the app. Never run the consumer step in a shared checkout. Keep generated files out of commits.
+- The isolated check uses the project's Yarn cache after an immutable install. Run the build first. The test creates and removes its own temporary project and server. It verifies installation and types. Use Playwright for the running page. Keep generated files out of commits.

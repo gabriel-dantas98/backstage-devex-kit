@@ -34,3 +34,7 @@ Consumer app, in `packages/app` (or wherever your `package.json` is):
 Files land in `src/components/devex-kit/*`. To install the widget, use `npx shadcn@latest add @devex-kit/pipelines-widget` with the registry URL configured above. It also installs the table block. Import `pipelinesWidget` from `pipelines-widget/pipelines-widget` and add it to your frontend plugin's extensions. Both the widget and `PipelinesSummary` retain the same import path.
 
 The registry copies the reusable sources from `plugins/ui-kit-react` and the Home extension from `plugins/ui-kit`. Its local `./pipelines-summary` import resolves directly to the copied block, so consumers do not need either DevEx Kit package.
+
+## Verify the installed widget
+
+Run `yarn install --immutable` followed by `yarn registry:build && yarn registry:verify`. The check serves the two built items on loopback, installs the widget through the project shadcn CLI using the configuration above, and typechecks a temporary Backstage app with the Home extension and both components. The app uses a separate dependency tree from the populated Yarn cache. The check removes its temporary project and closes the server on exit.
