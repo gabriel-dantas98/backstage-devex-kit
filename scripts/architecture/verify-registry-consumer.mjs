@@ -92,11 +92,12 @@ try {
     },
     include: ['src'],
   });
-  // Prune the copied lockfile to the consumer's dependencies, offline.
+  // Keep Yarn's metadata refresh for public pull requests. Only the temporary
+  // lockfile is pruned to the consumer's dependencies.
   copyFileSync('yarn.lock', join(cwd, 'yarn.lock'));
   write(
     '.yarnrc.yml',
-    'nodeLinker: node-modules\nenableScripts: false\nenableNetwork: false\n',
+    'nodeLinker: node-modules\nenableScripts: false\nnpmRegistryServer: "https://registry.npmjs.org/"\n',
   );
   mkdirSync(join(cwd, 'src'));
   const env = { ...process.env, YARN_ENABLE_IMMUTABLE_INSTALLS: 'false' };

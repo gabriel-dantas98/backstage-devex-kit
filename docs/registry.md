@@ -37,4 +37,4 @@ The registry copies the reusable sources from `plugins/ui-kit-react` and the Hom
 
 ## Verify the installed widget
 
-Run `yarn install --immutable` followed by `yarn registry:build && yarn registry:verify`. The check serves the two built items on loopback, installs the widget through the project shadcn CLI using the configuration above, and typechecks a temporary Backstage app with the Home extension and both components. The app uses a separate dependency tree from the populated Yarn cache. The check removes its temporary project and closes the server on exit.
+Run `yarn install --immutable` followed by `yarn registry:build && yarn registry:verify`. The check serves the two built items on loopback, installs the widget through the project shadcn CLI using the configuration above, and typechecks a temporary Backstage app with the Home extension and both components. The app uses a separate dependency tree from the populated Yarn cache. Yarn can still refresh package metadata from npm in hardened mode on public pull requests. The check removes its temporary project and closes the server on exit.
