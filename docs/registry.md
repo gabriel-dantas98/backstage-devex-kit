@@ -52,6 +52,10 @@ npx shadcn@latest add @devex-kit/code-editor
 
 Registry files use relative imports. For example, import `LogViewer` from `./components/devex-kit/observability/observability` relative to your `src` directory. The showcase snippets use the package entry point instead.
 
+## CSS imports in TypeScript 7
+
+TypeScript 7 checks side-effect imports such as `import './platform.css'`. Backstage apps with CSS asset declarations already cover these imports. For a custom host with no CSS declarations, enable `allowArbitraryExtensions` and generate a sibling `platform.d.css.ts` containing `export {};` for each installed stylesheet. The isolated consumer does this after reading each CSS file, so misspelled imports still fail.
+
 ## Verify the installed blocks
 
 Run `yarn install --immutable` followed by `yarn registry:build && yarn registry:verify`. The check serves 12 blocks on loopback. The project shadcn CLI installs the Home widget and the seven blocks in the first three commands, pulling in `cicd-table`, `status-filters`, `code-editor` and `markdown-view` transitively. It checks destination files and typechecks an isolated Backstage app without DevEx Kit packages. Yarn may refresh package metadata from npm in hardened mode on public pull requests. The check removes its temporary project and closes the server on exit.

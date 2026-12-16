@@ -43,6 +43,12 @@ The root Yarn resolutions apply to this checkout. Consuming Backstage apps resol
 
 Backstage's build and backend tools and node-gyp now use `tar` 8 directly. Forcing it into a caller that expects the version 7 stream API can break extraction. The repository's Yarn CLI stays pinned independently.
 
+### TypeScript toolchain
+
+The root compiler and registry consumer use TypeScript 7. The Home widget import check reads the native compiler's project snapshot through `typescript/unstable/sync`. Check this API on compiler updates.
+
+Yarn's `packageExtensions` in `.yarnrc.yml` supply the TypeScript 5.9 JavaScript API to Backstage's ESLint, maintenance and build modules. Their parsers and bundler checkers still consume that API. Revisit each extension when those modules upgrade. Check `yarn tsc --version`, lint, architecture, the registry consumer and both dev apps before removing one.
+
 ## Verification
 
 Run `yarn architecture` before review. The two GitHub Actions check runs are available on pull requests and merge groups.
