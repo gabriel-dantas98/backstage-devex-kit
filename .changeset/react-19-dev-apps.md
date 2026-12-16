@@ -5,4 +5,4 @@
 '@devex-kit/backstage-plugin-ui-kit': patch
 ---
 
-Allow matching React and React DOM 19 versions in the frontend plugins while retaining React 18 support. Initialize timer and drag refs explicitly for the React 19 types.
+Align React and React DOM versions in the frontend development apps. Initialize timer and drag refs explicitly and type tooltip accessibility attributes for React 19.

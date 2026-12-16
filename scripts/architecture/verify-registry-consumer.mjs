@@ -4,6 +4,7 @@ import { execFile } from 'node:child_process';
 import { once } from 'node:events';
 import {
   copyFileSync,
+  cpSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -130,6 +131,7 @@ try {
   });
   // Keep Yarn's metadata refresh for public pull requests. Only the temporary
   // lockfile is pruned to the consumer's dependencies.
+  cpSync('.yarn/patches', join(cwd, '.yarn/patches'), { recursive: true });
   copyFileSync('yarn.lock', join(cwd, 'yarn.lock'));
   write(
     '.yarnrc.yml',

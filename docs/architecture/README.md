@@ -57,3 +57,9 @@ Keep the package ESLint config wired to `scripts/architecture/eslint.cjs`. Exten
 The [verify-devex-kit skill](../../.apm/skills/verify-devex-kit/SKILL.md) pairs the automated checks with a review of the actual consumers and a [feature map](../../.apm/skills/verify-devex-kit/features/README.md). Start there before handing off a change. The map covers package ownership, agent instructions, registry delivery and both development apps.
 
 Edit the source under `.apm/skills/verify-devex-kit`. APM deploys it to `.agents/skills` and `.claude/skills`. Cursor's project skill links to the same source. After installing and compiling, run `./scripts/architecture/verify-agents.sh` to verify the three entry points. The APM workflow runs this check on every pull request to main. Use pstack's `/maintain-verification-skill` when behavior or entry points change.
+
+## React 19 migration
+
+Keep React, React DOM and their type packages on matching majors. The local Yarn patch for the copy of react-markdown 8 under Backstage core components imports JSX types from React explicitly. Remove it once the upstream dependency no longer uses the global JSX namespace. The registry check copies the same patch into its temporary consumer.
+
+The Backstage dev apps still load Material UI v4, which calls the removed React DOM findDOMNode API during guest sign-in. Track [Backstage issue 28080](https://github.com/backstage/backstage/issues/28080). Keep this migration out of production until sign-in, catalog navigation, theme changes, and the Platform Bots journeys pass in a real browser without DOM shims.
