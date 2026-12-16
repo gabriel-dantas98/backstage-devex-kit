@@ -1,7 +1,14 @@
 import { useEffect, useState } from 'react';
 import { discoveryApiRef, useApi } from '@backstage/frontend-plugin-api';
 import { Flex, Text } from '@backstage/ui';
-import { Chart,DataTable,GenerativeUi,MarkdownView,MediaView,Stat } from '@devex-kit/backstage-plugin-ui-kit-react';
+import {
+  Chart,
+  DataTable,
+  GenerativeUi,
+  MarkdownView,
+  MediaView,
+  Stat,
+} from '@devex-kit/backstage-plugin-ui-kit-react';
 import { showcaseCard, showcaseSpec } from './example';
 
 const markdown = [

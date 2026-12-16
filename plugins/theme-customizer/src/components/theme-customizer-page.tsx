@@ -1,4 +1,13 @@
-import {clearStoredTheme,readStoredTheme,watchThemeBootUser,writeStoredTheme,THEME_BUCKET,THEME_KEY,type ThemeStorage,type ThemeStorageSnapshot} from '../storage';
+import {
+  clearStoredTheme,
+  readStoredTheme,
+  watchThemeBootUser,
+  writeStoredTheme,
+  THEME_BUCKET,
+  THEME_KEY,
+  type ThemeStorage,
+  type ThemeStorageSnapshot,
+} from '../storage';
 import {
   useEffect,
   useMemo,

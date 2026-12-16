@@ -63,14 +63,12 @@ const paletteDeclarations = (palette: Palette): string => {
   const raised = mixHex(palette.surface, palette.background, 0.4);
   // @backstage/ui@0.20 primary Button still paints from the solid tokens.
   const legacySolid = [
-    /* eslint-disable @backstage/no-deprecated-bui-tokens */
     `--bui-bg-solid: ${palette.accent};`,
     `--bui-bg-solid-hover: ${accentHover};`,
     `--bui-bg-solid-pressed: ${accentHover};`,
     `--bui-bg-solid-disabled: ${accentDisabled};`,
     `--bui-fg-solid: ${accentFg};`,
     `--bui-fg-solid-disabled: ${mixHex(accentFg, palette.accent, 0.45)};`,
-    /* eslint-enable @backstage/no-deprecated-bui-tokens */
   ];
   const lines = [
     `--bui-accent-bg: ${palette.accent};`,

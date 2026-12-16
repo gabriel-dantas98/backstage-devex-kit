@@ -1,8 +1,8 @@
 # @devex-kit/backstage-plugin-ui-kit
 
-Frontend plugin for the pipelines page and Home widget. Add it to your Backstage app's dependencies for feature discovery or use the default export with `createApp`.
+Frontend plugin for the developer hub, UI Showcase, pipelines page and Home widget. Add it to your Backstage app's dependencies for feature discovery or use the default export with `createApp`.
 
-Start the dev app with `yarn dev` at the repository root, sign in as a guest and visit `/ui-kit/pipelines`.
+Start the dev app with `yarn dev` at the repository root, sign in as a guest and visit `/ui-kit/service`. Use `?view=logs` to share a panel or `/ui-kit/showcase?example=trace` to share an example. Local draft content stays out of URLs and resets on page exit.
 
 `BotAvatarArt` lives in `@devex-kit/backstage-plugin-ui-kit-react` (role `web-library`) so other frontend plugins can import it. This package re-exports it. Regenerate with `yarn avatars:generate`.
 
@@ -65,15 +65,19 @@ empty data source. Omitting `runs` loads demo data.
 
 The bundled page uses the optional `bots` route. Register both plugins in the
 host app and call `bind(uiKit.externalRoutes, { bots: platformBots.routes.root })`
-in `createApp`'s `bindRoutes` callback, as shown in [the dev app](dev/index.tsx).
+in `createApp`'s `bindRoutes` callback, as shown in [the integrated dev app](../theme-customizer/dev/index.tsx).
 The page targets `deploy-bot` and sends a `BotDraft` through navigation state.
 Review and edit the draft before sending. Never include secrets or raw logs
 in `evidence`. Browser history state is not a secret store.
 For use inside another plugin, import blocks and types from [UI Kit React](../ui-kit-react/README.md). The original component exports remain available to existing applications. See the [registry guide](../../docs/registry.md) to copy the blocks into your own application.
-| route               | block                                                    |
-| ------------------- | -------------------------------------------------------- |
-| `/ui-kit/pipelines` | CI/CD table                                              |
-| `/ui-kit/rich`      | Markdown, media, stat, data table, chart, declarative UI |
+
+| route               | block                                                          |
+| ------------------- | -------------------------------------------------------------- |
+| `/ui-kit/service`   | Service overview, delivery, incident investigation and catalog |
+| `/ui-kit/showcase`  | Searchable component previews and TSX                          |
+| `/ui-kit/theme`     | Theme controls                                                 |
+| `/ui-kit/pipelines` | CI/CD table                                                    |
+| `/ui-kit/rich`      | Markdown, media, stat, data table, chart, declarative UI       |
 
 ## Blocks
 

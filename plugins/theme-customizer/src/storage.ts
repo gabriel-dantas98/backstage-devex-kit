@@ -1,5 +1,11 @@
-import { applyThemeDocument, clearThemeDocument } from '@devex-kit/backstage-plugin-ui-kit-react';
-import { cloneTheme, themeSchema } from '@devex-kit/backstage-plugin-ui-kit-react';
+import {
+  applyThemeDocument,
+  clearThemeDocument,
+} from '@devex-kit/backstage-plugin-ui-kit-react';
+import {
+  cloneTheme,
+  themeSchema,
+} from '@devex-kit/backstage-plugin-ui-kit-react';
 import type { ThemePreferences } from '@devex-kit/backstage-plugin-ui-kit-react';
 
 export const THEME_BUCKET = 'theme-customizer';

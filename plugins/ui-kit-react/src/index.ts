@@ -90,7 +90,8 @@ export {
   tryParseThemeInput,
 } from './theme/codec';
 export {
-  THEME_STYLE_ID,applyThemeDocument,
+  THEME_STYLE_ID,
+  applyThemeDocument,
   clearThemeDocument,
   holdThemePreview,
   isThemePreviewHeld,
@@ -118,3 +119,11 @@ export type {
   RadiusScale,
   ThemePreferences,
 } from './theme/types';
+export * from './blocks/platform/platform';
+export * from './blocks/changes/changes';
+export * from './blocks/code-editor/code-editor';
+export * from './blocks/observability/observability';
+export * from './blocks/topology/topology';
+export * from './blocks/trace/trace';
+export * from './blocks/quality/quality';
+export * from './blocks/scaffold/scaffold';

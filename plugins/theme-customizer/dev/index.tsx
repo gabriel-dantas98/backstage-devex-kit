@@ -10,7 +10,10 @@ import plugin from '../src';
 import '@backstage/ui/css/styles.css';
 
 const app = createApp({
-  features: [plugin, uiKitPlugin, homePlugin, authPlugin,bots],bindRoutes({bind}){bind(uiKitPlugin.externalRoutes,{bots:bots.routes.root})},
+  features: [plugin, uiKitPlugin, homePlugin, authPlugin, bots],
+  bindRoutes({ bind }) {
+    bind(uiKitPlugin.externalRoutes, { bots: bots.routes.root });
+  },
 });
 
 const container = document.getElementById('root');

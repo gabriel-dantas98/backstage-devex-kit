@@ -100,13 +100,7 @@ export const MarkdownView = ({ markdown }: MarkdownViewProps) => {
           input: ({ type, checked }) =>
             type === 'checkbox' ? <TaskBox checked={Boolean(checked)} /> : null,
           table: ({ children }) => (
-            <div
-              className="dk-table-scroll"
-              // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-              tabIndex={0}
-              role="region"
-              aria-label="Table"
-            >
+            <div className="dk-table-scroll" role="region" aria-label="Table">
               <table>{children}</table>
             </div>
           ),

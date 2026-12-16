@@ -1,6 +1,12 @@
-import { applyThemeDocument, THEME_STYLE_ID } from '@devex-kit/backstage-plugin-ui-kit-react';
+import {
+  applyThemeDocument,
+  THEME_STYLE_ID,
+} from '@devex-kit/backstage-plugin-ui-kit-react';
 import { cloneTheme } from '@devex-kit/backstage-plugin-ui-kit-react';
-import { DEFAULT_THEME, PRESETS } from '@devex-kit/backstage-plugin-ui-kit-react';
+import {
+  DEFAULT_THEME,
+  PRESETS,
+} from '@devex-kit/backstage-plugin-ui-kit-react';
 import {
   GUEST_THEME_USER,
   installThemeBoot,

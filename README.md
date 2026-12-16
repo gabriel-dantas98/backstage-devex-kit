@@ -4,12 +4,24 @@ Plugin pack **for Backstage**. Not affiliated with or endorsed by the Backstage 
 
 | package                                                               | role                                                                                            |
 | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `@devex-kit/backstage-plugin-ui-kit`                                  | Pipelines page and Home widget for Backstage apps                                               |
+| `@devex-kit/backstage-plugin-ui-kit`                                  | Developer hub, UI Showcase, pipelines and Home widget                                           |
 | `@devex-kit/backstage-plugin-ui-kit-react`                            | Shared blocks on `@backstage/ui` for plugin authors and the [shadcn registry](docs/registry.md) |
-| `@devex-kit/backstage-plugin-theme-customizer` | Per-user theme controls backed by StorageApi |
+| `@devex-kit/backstage-plugin-theme-customizer`                        | Per-user theme controls backed by StorageApi                                                    |
 | `@devex-kit/backstage-plugin-platform-bots` (+ `-backend`, `-common`) | Platform Bots workspace: sidebar, chat, activity stream, bot info. Dev data is in-memory.       |
 
 See [Plugin architecture](docs/architecture/README.md) for package boundaries and the Backstage and Qeta references.
+
+## Explore the developer experience
+
+[Watch the desktop and mobile walkthrough](docs/media/developer-hub.mp4) · 1 min 58 s · Portuguese captions
+
+Run `yarn dev` and choose **Enter** to sign in as a guest. These examples use local fixtures. You can explore the complete workflow without cloud credentials or a cluster.
+
+- [Developer hub](http://localhost:3000/ui-kit/service) opens a latency incident for `payments-api`. Choose **Inspect logs**, search for `504`, expand the timeout and choose **Open trace**. Compare the rollout, PR and test results before drafting a handoff.
+- [Service catalog](http://localhost:3000/ui-kit/service?view=catalog) shows six services with health and owner filters. Choose **New service** to download a catalog entry and an illustrative infrastructure request. Nothing is provisioned.
+- [UI Showcase](http://localhost:3000/ui-kit/showcase) contains 22 interactive examples with copyable TSX. Try the [icon pack](http://localhost:3000/ui-kit/showcase?example=icons), [diff viewer](http://localhost:3000/ui-kit/showcase?example=diff) or [YAML editor](http://localhost:3000/ui-kit/showcase?example=editor).
+
+See the [developer jobs map](docs/developer-jobs.md) for the decisions each example supports and the integration gaps. Use [UI Kit React](plugins/ui-kit-react/README.md) inside another plugin or [copy a block](docs/registry.md) through the registry.
 
 ## Develop
 
@@ -38,9 +50,10 @@ Choose **Failed** and **Investigate**. Review the draft in Deploy, send it and o
 `investigacao.md`. The demo uses local fixtures and in-memory messages shared between
 guests. Use sample data only. Restarting the backend clears the conversation.
 
-See [building another status view](plugins/ui-kit/README.md) for the reusable
+See [building another status view](plugins/ui-kit/README.md#build-another-status-view) for the reusable
 engine and optional route binding. The standalone bots app still works at
 `/platform-bots`. Both frontends use port 3000, so run only one dev app at a time.
+
 ## Local Kubernetes (k3d + kagent)
 
 `yarn dev:cluster up` downloads pinned binaries into `.dev-cluster/bin` (gitignored), creates a one-node k3d cluster, and installs kagent. `yarn dev:cluster status` prints pods, harnesses, and agents. `yarn dev:cluster down` deletes the cluster and the local kubeconfig.

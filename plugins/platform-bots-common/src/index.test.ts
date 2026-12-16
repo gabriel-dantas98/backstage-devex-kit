@@ -42,7 +42,7 @@ describe('platform-bots-common', () => {
     expect(isBotAvatarPresetId('datadog')).toBe(false);
     expect(isBotAvatarPresetId('kube')).toBe(false);
     expect(BOT_AVATAR_PRESET_IDS).toHaveLength(21);
-});
+  });
   it('classifies kagent 1.0 parts without a kind field', () => {
     expect(classifyPart({ text: 'olá' })).toEqual({
       content: 'text',

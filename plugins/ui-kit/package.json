@@ -33,6 +33,7 @@
   "dependencies": {
     "@backstage/frontend-plugin-api": "^1.0.0",
     "@backstage/plugin-home-react": "^0.1.44",
+    "@backstage/ui": "^0.20.0",
     "@devex-kit/backstage-plugin-platform-bots-common": "workspace:^",
     "@devex-kit/backstage-plugin-ui-kit-react": "workspace:^"
   },
@@ -46,7 +47,6 @@
     "@backstage/frontend-defaults": "^0.5.8",
     "@backstage/plugin-auth": "^0.1.14",
     "@backstage/plugin-home": "^0.9.12",
-    "@backstage/ui": "^0.20.0",
     "@devex-kit/backstage-plugin-platform-bots": "workspace:^",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^6.0.0",

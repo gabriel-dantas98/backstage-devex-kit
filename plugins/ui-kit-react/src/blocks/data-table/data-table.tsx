@@ -32,8 +32,6 @@ export const DataTable = ({ columns, rows, caption }: DataTableProps) => {
   return (
     <div
       className="dk-data-table"
-      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-      tabIndex={0}
       role="region"
       aria-label={caption ?? 'Table'}
     >

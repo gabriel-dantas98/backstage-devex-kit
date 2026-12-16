@@ -144,3 +144,16 @@
     transition: none;
   }
 }
+
+.devex-theme-layout[class],
+.devex-theme-contrast[class] {
+  flex-wrap: wrap;
+}
+.devex-theme-layout > * {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+.devex-theme-layout .devex-preview {
+  grid-template-columns: min(34%, 7.5rem) minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}

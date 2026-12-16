@@ -168,8 +168,6 @@ export const Chart = ({ kind, title, summary, series, points }: ChartProps) => {
       </div>
       <div
         className="dk-table-scroll"
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-        tabIndex={0}
         role="region"
         aria-label={title ?? 'Chart data'}
       >

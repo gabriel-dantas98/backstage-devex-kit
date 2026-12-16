@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 
-const scopes = ['.pb-root', '.pb-create-dialog', '.dx-pipelines'];
+const scopes = ['.pb-root', '.pb-create-dialog', '.dx-pipelines', '.hub-shell'];
 
 /** Fail the test on serious or critical axe violations inside plugin content. */
 export async function expectNoSeriousA11yViolations(page: Page) {

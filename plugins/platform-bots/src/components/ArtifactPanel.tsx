@@ -3,7 +3,10 @@ import type {
   ArtifactKind,
   ChatArtifact,
 } from '@devex-kit/backstage-plugin-platform-bots-common';
-import { MarkdownView, MediaView } from '@devex-kit/backstage-plugin-ui-kit-react';
+import {
+  MarkdownView,
+  MediaView,
+} from '@devex-kit/backstage-plugin-ui-kit-react';
 import { IconClose } from './icons';
 import { resolveMediaUrl } from './parts/media-url';
 import { useDrawerFocus } from './useDrawerFocus';

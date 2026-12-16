@@ -36,13 +36,49 @@ for (const name of [
   dependencies[name] = versions[name];
 }
 
-// Serve only the two built items on an OS-assigned loopback port.
+// Request only the end-user blocks. Their dependencies must arrive through
+// registryDependencies, including scaffold → code-editor → markdown-view.
+const blocks = [
+  'pipelines-widget',
+  'platform',
+  'changes',
+  'observability',
+  'topology',
+  'trace',
+  'quality',
+  'scaffold',
+];
+const transitive = [
+  'cicd-table',
+  'status-filters',
+  'code-editor',
+  'markdown-view',
+];
+const files = new Map();
 const items = new Map(
-  ['cicd-table', 'pipelines-widget'].map(name => {
+  [...blocks, ...transitive].map(name => {
     const path = `/r/${name}.json`;
     const item = read(`public${path}`);
-    for (const { target } of JSON.parse(item).files) {
+    const block = JSON.parse(item);
+    // The table also bundles the status files. A single combined install could
+    // otherwise mask a missing dependency for either standalone block.
+    if (name === 'platform' || name === 'observability') {
+      assert(
+        block.registryDependencies?.includes('@devex-kit/status-filters'),
+        `${name} must declare status-filters`,
+      );
+    }
+    for (const { target, content } of block.files) {
       assert.match(target, /^~\/src\/components\/devex-kit\/[\w-]+\/[\w.-]+$/);
+      assert(content.trim(), `Empty built registry file ${target}`);
+      if (files.has(target)) {
+        assert.equal(
+          content,
+          files.get(target),
+          `Conflicting registry files for ${target}`,
+        );
+      }
+      files.set(target, content);
     }
     return [path, item];
   }),
@@ -105,19 +141,17 @@ try {
   await run('yarn', [
     'shadcn',
     'add',
-    '@devex-kit/pipelines-widget',
+    ...blocks.map(name => `@devex-kit/${name}`),
     '--yes',
     '--cwd',
     cwd,
   ]);
   assert.doesNotMatch(read(join(cwd, 'package.json')), /@devex-kit\//);
-  for (const item of items.values()) {
-    for (const { target } of JSON.parse(item).files) {
-      const content = read(join(cwd, target.slice(2)));
-      assert(content.trim(), `Empty registry file ${target}`);
-      assert.doesNotMatch(content, /@devex-kit\//);
-      console.log(`Installed ${target}`);
-    }
+  for (const target of files.keys()) {
+    const content = read(join(cwd, target.slice(2)));
+    assert(content.trim(), `Empty registry file ${target}`);
+    assert.doesNotMatch(content, /@devex-kit\//);
+    console.log(`Installed ${target}`);
   }
   write(
     'src/index.tsx',
@@ -127,10 +161,36 @@ try {
     import home from '@backstage/plugin-home/alpha';
     import { pipelinesWidget, PipelinesSummary } from './components/devex-kit/pipelines-widget/pipelines-widget';
     import { CicdTable } from './components/devex-kit/cicd-table/cicd-table';
+    import { ServiceGrid, IconGallery, PlatformElements } from './components/devex-kit/platform/platform';
+    import { PullRequestPreview, DiffViewer, samplePullRequest } from './components/devex-kit/changes/changes';
+    import { LogViewer, MetricsChart } from './components/devex-kit/observability/observability';
+    import { Topology, serviceGraph } from './components/devex-kit/topology/topology';
+    import { TraceWaterfall } from './components/devex-kit/trace/trace';
+    import { QualityReport } from './components/devex-kit/quality/quality';
+    import { TextEditor, YamlViewer } from './components/devex-kit/code-editor/code-editor';
+    import { ServiceScaffold } from './components/devex-kit/scaffold/scaffold';
 
     const plugin = createFrontendPlugin({ pluginId: 'consumer', extensions: [pipelinesWidget] });
     export const app = createApp({ features: [home, plugin] });
-    export const preview = <><CicdTable runs={[]} /><PipelinesSummary runs={[]} /></>;
+    export const preview = (
+      <>
+        <CicdTable runs={[]} />
+        <PipelinesSummary runs={[]} />
+        <ServiceGrid />
+        <IconGallery />
+        <PlatformElements />
+        <PullRequestPreview pullRequest={samplePullRequest} />
+        <DiffViewer files={samplePullRequest.files} />
+        <LogViewer />
+        <MetricsChart />
+        <Topology graph={serviceGraph} />
+        <TraceWaterfall />
+        <QualityReport />
+        <TextEditor language="markdown" />
+        <YamlViewer value="kind: Component" />
+        <ServiceScaffold />
+      </>
+    );
   `,
   );
   await run('yarn', ['tsc', '--noEmit'], { cwd });

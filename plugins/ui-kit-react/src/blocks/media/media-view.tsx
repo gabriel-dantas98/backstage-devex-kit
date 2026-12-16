@@ -49,10 +49,10 @@ export const MediaView = ({
   if (isVideo(mediaType)) {
     return (
       <div className="dk-media" data-testid="media-video">
-        {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
-        <video controls playsInline preload="metadata" aria-label={alt}>
-          <source src={safe} type={mediaType} />
-          {captionSrc && captions ? (
+        {captionSrc && captions ? (
+          <video controls playsInline preload="metadata" aria-label={alt}>
+            <source src={safe} type={mediaType} />
+
             <track
               kind="captions"
               src={captionSrc}
@@ -60,8 +60,12 @@ export const MediaView = ({
               label={captions.label}
               default
             />
-          ) : null}
-        </video>
+          </video>
+        ) : (
+          <video muted controls playsInline preload="metadata" aria-label={alt}>
+            <source src={safe} type={mediaType} />
+          </video>
+        )}
         {onOpen ? (
           <Button variant="tertiary" size="small" onPress={onOpen}>
             {openLabel}

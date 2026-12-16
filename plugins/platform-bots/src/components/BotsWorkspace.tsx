@@ -40,10 +40,12 @@ const mergeMessages = (base: ChatMessage[], extra: ChatMessage[]) => {
 
 export const BotsWorkspace = ({
   client,
-  kagent,initialDraft,
+  kagent,
+  initialDraft,
 }: {
   client: PlatformBotsApi;
-  kagent?: KagentClusterStatus;initialDraft?: BotDraft;
+  kagent?: KagentClusterStatus;
+  initialDraft?: BotDraft;
 }) => {
   const [showBots, setShowBots] = useState(false);
   const [draft, setDraft] = useState(initialDraft);
@@ -232,7 +234,7 @@ export const BotsWorkspace = ({
         attachments,
         action,
       });
-      setDraft(current => current?.botId===botId ? undefined:current);
+      setDraft(current => (current?.botId === botId ? undefined : current));
       const merged = mergeMessages(threads.current.get(botId) ?? [], [
         sent.userMessage,
         sent.botMessage,

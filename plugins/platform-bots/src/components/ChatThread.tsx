@@ -188,8 +188,6 @@ export const ChatThread = ({
       <div
         className="pb-log"
         data-testid="chat-log"
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-        tabIndex={0}
         aria-label="Histórico da conversa"
         role="log"
         aria-live="polite"

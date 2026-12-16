@@ -34,7 +34,7 @@ export const ThemeShowcase = () => {
         Building blocks used by the theme customizer. Edits preview live and are
         not saved. <Link href="/theme-customizer">Open the customizer</Link>
       </Text>
-      <Flex gap="6" align="start">
+      <Flex className="devex-theme-layout" gap="6" align="start">
         <Flex direction="column" gap="4">
           <ColorSwatchPicker
             label="Accent"
@@ -58,7 +58,7 @@ export const ThemeShowcase = () => {
             fontId={theme.fontId}
             radius={theme.radius}
           />
-          <Flex gap="2">
+          <Flex className="devex-theme-contrast" gap="2">
             {contrastPairs(theme.light).map(pair => (
               <ContrastBadge key={pair.id} pair={pair} />
             ))}

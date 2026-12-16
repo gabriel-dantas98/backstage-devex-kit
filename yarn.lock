@@ -3529,6 +3529,7 @@ __metadata:
     react-router-dom: "npm:^6.30.2"
     recharts: "npm:3.11.3"
     remark-gfm: "npm:4.0.1"
+    yaml: "npm:^2.9.0"
     zod: "npm:4.6.7"
   peerDependencies:
     react: ^18.0.2

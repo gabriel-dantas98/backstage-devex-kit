@@ -1,4 +1,4 @@
-import { pipelineHealth } from "../cicd-table/pipelines";
+import { pipelineHealth } from '../cicd-table/pipelines';
 import { Flex, Text } from '@backstage/ui';
 import {
   StatusBadge,

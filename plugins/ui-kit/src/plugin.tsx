@@ -1,4 +1,9 @@
-import {ThemeShowcase} from '@devex-kit/backstage-plugin-ui-kit-react';
+import { Gallery } from './blocks/showcase/gallery';
+import { ServicePage } from './blocks/showcase/service';
+import {
+  ThemeShowcase,
+  PlatformIcon,
+} from '@devex-kit/backstage-plugin-ui-kit-react';
 import {
   createFrontendPlugin,
   createExternalRouteRef,
@@ -9,10 +14,62 @@ import {
 } from '@backstage/frontend-plugin-api';
 import type { BotDraft } from '@devex-kit/backstage-plugin-platform-bots-common';
 import { pipelinesWidget } from './extensions/pipelinesWidget';
-import { CicdTable, type PipelineRun } from '@devex-kit/backstage-plugin-ui-kit-react';
+import {
+  CicdTable,
+  type PipelineRun,
+} from '@devex-kit/backstage-plugin-ui-kit-react';
 
 const root = createRouteRef();
+const service = createRouteRef();
+const showcase = createRouteRef();
 const bots = createExternalRouteRef();
+
+const Workspace = ({ gallery = false }: { gallery?: boolean }) => {
+  const route = useRouteRef(bots);
+  const openService = useRouteRef(service);
+  const openShowcase = useRouteRef(showcase);
+  const navigate = useAppNavigate();
+  const investigate = (text: string) => {
+    if (!route) return;
+    const botDraft: BotDraft = { botId: 'deploy-bot', text };
+    navigate(route(), { state: { botDraft } });
+  };
+  if (gallery)
+    return (
+      <Gallery
+        onOpen={openService ? () => navigate(openService()) : undefined}
+      />
+    );
+  return (
+    <ServicePage
+      onExplore={openShowcase ? () => navigate(openShowcase()) : undefined}
+      onInvestigate={route ? investigate : undefined}
+    />
+  );
+};
+
+const servicePage = PageBlueprint.make({
+  name: 'service',
+  params: {
+    path: '/ui-kit/service',
+    title: 'Developer hub',
+    routeRef: service,
+    icon: <PlatformIcon name="layers" size={20} />,
+    noHeader: true,
+    loader: async () => <Workspace />,
+  },
+});
+const showcasePage = PageBlueprint.make({
+  name: 'showcase',
+  params: {
+    path: '/ui-kit/showcase',
+    title: 'UI Showcase',
+    routeRef: showcase,
+    icon: <PlatformIcon name="grid" size={20} />,
+    noHeader: true,
+    loader: async () => <Workspace gallery />,
+  },
+});
 
 const PipelinesPage = () => {
   const route = useRouteRef(bots);
@@ -91,7 +148,14 @@ const richPage = PageBlueprint.make({
 
 export const uiKitPlugin = createFrontendPlugin({
   pluginId: 'ui-kit',
-  routes: { root },
+  routes: { root, service, showcase },
   externalRoutes: { bots },
-  extensions: [pipelinesPage, richPage, themeShowcasePage, pipelinesWidget],
+  extensions: [
+    servicePage,
+    showcasePage,
+    pipelinesPage,
+    richPage,
+    themeShowcasePage,
+    pipelinesWidget,
+  ],
 });
