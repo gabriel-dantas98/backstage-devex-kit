@@ -52,6 +52,8 @@ Run `yarn architecture` before review. The two GitHub Actions check runs are ava
 
 Keep the package ESLint config wired to `scripts/architecture/eslint.cjs`. Extend the positive and negative tests alongside policy changes. The checks cover mechanical constraints. Reviewers still decide whether an API belongs in a library and whether an extension works in a consuming app.
 
+`yarn lint:all` and the architecture check use ESLint 10. The root `eslint.config.cjs` converts each workspace's `.eslintrc.js` to flat config with `FlatCompat` and adapts legacy plugin APIs. The CLI still runs its own ESLint 8 for `yarn lint` (changed packages) and package-level lint commands. Both paths share the Backstage factory and role-specific restrictions. Remove the adapters when the CLI provides a native flat config.
+
 ## Agent verification
 
 The [verify-devex-kit skill](../../.apm/skills/verify-devex-kit/SKILL.md) pairs the automated checks with a review of the actual consumers and a [feature map](../../.apm/skills/verify-devex-kit/features/README.md). Start there before handing off a change. The map covers package ownership, agent instructions, registry delivery and both development apps.

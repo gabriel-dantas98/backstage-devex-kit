@@ -35,7 +35,7 @@ test('rejects overrides, target exemptions and ignored source files', async () =
     const errors = await checkSource(eslint, file, valid);
     assert.ok(errors.some(error => error.includes(rule)));
   }
-  const ignored = new ESLint({ overrideConfig: { ignorePatterns: [file] } });
+  const ignored = new ESLint({ overrideConfig: { ignores: [file] } });
   assert.match((await checkSource(ignored, file, valid)).join(), /ignored/);
 });
 
@@ -49,4 +49,22 @@ test('a library cannot register a plugin', async () => {
     errors.some(error => error.includes('no-restricted-imports')),
     errors.join('\n'),
   );
+});
+
+test('flat config keeps the inline guard scoped to plugin source', async () => {
+  const eslint = new ESLint();
+  const src = await eslint.calculateConfigForFile(
+    'plugins/platform-bots/src/index.tsx',
+  );
+  const dev = await eslint.calculateConfigForFile(
+    'plugins/platform-bots/dev/index.tsx',
+  );
+  assert.equal(src.linterOptions.noInlineConfig, true);
+  assert.ok(!dev.linterOptions.noInlineConfig);
+
+  const weakened = new ESLint({
+    overrideConfig: { linterOptions: { noInlineConfig: false } },
+  });
+  const errors = await checkSource(weakened, file, valid);
+  assert.ok(errors.includes('Enable noInlineConfig in src'));
 });
