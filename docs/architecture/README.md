@@ -30,6 +30,19 @@ The [integrated app](../../plugins/theme-customizer/dev/index.tsx) registers nav
 
 The [UI Kit backend](../../plugins/ui-kit-backend/README.md) authenticates users and restricts reads to configured resources. The frontend consumes typed responses defined in `ui-kit-common` via Backstage discovery and fetch APIs. A catalog annotation associates an entity with a configuration ID. The backend checks access independently for every request. Credentials and provider queries stay on the server.
 
+## 004 · Dependency resolutions
+
+The root Yarn resolutions apply to this checkout. Consuming Backstage apps resolve their own dependencies. Revisit each override when its parent changes. Use `yarn why <package>` to check every resolved copy and repeat the relevant smoke tests.
+
+| Parent and dependency                                                | Reason and removal check                                                                                                                                                                                                                      |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sockjs/websocket-driver`                                            | SockJS 0.3.24 still requests 0.7.x. Use 0.8.3 for the development servers until the parent allows a fixed version. Check the WebSocket handshake and message delivery.                                                                        |
+| `refractor/prismjs`                                                  | Refractor 3.6 pins Prism 1.27.x. Check highlighting in the code viewer when the parent accepts Prism 1.30 or later.                                                                                                                           |
+| `css-select/css-what`                                                | CSS Select 4 uses the older selector parser in CLI error rendering. Verify selectors and formatted errors before removing the 8.1.0 override.                                                                                                 |
+| `@backstage/cli-defaults/@backstage/cli-module-package-manager-yarn` | Keep the previous 0.1.5 module while 0.1.6 pulls in Yarn Core with `tar` 7. The optional `backstage-cli pm verify-patches` command still requires its Yarn peers. Remove this pin when the module's Yarn dependencies support a fixed parser. |
+
+Backstage's build and backend tools and node-gyp now use `tar` 8 directly. Forcing it into a caller that expects the version 7 stream API can break extraction. The repository's Yarn CLI stays pinned independently.
+
 ## Verification
 
 Run `yarn architecture` before review. The two GitHub Actions check runs are available on pull requests and merge groups.

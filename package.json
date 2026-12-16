@@ -44,8 +44,8 @@
   ],
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@backstage/cli": "^0.36.8",
-    "@backstage/cli-defaults": "^0.1.8",
+    "@backstage/cli": "^0.37.0",
+    "@backstage/cli-defaults": "^0.1.9",
     "@changesets/cli": "^3.2.0",
     "@jest/environment-jsdom-abstract": "^30.5.0",
     "@playwright/test": "^1.66.0",
@@ -60,7 +60,11 @@
   },
   "resolutions": {
     "@types/react": "^18",
-    "@types/react-dom": "^18"
+    "@types/react-dom": "^18",
+    "sockjs/websocket-driver": "0.8.3",
+    "refractor/prismjs": "1.30.0",
+    "@backstage/cli-defaults/@backstage/cli-module-package-manager-yarn": "0.1.5",
+    "css-select/css-what": "8.1.0"
   },
   "prettier": "@backstage/cli/config/prettier",
   "packageManager": "yarn@4.18.1",
