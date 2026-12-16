@@ -24,6 +24,12 @@ Use `ui-kit-react` for reusable blocks. Keep the page, Home widget registration 
 
 The [registry](../../registry.json) copies the same block sources. For the Home widget the registry places the summary implementation next to the extension, in place of the package's relative re-export. This keeps the copied files independent of DevEx Kit packages.
 
+## 003 · Portal composition and service data
+
+The [integrated app](../../plugins/theme-customizer/dev/index.tsx) registers navigation, Home and Catalog overrides. The host owns the plugin instances. The UI Kit consumes Catalog React APIs and retains the entity route, tabs, inspection dialog and favorites. Hosts can keep their existing Scaffolder at `/create` by omitting the starter pages.
+
+The [UI Kit backend](../../plugins/ui-kit-backend/README.md) authenticates users and restricts reads to configured resources. The frontend consumes typed responses defined in `ui-kit-common` via Backstage discovery and fetch APIs. A catalog annotation associates an entity with a configuration ID. The backend checks access independently for every request. Credentials and provider queries stay on the server.
+
 ## Verification
 
 Run `yarn architecture` before review. The two GitHub Actions check runs are available on pull requests and merge groups.

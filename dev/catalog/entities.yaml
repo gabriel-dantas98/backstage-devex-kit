@@ -1,0 +1,325 @@
+# Sample ownership and dependencies for the local Backstage catalog.
+# The repository link on backstage-devex-kit points to the actual project.
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: team-payments
+  title: Payments
+  description: Owns card authorization, retries and settlement events.
+spec:
+  type: team
+  profile:
+    displayName: Payments
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: team-platform
+  title: Platform
+  description: Operates ingress and maintains the developer portal.
+spec:
+  type: team
+  profile:
+    displayName: Platform
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: team-data
+  title: Data
+  description: Transforms purchase events into analytics datasets.
+spec:
+  type: team
+  profile:
+    displayName: Data
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: team-security
+  title: Security
+  description: Maintains customer and workload identity.
+spec:
+  type: team
+  profile:
+    displayName: Security
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: team-commerce
+  title: Commerce
+  description: Owns the checkout journey from cart to order confirmation.
+spec:
+  type: team
+  profile:
+    displayName: Commerce
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: team-search
+  title: Search
+  description: Maintains product discovery and search relevance.
+spec:
+  type: team
+  profile:
+    displayName: Search
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: storefront
+  title: Storefront
+  description: Handles product discovery, authenticated checkout and order history.
+spec:
+  owner: team-commerce
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: developer-experience
+  title: Developer experience
+  description: Helps engineers find service owners, investigate incidents and review changes.
+spec:
+  owner: team-platform
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: payments-api
+  description: Authorizes cards and routes payment retries.
+  tags: [java, spring-boot, kubernetes, tier-1]
+  annotations:
+    devex-kit.io/demo: payments-api
+spec:
+  type: service
+  owner: team-payments
+  lifecycle: production
+  system: storefront
+  providesApis: [payment-authorization]
+  consumesApis: [session-validation]
+  dependsOn:
+    - resource:ledger-db
+    - resource:payment-events
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: edge-gateway
+  description: Routes traffic to regional clusters.
+  tags: [go, envoy, kubernetes, tier-1]
+spec:
+  type: service
+  owner: team-platform
+  lifecycle: production
+  system: storefront
+  consumesApis: [payment-authorization, session-validation]
+  dependsOn:
+    - component:payments-api
+    - component:identity
+    - component:orders-store
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: events-worker
+  description: Enriches purchase events for analytics.
+  tags: [python, kafka, kubernetes, tier-2]
+spec:
+  type: service
+  owner: team-data
+  lifecycle: experimental
+  system: storefront
+  dependsOn:
+    - resource:payment-events
+    - component:orders-store
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: identity
+  description: Validates user sessions and service identities.
+  tags: [go, oidc, kubernetes, tier-1]
+spec:
+  type: service
+  owner: team-security
+  lifecycle: production
+  system: storefront
+  providesApis: [session-validation]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: orders-store
+  description: Persists checkout state and order history.
+  tags: [typescript, nodejs, postgresql, tier-1]
+spec:
+  type: service
+  owner: team-commerce
+  lifecycle: production
+  system: storefront
+  dependsOn:
+    - resource:orders-db
+    - resource:payment-events
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: catalog-index
+  description: Indexes products for storefront search.
+  tags: [kotlin, opensearch, kubernetes, tier-2]
+spec:
+  type: service
+  owner: team-search
+  lifecycle: experimental
+  system: storefront
+  dependsOn:
+    - resource:product-search-index
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: backstage-devex-kit
+  description: Supplies Backstage plugins, reusable UI blocks and read-only service integrations.
+  tags: [typescript, react, backstage, tier-2]
+  annotations:
+    devex-kit.io/service-id: devex-kit
+    github.com/project-slug: gabriel-dantas98/backstage-devex-kit
+  links:
+    - title: Source code
+      url: https://github.com/gabriel-dantas98/backstage-devex-kit
+      icon: github
+    - title: Developer journeys
+      url: https://github.com/gabriel-dantas98/backstage-devex-kit/blob/main/docs/developer-jobs.md
+      icon: docs
+spec:
+  type: library
+  owner: team-platform
+  lifecycle: experimental
+  system: developer-experience
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: payment-authorization
+  title: Payment authorization
+  description: Places a card authorization hold for an order.
+  tags: [http, openapi]
+spec:
+  type: openapi
+  owner: team-payments
+  lifecycle: production
+  system: storefront
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: Payment authorization
+      version: 1.0.0
+    paths:
+      /v1/authorize:
+        post:
+          operationId: authorizePayment
+          summary: Place one hold per order
+          requestBody:
+            required: true
+            content:
+              application/json:
+                schema:
+                  type: object
+                  required: [orderId, amountCents]
+                  properties:
+                    orderId: { type: string }
+                    amountCents: { type: integer, minimum: 1 }
+          responses:
+            '201':
+              description: Authorization hold created
+            '409':
+              description: An active hold already exists for this order
+            '504':
+              description: The issuer did not respond in time
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: session-validation
+  title: Session validation
+  description: Checks whether the storefront can act on behalf of the current user.
+  tags: [http, openapi, oidc]
+spec:
+  type: openapi
+  owner: team-security
+  lifecycle: production
+  system: storefront
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: Session validation
+      version: 1.0.0
+    paths:
+      /v1/session:
+        get:
+          operationId: validateSession
+          summary: Verify a storefront session
+          security:
+            - bearerAuth: []
+          responses:
+            '204':
+              description: Active session
+            '401':
+              description: Missing or expired session
+    components:
+      securitySchemes:
+        bearerAuth:
+          type: http
+          scheme: bearer
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: ledger-db
+  description: Stores authorization holds and settlement records.
+  tags: [postgresql, tier-1]
+spec:
+  type: database
+  owner: team-payments
+  system: storefront
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: payment-events
+  description: Carries payment outcomes to order processing and analytics consumers.
+  tags: [kafka, tier-1]
+spec:
+  type: topic
+  owner: team-payments
+  system: storefront
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: orders-db
+  description: Stores the checkout state and immutable order history.
+  tags: [postgresql, tier-1]
+spec:
+  type: database
+  owner: team-commerce
+  system: storefront
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: product-search-index
+  description: Stores searchable product documents and storefront facets.
+  tags: [opensearch, tier-2]
+spec:
+  type: search-index
+  owner: team-search
+  system: storefront

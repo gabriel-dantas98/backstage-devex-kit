@@ -7,6 +7,7 @@
   },
   "scripts": {
     "dev": "concurrently \"yarn start\" \"yarn start-backend\"",
+    "dev:github": "DEVEX_PUBLIC_GITHUB=1 yarn dev",
     "start": "yarn workspace @devex-kit/backstage-plugin-theme-customizer start",
     "start:bots": "yarn workspace @devex-kit/backstage-plugin-platform-bots start",
     "start-backend": "yarn workspace @devex-kit/backstage-plugin-platform-bots-backend start",

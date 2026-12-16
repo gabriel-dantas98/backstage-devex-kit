@@ -21,3 +21,10 @@ auth:
   environment: development
   providers:
     guest: {}
+
+catalog:
+  locations:
+    - type: file
+      target: ../../dev/catalog/entities.yaml
+      rules:
+        - allow: [Component, Resource, System, API, Group]

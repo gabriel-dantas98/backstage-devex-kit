@@ -82,7 +82,7 @@
 .dx-pr-meta,
 .dx-pr-tabs,
 .dx-pr-toolbar,
-.dx-pr-overview li,
+.dx-pr-overview > ul > li,
 .dx-pr-state,
 .dx-pr-switch,
 .dx-pr-counts,
@@ -163,17 +163,17 @@
 .dx-pr-overview {
   padding: 18px 22px;
 }
-.dx-pr-overview p {
+.dx-pr-overview > p {
   margin: 0 0 20px;
   max-width: 78ch;
   white-space: pre-wrap;
 }
-.dx-pr-overview ul {
+.dx-pr-overview > ul {
   padding: 0;
   margin: 10px 0 0;
   list-style: none;
 }
-.dx-pr-overview li {
+.dx-pr-overview > ul > li {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   padding: 10px 0;
@@ -307,7 +307,7 @@
   .dx-pr-tabs .dx-pr-counts {
     padding: 6px;
   }
-  .dx-pr-overview li {
+  .dx-pr-overview > ul > li {
     grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 3px 6px;
   }

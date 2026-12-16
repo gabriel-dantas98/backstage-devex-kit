@@ -8,7 +8,6 @@ import {
   SavedThemeApplicator,
   ThemeCustomizerPage,
 } from './components/theme-customizer-page';
-import { ThemeIndexRedirect } from './index-redirect';
 
 const themeRouteRef = createRouteRef();
 
@@ -42,14 +41,7 @@ const themeApplicator = AppRootElementBlueprint.make({
   },
 });
 
-const themeIndex = AppRootElementBlueprint.make({
-  name: 'index',
-  params: {
-    element: <ThemeIndexRedirect />,
-  },
-});
-
 export const themeCustomizerPlugin = createFrontendPlugin({
   pluginId: 'theme-customizer',
-  extensions: [themePage, themeApplicator, themeIndex],
+  extensions: [themePage, themeApplicator],
 });

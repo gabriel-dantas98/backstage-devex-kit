@@ -32,6 +32,8 @@ export {
 export interface LogViewerProps {
   /** Append records in chronological order. Omit for the local simulation. */
   entries?: readonly LogEntry[];
+  /** A fixed query result. Hide live controls when the caller refreshes manually. */
+  snapshot?: boolean;
   title?: string;
   /** Link a selected record's metadata.trace_id to the application's trace viewer. */
   onTrace?: (id: string) => void;
@@ -76,7 +78,9 @@ function CopyButton({ entry }: { entry: LogEntry }) {
 export function LogViewer(props: LogViewerProps) {
   return (
     <LogStream
-      key={props.entries === undefined ? 'demo' : 'external'}
+      key={
+        props.entries === undefined ? 'demo' : String(props.snapshot ?? false)
+      }
       {...props}
     />
   );
@@ -85,6 +89,7 @@ export function LogViewer(props: LogViewerProps) {
 function LogStream({
   entries,
   title = 'Service logs',
+  snapshot = false,
   onTrace,
 }: LogViewerProps) {
   const [sample, setSample] = useState(demoLogs);
@@ -98,7 +103,8 @@ function LogStream({
   const [expanded, setExpanded] = useState<string>();
   const body = useRef<HTMLDivElement>(null);
   const selected = useRef<HTMLDivElement>(null);
-  const active = paused === undefined;
+  const fixed = snapshot && entries !== undefined;
+  const active = !fixed && paused === undefined;
   const displayed = paused ?? source;
   const matches = useMemo(
     () => logs.search(displayed, query),
@@ -137,25 +143,29 @@ function LogStream({
       <header className="dk-obs-head">
         <h3>{title}</h3>
         {entries === undefined && <span>Demo</span>}
-        <button
-          type="button"
-          className="dk-log-tail"
-          onClick={() => {
-            setPaused(active ? [...source] : undefined);
-            setExpanded(undefined);
-          }}
-        >
-          <svg
-            viewBox="0 0 16 16"
-            width="14"
-            height="14"
-            fill="currentColor"
-            aria-hidden="true"
+        {!fixed && (
+          <button
+            type="button"
+            className="dk-log-tail"
+            onClick={() => {
+              setPaused(active ? [...source] : undefined);
+              setExpanded(undefined);
+            }}
           >
-            <path d={active ? 'M3 2h4v12H3zm6 0h4v12H9z' : 'M3 1l11 7L3 15z'} />
-          </svg>
-          {active ? 'Pause tail' : 'Start tail'}
-        </button>
+            <svg
+              viewBox="0 0 16 16"
+              width="14"
+              height="14"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                d={active ? 'M3 2h4v12H3zm6 0h4v12H9z' : 'M3 1l11 7L3 15z'}
+              />
+            </svg>
+            {active ? 'Pause tail' : 'Start tail'}
+          </button>
+        )}
       </header>
       <div className="dk-log-tools">
         <label>
@@ -280,7 +290,11 @@ function LogStream({
         })}
       </div>
       <footer>
-        <span data-active={active}>{active ? 'Following' : 'Paused'}</span>
+        {fixed ? (
+          <span>Snapshot</span>
+        ) : (
+          <span data-active={active}>{active ? 'Following' : 'Paused'}</span>
+        )}
         <span>
           {rows.length} {rows.length === 1 ? 'entry' : 'entries'} · UTC
         </span>

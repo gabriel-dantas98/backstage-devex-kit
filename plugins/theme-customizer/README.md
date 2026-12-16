@@ -8,7 +8,7 @@ The controls themselves live in `@devex-kit/backstage-plugin-ui-kit` (`ColorSwat
 
 `/theme-customizer`, with a **Theme** item in the sidebar.
 
-Dev app: from the repo root, `yarn start`. `/` redirects to `/theme-customizer`. Guest auth: click **Enter**.
+Run `yarn dev` from the repo root. Choose **Enter** and open **Theme** from the sidebar. The plugin leaves the host home page at `/` intact.
 
 ## What gets saved
 
