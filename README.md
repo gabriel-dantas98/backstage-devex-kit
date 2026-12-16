@@ -2,7 +2,7 @@
 
 A developer portal built on Backstage. Search the software catalog, find a service's owner and dependencies, inspect a pull request or follow a slow request from logs to a trace.
 
-[Watch the portal tour](docs/media/portal.mp4) · [Investigate an incident](docs/media/developer-hub.mp4) · Portuguese captions &nbsp; · &nbsp; [Run locally](#develop) · [Install the page overrides](plugins/ui-kit/README.md#replace-backstage-pages) · [Browse the registry](docs/registry.md)
+[Watch the 42-second portal tour](docs/media/portal.mp4) · [Investigate an incident](docs/media/developer-hub.mp4) · Portuguese captions &nbsp; · &nbsp; [Run locally](#develop) · [Install the page overrides](plugins/ui-kit/README.md#replace-backstage-pages) · [Browse the registry](docs/registry.md)
 
 [![Developer home with a searchable Backstage catalog, starred components, pipeline activity and developer tools](docs/media/home.png)](docs/media/home.png)
 
@@ -13,7 +13,7 @@ The development app replaces the default navigation, Home, catalog index, entity
 | Find and understand a service                                                                                  | Start and operate a service                                                                                                     |
 | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | [![Software catalog filtered to components](docs/media/software-catalog.png)](docs/media/software-catalog.png) | [![Service template, team and generated catalog descriptor](docs/media/create.png)](docs/media/create.png)                      |
-| **Catalog** · Filter by kind, owner and lifecycle. Share the filtered URL.                                     | **Create** · Preview and download two local YAML files. Nothing is provisioned.                                                 |
+| **Catalog** · Open your favorites or filter by kind, owner and lifecycle. Share the filtered URL.              | **Create** · Preview and download two local YAML files. Nothing is provisioned.                                                 |
 | [![Payments API entity with relationships and latency](docs/media/entity.png)](docs/media/entity.png)          | [![Developer hub showing a latency alert and three ready replicas](docs/media/developer-hub.png)](docs/media/developer-hub.png) |
 | **Entity** · Follow ownership and API relationships, or inspect the registered YAML.                           | **Developer hub** · Investigate the sample payments incident.                                                                   |
 

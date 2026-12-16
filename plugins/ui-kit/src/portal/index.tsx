@@ -7,6 +7,8 @@ import {
 import { EntityHeaderLayoutBlueprint } from '@backstage/plugin-catalog-react/alpha';
 import { PlatformIcon } from '@devex-kit/backstage-plugin-ui-kit-react';
 
+import './portal.css';
+
 export { devexNavigation } from './navigation';
 
 // Keep the host plugins' route refs, extension IDs and API implementations.

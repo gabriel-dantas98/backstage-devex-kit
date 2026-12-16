@@ -1,0 +1,41 @@
+/* Page rhythm is shared by the opt-in routes, independent of the demo blocks. */
+.hub-shell.dx-portal-page {
+  --hub-ink: color-mix(in srgb, var(--bui-fg-primary) 85%, #8493ba);
+  --hub-muted: color-mix(in srgb, var(--hub-ink) 72%, var(--hub-paper));
+  --hub-line: color-mix(in srgb, var(--hub-ink) 12%, var(--hub-paper));
+  --portal-gap: clamp(20px, 2.6cqw, 36px);
+  --portal-inset: clamp(16px, 4.2cqw, 64px);
+  background: color-mix(in srgb, var(--hub-paper) 95%, #596eaa);
+}
+.dx-portal-page > .hub-body {
+  padding: clamp(28px, 4cqw, 60px) var(--portal-inset) 72px;
+  max-width: 1400px;
+}
+.dx-portal-page .hub-heading {
+  gap: 16px;
+}
+.dx-portal-page .hub-heading h1 {
+  font-size: clamp(26px, 2.8cqw, 32px);
+  font-weight: 650;
+  line-height: 1.22;
+  letter-spacing: -0.04em;
+}
+.dx-portal-page .hub-button {
+  min-height: 38px;
+  padding-inline: 14px;
+}
+.dx-portal-page .hub-button.primary {
+  min-height: 42px;
+  padding-inline: 17px;
+}
+.dx-portal-page .hub-button:active {
+  transform: translateY(1px);
+}
+@container (max-width: 550px) {
+  .dx-portal-page .hub-heading h1 {
+    font-size: 24px;
+  }
+  .dx-portal-page .hub-button.primary {
+    padding-inline: 12px;
+  }
+}

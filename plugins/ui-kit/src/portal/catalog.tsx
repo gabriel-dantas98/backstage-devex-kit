@@ -1,8 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { DEFAULT_NAMESPACE, type Entity } from '@backstage/catalog-model';
+import {
+  DEFAULT_NAMESPACE,
+  parseEntityRef,
+  type Entity,
+} from '@backstage/catalog-model';
 import { useApi } from '@backstage/frontend-plugin-api';
-import { catalogApiRef } from '@backstage/plugin-catalog-react';
+import {
+  catalogApiRef,
+  useStarredEntities,
+} from '@backstage/plugin-catalog-react';
 import {
   ensureFont,
   PlatformIcon,
@@ -10,6 +17,7 @@ import {
 import '../blocks/showcase/workspace.css';
 import './catalog.css';
 
+import { Star } from './star';
 import { kinds } from './kinds';
 
 const orders = [
@@ -42,7 +50,15 @@ type Result = { items: Entity[]; totalItems: number };
 
 const ownerName = (ref: string) => ref.replace(/^group:(default\/)?/i, '');
 
-function CatalogItem({ entity }: { entity: Entity }) {
+function CatalogItem({
+  entity,
+  starred,
+  toggle,
+}: {
+  entity: Entity;
+  starred: boolean;
+  toggle: () => void;
+}) {
   const { kind, metadata, spec } = entity;
   const namespace = metadata.namespace ?? DEFAULT_NAMESPACE;
   const key = kind.toLowerCase();
@@ -94,8 +110,17 @@ function CatalogItem({ entity }: { entity: Entity }) {
             {lifecycle}
           </span>
         )}
-        <PlatformIcon name="chevron-right" size={15} />
       </Link>
+      <button
+        className="dx-cat-star"
+        type="button"
+        aria-label={`Star ${metadata.name}`}
+        aria-pressed={starred}
+        title={starred ? 'Remove from starred' : 'Add to starred'}
+        onClick={toggle}
+      >
+        <Star filled={starred} />
+      </button>
     </li>
   );
 }
@@ -140,7 +165,13 @@ export function CatalogIndex() {
   const [failed, setFailed] = useState(false);
   const [pending, setPending] = useState(true);
   const term = params.get('q') ?? '';
-  const kind = params.get('kind') ?? '';
+  const { starredEntities, isStarredEntity, toggleStarredEntity } =
+    useStarredEntities();
+  const selected = (
+    params.get('kind') || (term ? 'all' : 'component')
+  ).toLowerCase();
+  const stars = selected === 'starred' ? starredEntities : undefined;
+  const kind = selected === 'all' || stars ? '' : selected;
   const lifecycle = params.get('lifecycle') ?? '';
   const owner = params.get('owner') ?? '';
   const list = params.get('view') === 'list';
@@ -150,7 +181,7 @@ export function CatalogIndex() {
     1,
     Math.min(100000, Number.parseInt(params.get('page') ?? '', 10) || 1),
   );
-  const filtered = Boolean(term || kind || lifecycle || owner || page > 1);
+  const filtered = Boolean(term || stars || lifecycle || owner || page > 1);
   function update(changes: Record<string, string>) {
     const next = new URLSearchParams(params);
     if (!('view' in changes)) next.delete('page');
@@ -188,8 +219,26 @@ export function CatalogIndex() {
     setFailed(false);
     const timer = window.setTimeout(
       () => {
+        if (stars?.size === 0) {
+          setResult({ items: [], totalItems: 0 });
+          setPending(false);
+          return;
+        }
         api
           .queryEntities({
+            // Match whole entity references before pagination, including namespace.
+            query: stars
+              ? {
+                  $any: [...stars].map(ref => {
+                    const target = parseEntityRef(ref);
+                    return {
+                      kind: target.kind,
+                      'metadata.name': target.name,
+                      'metadata.namespace': target.namespace,
+                    };
+                  }),
+                }
+              : undefined,
             fields,
             limit: pageSize,
             offset: (page - 1) * pageSize,
@@ -231,14 +280,17 @@ export function CatalogIndex() {
       current = false;
       window.clearTimeout(timer);
     };
-  }, [api, refresh, term, kind, lifecycle, owner, order, page]);
+  }, [api, refresh, term, kind, stars, lifecycle, owner, order, page]);
 
   const allKinds = [...(facets.kind ?? [])].sort((a, b) => b.count - a.count);
   const total = result?.totalItems ?? 0;
-  const clear = () => update({ q: '', kind: '', lifecycle: '', owner: '' });
+  const clear = () => update({ q: '', kind: 'all', lifecycle: '', owner: '' });
+  const noResults = filtered
+    ? 'No matching entities. Try another search or reset filters.'
+    : 'No entities in the catalog yet.';
   const refreshCatalog = () => reload(r => r + 1);
   return (
-    <div className="hub-shell dx-cat">
+    <div className="hub-shell dx-portal-page dx-cat">
       <div className="hub-body">
         <div className="hub-heading">
           <h1>Software catalog</h1>
@@ -250,14 +302,22 @@ export function CatalogIndex() {
         <nav className="hub-tabs" aria-label="Entity kinds">
           <button
             type="button"
-            aria-current={!kind ? 'page' : undefined}
-            onClick={() => update({ kind: '' })}
+            aria-current={selected === 'all' ? 'page' : undefined}
+            onClick={() => update({ kind: 'all' })}
           >
             <PlatformIcon name="grid" size={15} />
             All
             {allKinds.length > 0 && (
               <span>{allKinds.reduce((sum, item) => sum + item.count, 0)}</span>
             )}
+          </button>
+          <button
+            type="button"
+            aria-current={stars ? 'page' : undefined}
+            onClick={() => update({ kind: 'starred' })}
+          >
+            <Star filled={Boolean(stars)} /> Starred{' '}
+            <span>{starredEntities.size}</span>
           </button>
           {allKinds.map(({ value, count }) => {
             const key = value.toLowerCase();
@@ -315,11 +375,14 @@ export function CatalogIndex() {
           </p>
         )}
         <div className="dx-cat-controls">
+          <h2>
+            {stars
+              ? 'Starred'
+              : kinds.get(kind)?.[0] ?? (kind || 'All entities')}
+          </h2>
           <span role="status">
             {pending && 'Loading…'}
-            {!pending &&
-              !failed &&
-              `${total} ${total === 1 ? 'entity' : 'entities'}`}
+            {!pending && !failed && total}
           </span>
           {filtered && (
             <button className="hub-link" type="button" onClick={clear}>
@@ -374,9 +437,9 @@ export function CatalogIndex() {
         {!failed && !pending && !result?.items.length && (
           <div className="dx-cat-empty">
             <PlatformIcon name="search" size={26} />
-            {filtered
-              ? 'No matching entities. Try another search or reset filters.'
-              : 'No entities in the catalog yet.'}
+            {stars?.size === 0
+              ? 'Select the star on a catalog entry to save it here.'
+              : noResults}
           </div>
         )}
         {!failed && result && result.items.length > 0 && (
@@ -390,6 +453,8 @@ export function CatalogIndex() {
                 <CatalogItem
                   key={`${entity.kind}:${entity.metadata.namespace}/${entity.metadata.name}`}
                   entity={entity}
+                  starred={isStarredEntity(entity)}
+                  toggle={() => toggleStarredEntity(entity)}
                 />
               ))}
             </ul>

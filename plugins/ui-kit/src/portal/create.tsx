@@ -11,7 +11,7 @@ import './create.css';
 export function CreateComponent() {
   useEffect(() => ensureFont('inter'), []);
   return (
-    <div className="hub-shell">
+    <div className="hub-shell dx-portal-page">
       <div className="hub-body dx-create">
         <div className="hub-crumb">
           <Link className="hub-link" to="/catalog">

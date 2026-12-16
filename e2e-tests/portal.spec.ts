@@ -37,6 +37,12 @@ test('finds a component from home and follows its catalog ownership and YAML', a
     page.getByRole('link', { name: /team-payments/ }).first(),
   ).toHaveAttribute('href', '/catalog/default/group/team-payments');
   await expectNoSeriousA11yViolations(page);
+  await expect(
+    page.getByRole('link', { name: 'storefront', exact: true }),
+  ).toHaveAttribute('href', '/catalog/default/system/storefront');
+  await expect(
+    page.getByRole('link', { name: /payment-authorization/ }),
+  ).toHaveAttribute('href', '/catalog/default/api/payment-authorization');
   await page.getByText('Inspect YAML', { exact: true }).click();
   await expect(page.getByTestId('code-snippet').first()).toContainText(
     /name:\s*payments-api/,
@@ -126,4 +132,26 @@ test('keeps native routes accessible from compact and mobile navigation', async 
   await expect(
     page.getByRole('heading', { name: 'Developer home' }),
   ).toBeVisible();
+});
+
+test('shares catalog favorites with Home and filters them before pagination', async ({
+  page,
+}) => {
+  await page.getByRole('link', { name: 'View catalog' }).click();
+  await expect(
+    page.getByRole('button', { name: /^Components/ }),
+  ).toHaveAttribute('aria-current', 'page');
+  const star = page.getByRole('button', {
+    name: 'Star payments-api',
+    exact: true,
+  });
+  await star.click();
+  await expect(star).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: /^Starred/ }).click();
+  const list = page.getByRole('list', { name: 'Catalog entities' });
+  await expect(list.getByRole('listitem')).toHaveCount(1);
+  await expect(list).toContainText('payments-api');
+  await page.getByRole('link', { name: 'Home', exact: true }).click();
+  await page.getByRole('button', { name: 'Starred', exact: true }).click();
+  await expect(star).toHaveAttribute('aria-pressed', 'true');
 });

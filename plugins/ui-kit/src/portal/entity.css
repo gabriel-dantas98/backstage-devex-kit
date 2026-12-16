@@ -5,19 +5,64 @@
 }
 .dx-entity-header {
   border-bottom: 1px solid var(--hub-line);
+  background: var(--hub-paper);
 }
-.dx-entity-header .hub-body {
-  padding-bottom: 0;
+.dx-entity-header > .hub-body {
+  padding-block: 20px 30px;
+}
+.dx-entity-header .hub-bar {
+  padding: 0 0 22px;
+  border: 0;
+  background: none;
+  gap: 16px;
 }
 .dx-entity-header a,
 .dx-entity-content a {
   text-decoration: none;
 }
+.dx-entity-header .hub-heading {
+  align-items: flex-start;
+  flex-wrap: nowrap;
+}
+.dx-entity-header .hub-mark {
+  flex: none;
+  margin: 2px 0 0;
+  width: 56px;
+  height: 56px;
+}
+.dx-entity-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  margin: 10px 0 0;
+  color: var(--hub-muted);
+  font-size: 13px;
+}
+.dx-entity-facts div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+.dx-entity-facts dt,
+.dx-entity-facts dd::first-letter {
+  text-transform: capitalize;
+}
+.dx-entity-facts dd {
+  margin: 0;
+  color: var(--hub-ink);
+  font-weight: 550;
+  min-width: 0;
+}
+.dx-entity-facts a {
+  white-space: normal;
+  display: flex;
+}
 .dx-entity-tabs {
   display: flex;
-  gap: 20px;
+  gap: 22px;
   flex-wrap: wrap;
-  margin-top: 14px;
+  margin: 18px 0 -30px;
 }
 .dx-entity-tabs a {
   color: var(--hub-muted);
@@ -30,77 +75,116 @@
   color: var(--hub-accent);
   border-color: currentColor;
 }
+.bui-Container:has(> .dx-entity-content) {
+  padding-inline: 0;
+  max-width: none;
+}
+.dx-entity-content > .hub-body {
+  padding-top: var(--portal-gap);
+}
 .dx-entity-grid {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(285px, 1fr);
+  grid-template-columns: minmax(0, 2fr) minmax(310px, 1fr);
   align-items: start;
-  gap: 22px;
-  margin: 22px auto;
+  gap: var(--portal-gap);
+  margin-bottom: var(--portal-gap);
+}
+.dx-entity-grid > :only-child {
+  grid-column: 1/-1;
 }
 .dx-entity-about,
 .dx-relations {
   border: 1px solid var(--hub-line);
-  border-radius: 12px;
-  overflow: hidden;
+  border-radius: 14px;
+  background: var(--hub-paper);
+  padding: clamp(18px, 2cqw, 26px);
 }
-.dx-entity-about {
-  padding: 20px;
-  margin-bottom: 22px;
+.dx-entity-about:not(:last-child) {
+  margin-bottom: var(--portal-gap);
 }
 .dx-entity-about p {
   color: var(--hub-muted);
-  margin: 8px 0 14px;
+  margin: 10px 0 18px;
+  font-size: 15px;
+  line-height: 1.6;
+  max-width: 74ch;
 }
 .dx-entity-about span {
   font-size: 12px;
   color: var(--hub-accent);
-  padding: 3px 8px;
+  padding: 3px 9px;
   background: var(--hub-soft);
   border-radius: 6px;
   font-weight: 550;
 }
-.dx-entity-about h2,
-.dx-relations h2 {
+.dx-entity-content h2 {
   margin: 0;
-  font-size: 16px;
+  font-size: 18px;
+  letter-spacing: -0.025em;
+  line-height: 1.4;
+  color: var(--hub-ink);
+  font-weight: 600;
 }
 .dx-relations h2,
-.dx-relations a,
-.dx-relations p {
-  padding: 12px 18px;
+.dx-relations a {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+}
+.dx-relations section {
+  border-top: 1px solid var(--hub-line);
+  padding-top: 16px;
+  margin-top: 16px;
+}
+.dx-relations h3 {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--hub-muted);
+  margin: 0 0 5px;
+}
+.dx-relations h3::first-letter {
+  text-transform: uppercase;
 }
 .dx-relations a {
   color: inherit;
   font-weight: 550;
-  border-top: 1px solid var(--hub-line);
+  padding: 7px 0;
 }
 .dx-relations a:hover {
-  background: var(--hub-tint);
   color: var(--hub-accent);
+  text-decoration: underline;
 }
-.dx-relations a svg:first-child {
+.dx-relations a svg {
   color: var(--hub-accent);
   flex-shrink: 0;
 }
-.dx-relations a svg:last-child,
-.dx-relations h2 small {
-  margin-left: auto;
-}
 .dx-relations small {
-  display: block;
+  margin-left: auto;
   color: var(--hub-muted);
   font-weight: 450;
   font-size: 12px;
   text-transform: capitalize;
 }
 .dx-entity-content .hub-context {
-  margin: 0 0 12px;
+  margin: 0 0 16px;
+  gap: 16px;
 }
-@container (max-width:800px) {
+.dx-entity-content .hub-context .hub-line {
+  gap: 18px;
+}
+@container (max-width:850px) {
   .dx-entity-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width:580px) {
+  .dx-entity-header .hub-mark {
+    display: none;
+  }
+  .dx-entity-facts {
+    gap: 8px 18px;
+  }
+  .dx-relations a {
+    min-height: 44px;
   }
 }

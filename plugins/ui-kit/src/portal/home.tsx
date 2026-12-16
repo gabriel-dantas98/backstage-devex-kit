@@ -17,6 +17,7 @@ import {
   type PlatformIconName,
 } from '@devex-kit/backstage-plugin-ui-kit-react';
 import '../blocks/showcase/workspace.css';
+import { Star } from './star';
 import './home.css';
 
 const tools = [
@@ -103,18 +104,7 @@ function ComponentRow({
         title={starred ? 'Remove from starred' : 'Add to starred'}
         onClick={toggle}
       >
-        <svg
-          width="17"
-          height="17"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-          fill={starred ? 'currentColor' : 'none'}
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinejoin="round"
-        >
-          <path d="m12 2 3 6.4 7 1-5 5 .98 7L12 18l-6 3.4 1-7-5-5 7-1z" />
-        </svg>
+        <Star filled={starred} />
       </button>
     </li>
   );
@@ -232,7 +222,13 @@ function Components() {
         <span>
           {result &&
             result !== 'failed' &&
-            `${result.items.length} of ${result.total} components`}
+            `${
+              result.items.length < result.total
+                ? `${result.items.length} of `
+                : ''
+            }${result.total} ${
+              result.total === 1 ? 'component' : 'components'
+            }`}
         </span>
         <Link to="/catalog" className="hub-link">
           View catalog <PlatformIcon name="chevron-right" size={15} />
@@ -246,7 +242,7 @@ export function PortalHome() {
   const navigate = useAppNavigate();
   useEffect(() => ensureFont('inter'), []);
   return (
-    <div className="hub-shell">
+    <div className="hub-shell dx-portal-page">
       <div className="hub-body portal-home">
         <div className="hub-heading">
           <h1>Developer home</h1>
@@ -273,7 +269,7 @@ export function PortalHome() {
             name="q"
             type="search"
             aria-label="Search catalog"
-            placeholder="Search the software catalog"
+            placeholder="Search services, teams, APIs"
           />
           <button className="hub-button" type="submit">
             Search

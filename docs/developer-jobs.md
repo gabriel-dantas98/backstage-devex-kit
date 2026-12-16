@@ -6,6 +6,12 @@ Run `yarn dev`, then choose **Enter** for guest access. Start with [the service 
 
 **These are examples.** The local Backstage catalog loads [sample entities](../dev/catalog/entities.yaml). The showcase and the payments investigation use fixtures. [Connected services](../plugins/ui-kit-backend/README.md) read configured sources in separate panels. They can represent different snapshots. An open pull request and a failing request in separate examples do not establish a cause. Editing YAML or previewing a scaffold changes no infrastructure. Bot messages use a shared in-memory backend, so use sample data only.
 
+## Find an owner before debugging
+
+Open [payments-api](http://localhost:3000/catalog/default/component/payments-api). Follow **Owner** to the team or **System** to the other components in the storefront. The **Relations** panel separates the APIs the service provides from those it consumes. **Used by** identifies callers to check before changing a contract. Return to the service and select **Inspect logs** to start the demo investigation.
+
+The flow draws on Gabriel Dantas’s [catalog walkthrough at 22:58](https://gdantas.com.br/talks/idp-backstage) and [finding a team and its logs at 35:09](https://gdantas.com.br/talks/qa-idp). The portal uses catalog relations and a log viewer. The talk also covers CLI access.
+
 ## What developers need to get done
 
 | Stage            | Developer outcome                                           | Evidence in the demo                                                  | Next component or integration                                                               |
