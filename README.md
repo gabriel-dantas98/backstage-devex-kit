@@ -57,6 +57,14 @@ Run `yarn dev` and choose **Enter** to sign in as a guest. These examples use lo
 
 See the [developer jobs map](docs/developer-jobs.md) for the decisions each example supports and the integration gaps. Use [UI Kit React](plugins/ui-kit-react/README.md) inside another plugin or [copy a block](docs/registry.md) through the registry.
 
+## Experiment — GitHub Actions in the catalog
+
+How much of the kit could we reuse to find a failed CI step from a service page? This **documentation-only prototype** used real public workflow runs. The development app does not include the tab.
+
+[Read the case study and measurement notes](docs/github-actions.md) · [Watch the 21-second walkthrough with Portuguese captions](docs/media/github-actions.mp4) · [View on mobile](docs/media/github-actions-mobile.png)
+
+[![Prototype of GitHub Actions in Backstage showing a run history, status filters and a shortcut to the latest failure](docs/media/github-actions.png)](docs/media/github-actions.png)
+
 ## Packages
 
 | package                                                                          | role                                                                                            |
