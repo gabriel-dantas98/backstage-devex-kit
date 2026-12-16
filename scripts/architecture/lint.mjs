@@ -19,7 +19,8 @@ export async function checkSource(eslint, filePath, source) {
       errors.push(`${rule} must be an error with no exemptions`);
     }
   }
-  if (!config.noInlineConfig) errors.push('Enable noInlineConfig in src');
+  if (!config.linterOptions.noInlineConfig)
+    errors.push('Enable noInlineConfig in src');
   const [result] = await eslint.lintText(source, { filePath });
   for (const { line, message, ruleId, severity } of result.messages) {
     if (severity === 2 || !ruleId) {

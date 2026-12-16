@@ -1,4 +1,4 @@
-const createConfig = require('@backstage/cli/config/eslint-factory');
+const createConfig = require('@backstage/cli-module-eslint/config/factory');
 const { join } = require('node:path');
 
 module.exports = dir => {
