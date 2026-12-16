@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import {
   Button,
   Checkbox,
@@ -23,6 +23,46 @@ import {
 } from '@devex-kit/backstage-plugin-ui-kit-react';
 
 const emptyTools = ['catalog.search'];
+
+// Typing in the form should not rebuild every pixel frame of every preset.
+const AvatarPicker = memo(function BotAvatarOptions({
+  avatar,
+  setAvatar,
+}: {
+  avatar: string;
+  setAvatar: (value: string) => void;
+}) {
+  return (
+    <fieldset className="pb-avatar-field">
+      <legend>Avatar</legend>
+      <label className="pb-avatar-auto">
+        <input
+          type="radio"
+          name="bot-avatar"
+          value=""
+          checked={avatar === ''}
+          onChange={() => setAvatar('')}
+        />
+        Automático
+      </label>
+      <div className="pb-avatar-grid">
+        {BOT_AVATAR_PRESETS.map(item => (
+          <label key={item.id} className="pb-avatar-choice">
+            <input
+              type="radio"
+              name="bot-avatar"
+              value={item.id}
+              checked={avatar === item.id}
+              aria-label={item.name}
+              onChange={() => setAvatar(item.id)}
+            />
+            <BotAvatarArt preset={item.id} size={32} />
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+});
 
 export const CreateBotDialog = ({
   isOpen,
@@ -110,34 +150,7 @@ export const CreateBotDialog = ({
                 if (typeof key === 'string') setModel(key);
               }}
             />
-            <fieldset className="pb-avatar-field">
-              <legend>Avatar</legend>
-              <label className="pb-avatar-auto">
-                <input
-                  type="radio"
-                  name="bot-avatar"
-                  value=""
-                  checked={avatar === ''}
-                  onChange={() => setAvatar('')}
-                />
-                Automático
-              </label>
-              <div className="pb-avatar-grid">
-                {BOT_AVATAR_PRESETS.map(item => (
-                  <label key={item.id} className="pb-avatar-choice">
-                    <input
-                      type="radio"
-                      name="bot-avatar"
-                      value={item.id}
-                      checked={avatar === item.id}
-                      aria-label={item.name}
-                      onChange={() => setAvatar(item.id)}
-                    />
-                    <BotAvatarArt preset={item.id} size={32} />
-                  </label>
-                ))}
-              </div>
-            </fieldset>
+            <AvatarPicker avatar={avatar} setAvatar={setAvatar} />
             <fieldset className="pb-tool-field">
               <legend>Ferramentas</legend>
               {BOT_TOOL_CATALOG.map(tool => (
