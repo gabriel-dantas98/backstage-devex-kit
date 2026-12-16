@@ -11750,6 +11750,33 @@ deployments:
   content_hash: sha256:91b605d351d85535931020df550561d620f50077fca44055be4f2161af3a2a67
 - kind: project-relative
   target: claude
+  value: .claude/skills/validate-dependency-bumps
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/validate-dependency-bumps/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:85875b6bc9ff1e46c5a0681339c0283b6c3e1fb9f1c965391c5042cabe9c6493
+- kind: project-relative
+  target: claude
+  value: .claude/skills/validate-dependency-bumps/lock-diff.mjs
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:a528e18206259e551c5828e956a0b675f33ffe1ec5499b5c2a4b964a4fc13356
+- kind: project-relative
+  target: claude
   value: .claude/skills/verify-devex-kit
   runtime: null
   scope: project
@@ -19373,6 +19400,33 @@ deployments:
   content_hash: sha256:91b605d351d85535931020df550561d620f50077fca44055be4f2161af3a2a67
 - kind: project-relative
   target: codex
+  value: .agents/skills/validate-dependency-bumps
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/validate-dependency-bumps/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:85875b6bc9ff1e46c5a0681339c0283b6c3e1fb9f1c965391c5042cabe9c6493
+- kind: project-relative
+  target: codex
+  value: .agents/skills/validate-dependency-bumps/lock-diff.mjs
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:a528e18206259e551c5828e956a0b675f33ffe1ec5499b5c2a4b964a4fc13356
+- kind: project-relative
+  target: codex
   value: .agents/skills/verify-devex-kit
   runtime: null
   scope: project
@@ -19595,7 +19649,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:4d695e3c2941fa7aca6ce636519f0792b0f7c03f6c6df94cfbb8229e13d155b8
+  content_hash: sha256:3fd01041f112646ed761d1e5de4e19f819e8511c25332d5acb6cebaca3037adc
 - kind: project-relative
   target: cursor
   value: .cursor/rules/cloud-agent.mdc
@@ -19618,6 +19672,9 @@ local_deployed_files:
 - .agents/skills/optimize-doc-videos
 - .agents/skills/optimize-doc-videos/SKILL.md
 - .agents/skills/optimize-doc-videos/check_video.py
+- .agents/skills/validate-dependency-bumps
+- .agents/skills/validate-dependency-bumps/SKILL.md
+- .agents/skills/validate-dependency-bumps/lock-diff.mjs
 - .agents/skills/verify-devex-kit
 - .agents/skills/verify-devex-kit/SKILL.md
 - .agents/skills/verify-devex-kit/features/README.md
@@ -19629,6 +19686,9 @@ local_deployed_files:
 - .claude/skills/optimize-doc-videos
 - .claude/skills/optimize-doc-videos/SKILL.md
 - .claude/skills/optimize-doc-videos/check_video.py
+- .claude/skills/validate-dependency-bumps
+- .claude/skills/validate-dependency-bumps/SKILL.md
+- .claude/skills/validate-dependency-bumps/lock-diff.mjs
 - .claude/skills/verify-devex-kit
 - .claude/skills/verify-devex-kit/SKILL.md
 - .claude/skills/verify-devex-kit/features/README.md
@@ -19643,6 +19703,8 @@ local_deployed_files:
 local_deployed_file_hashes:
   .agents/skills/optimize-doc-videos/SKILL.md: sha256:b05ea02483408b5664e0d8ed69f5d63c695910e2c362a6e8fc8a7826bb74b011
   .agents/skills/optimize-doc-videos/check_video.py: sha256:822f9c4297348a7877d30fab7fd9ede55d8b8eb5a1bf83bbef80613507176095
+  .agents/skills/validate-dependency-bumps/SKILL.md: sha256:85875b6bc9ff1e46c5a0681339c0283b6c3e1fb9f1c965391c5042cabe9c6493
+  .agents/skills/validate-dependency-bumps/lock-diff.mjs: sha256:a528e18206259e551c5828e956a0b675f33ffe1ec5499b5c2a4b964a4fc13356
   .agents/skills/verify-devex-kit/SKILL.md: sha256:2a36b87ff9706dd4774f8cb90f57ce38735ae882dda69fcfae125e3897af3154
   .agents/skills/verify-devex-kit/features/README.md: sha256:eda7cd3c502d5f2d0a67cfa67dd0b10a59e742078c1a5e45bd4f22f9e1104bdb
   .agents/skills/verify-devex-kit/features/agents.md: sha256:4e511ca1c58bb4961cf24970793d547d705788108dba6405aaa32382fd46ce14
@@ -19652,6 +19714,8 @@ local_deployed_file_hashes:
   .agents/skills/verify-devex-kit/features/ui-kit.md: sha256:a02480100d716d244d01f6b94a14833dd27aa0390e1839d09f9b39f0e317f9d2
   .claude/skills/optimize-doc-videos/SKILL.md: sha256:b05ea02483408b5664e0d8ed69f5d63c695910e2c362a6e8fc8a7826bb74b011
   .claude/skills/optimize-doc-videos/check_video.py: sha256:822f9c4297348a7877d30fab7fd9ede55d8b8eb5a1bf83bbef80613507176095
+  .claude/skills/validate-dependency-bumps/SKILL.md: sha256:85875b6bc9ff1e46c5a0681339c0283b6c3e1fb9f1c965391c5042cabe9c6493
+  .claude/skills/validate-dependency-bumps/lock-diff.mjs: sha256:a528e18206259e551c5828e956a0b675f33ffe1ec5499b5c2a4b964a4fc13356
   .claude/skills/verify-devex-kit/SKILL.md: sha256:2a36b87ff9706dd4774f8cb90f57ce38735ae882dda69fcfae125e3897af3154
   .claude/skills/verify-devex-kit/features/README.md: sha256:eda7cd3c502d5f2d0a67cfa67dd0b10a59e742078c1a5e45bd4f22f9e1104bdb
   .claude/skills/verify-devex-kit/features/agents.md: sha256:4e511ca1c58bb4961cf24970793d547d705788108dba6405aaa32382fd46ce14
@@ -19659,6 +19723,6 @@ local_deployed_file_hashes:
   .claude/skills/verify-devex-kit/features/platform-bots.md: sha256:22a211686adc1a4c0a4020839e60402ae366b9963ccc8e236db70191c59acfec
   .claude/skills/verify-devex-kit/features/registry.md: sha256:5f27e34304affe8a80389b13612492e52c68f0eabc2dfb62cc32f19ca7595db5
   .claude/skills/verify-devex-kit/features/ui-kit.md: sha256:a02480100d716d244d01f6b94a14833dd27aa0390e1839d09f9b39f0e317f9d2
-  .cursor/rules/architecture.mdc: sha256:4d695e3c2941fa7aca6ce636519f0792b0f7c03f6c6df94cfbb8229e13d155b8
+  .cursor/rules/architecture.mdc: sha256:3fd01041f112646ed761d1e5de4e19f819e8511c25332d5acb6cebaca3037adc
   .cursor/rules/cloud-agent.mdc: sha256:325657596b432fcf24d17e2c9f4d618f2135f193352db13fc5e2c8db7c3c672b
   .cursor/rules/repo.mdc: sha256:12aabf8f47a61c5e71e6631d6f3e2b2fdd7eba17e5c5835cdbe3fd2ed895d907

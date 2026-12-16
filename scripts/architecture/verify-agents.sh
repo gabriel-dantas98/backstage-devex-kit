@@ -44,3 +44,15 @@ for root in .agents .claude .cursor; do
   diff -qr "$media_skill" "$root/skills/optimize-doc-videos"
   printf 'Verified %s/skills/optimize-doc-videos\n' "$root"
 done
+
+bump_skill=.apm/skills/validate-dependency-bumps
+require_text "$bump_skill/SKILL.md" 'name: validate-dependency-bumps'
+require_text "$bump_skill/SKILL.md" 'lock-diff.mjs'
+test -s "$bump_skill/lock-diff.mjs"
+for entry in AGENTS.md .cursor/rules/architecture.mdc; do
+  require_text "$entry" "$bump_skill/SKILL.md"
+done
+for root in .agents .claude .cursor; do
+  diff -qr "$bump_skill" "$root/skills/validate-dependency-bumps"
+  printf 'Verified %s/skills/validate-dependency-bumps\n' "$root"
+done
