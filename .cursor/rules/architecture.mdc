@@ -16,3 +16,5 @@ Follow the [Backstage architecture](https://backstage.io/docs/overview/architect
 ## Verification before handoff
 
 Use `verify-devex-kit` for plugin, registry, architecture, CI and agent instruction changes. If skill discovery is unavailable, read `.apm/skills/verify-devex-kit/SKILL.md` directly. Start with the architecture review in its feature map and drive the affected paths. For changes to agent files, also verify the generated instructions and deployed skills. Record the changed dependency or public contract, the evidence and any unverified path in the PR. A passing lint run alone cannot establish that a component belongs in a shared library.
+
+When recording, replacing or reviewing documentation videos, use `optimize-doc-videos` before committing or approving the change. If discovery is unavailable, read `.apm/skills/optimize-doc-videos/SKILL.md`. Check size, playback and captions, and keep raw captures out of Git.
