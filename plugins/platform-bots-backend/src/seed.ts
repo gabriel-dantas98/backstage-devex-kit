@@ -1,4 +1,5 @@
 import { grantsFor } from '@devex-kit/backstage-plugin-platform-bots-common';
+import { richDeployMessage } from './rich-thread';
 import type {
   BotConnection,
   BotGroup,
@@ -51,6 +52,7 @@ export const createSeed = (): PlatformBotsSeed => {
       unreadCount: 0,
       groupId: 'entrega',
       lastRunAt: '2026-12-08T18:42:00.000Z',
+      avatarPreset: 'antena',
     },
     {
       id: 'docs-bot',
@@ -65,6 +67,7 @@ export const createSeed = (): PlatformBotsSeed => {
       unreadCount: 0,
       groupId: 'entrega',
       lastRunAt: '2026-12-06T11:05:00.000Z',
+      avatarPreset: 'crt',
     },
     {
       id: 'cost-bot',
@@ -79,6 +82,7 @@ export const createSeed = (): PlatformBotsSeed => {
       unreadCount: 2,
       groupId: 'finops',
       lastRunAt: '2026-12-08T09:00:00.000Z',
+      avatarPreset: 'capsula',
     },
     {
       id: 'drift-bot',
@@ -93,6 +97,7 @@ export const createSeed = (): PlatformBotsSeed => {
       unreadCount: 1,
       groupId: 'plataforma',
       lastRunAt: '2026-12-07T22:10:00.000Z',
+      avatarPreset: 'esteira',
     },
     {
       id: 'plantao-bot',
@@ -107,6 +112,7 @@ export const createSeed = (): PlatformBotsSeed => {
       unreadCount: 0,
       groupId: 'plataforma',
       lastRunAt: '2026-12-08T21:16:00.000Z',
+      avatarPreset: 'sirene',
     },
   ];
 
@@ -278,6 +284,7 @@ export const createSeed = (): PlatformBotsSeed => {
       ],
       artifacts: [],
     },
+    richDeployMessage(),
   ];
 
   const memories: BotMemory[] = [
@@ -421,7 +428,10 @@ export const createSeed = (): PlatformBotsSeed => {
   return {
     bots: bots.map(withRuntime),
     groups,
-    messages,
+    messages: messages.map(message => ({
+      ...message,
+      parts: message.parts ?? (message.text ? [{ text: message.text }] : []),
+    })),
     memories,
     routines,
     connections,

@@ -9,11 +9,46 @@ import {
   type MessageAuthor,
   type PlatformBot,
   type ReactionEmoji,
+  type UiActionInput,
 } from '@devex-kit/backstage-plugin-platform-bots-common';
 import { ActivityList } from './ActivityList';
-import { BotAvatar } from './BotAvatar';
+import { BotAvatar, botAvatarState } from './BotAvatar';
 import { IconArrowUp, IconChevron, IconFile, IconPlus } from './icons';
-import { useRevealedText } from './useRevealedText';
+import { MessageParts } from './parts/MessageParts';
+
+const MessageBody = ({
+  message,
+  streaming,
+  mediaBase,
+  onOpenArtifact,
+  onSend,
+}: {
+  message: ChatMessage;
+  streaming: boolean;
+  mediaBase: string;
+  onOpenArtifact: (artifact: ChatArtifact) => void;
+  onSend: (
+    text: string,
+    attachments: ChatAttachmentInput[],
+    action?: UiActionInput,
+  ) => Promise<void>;
+}) => {
+  if (message.author === 'bot') {
+    return (
+      <MessageParts
+        message={message}
+        streaming={streaming}
+        mediaBase={mediaBase}
+        onOpenArtifact={onOpenArtifact}
+        onAction={(action, label) => {
+          void onSend(label, [], action);
+        }}
+      />
+    );
+  }
+  if (!message.text) return null;
+  return <p className="pb-message-text">{message.text}</p>;
+};
 
 const messageClass = (author: MessageAuthor): string => {
   switch (author) {
@@ -28,31 +63,17 @@ const messageClass = (author: MessageAuthor): string => {
   }
 };
 
-const MessageText = ({
-  message,
-  streaming,
-}: {
-  message: ChatMessage;
-  streaming: boolean;
-}) => {
-  const shown = useRevealedText(message.text, streaming);
-  const caret = streaming && shown.length < message.text.length;
-  return (
-    <p className="pb-message-text">
-      {shown}
-      {caret ? <span className="pb-caret" /> : null}
-    </p>
-  );
-};
-
 export const ChatThread = ({
   bot,
   messages,
   streamingMessageId,
+  initialText,
+  onDraftChange,
   pending = false,
   notice,
   loading = false,
   infoOpen = false,
+  mediaBase = '',
   onSend,
   onReact,
   onOpenArtifact,
@@ -61,16 +82,23 @@ export const ChatThread = ({
   bot: PlatformBot;
   messages: ChatMessage[];
   streamingMessageId?: string;
+  initialText?: string;
+  onDraftChange?: (text: string) => void;
   pending?: boolean;
   notice?: string;
   loading?: boolean;
   infoOpen?: boolean;
-  onSend: (text: string, attachments: ChatAttachmentInput[]) => Promise<void>;
+  mediaBase?: string;
+  onSend: (
+    text: string,
+    attachments: ChatAttachmentInput[],
+    action?: UiActionInput,
+  ) => Promise<void>;
   onReact: (messageId: string, emoji: ReactionEmoji) => void;
   onOpenArtifact: (artifact: ChatArtifact) => void;
   onOpenInfo: () => void;
 }) => {
-  const [draft, setDraft] = useState('');
+  const [draft, setDraft] = useState(initialText ?? '');
   const [files, setFiles] = useState<
     Array<ChatAttachmentInput & { id: string }>
   >([]);
@@ -87,6 +115,11 @@ export const ChatThread = ({
       // jsdom does not implement scrolling.
     }
   }, [messages, streamingMessageId, loading]);
+
+  const avatarState = botAvatarState({
+    pending,
+    streaming: Boolean(streamingMessageId),
+  });
 
   const submit = async () => {
     const text = draft.trim();
@@ -125,7 +158,15 @@ export const ChatThread = ({
       aria-label={`Conversa com ${bot.name}`}
     >
       <header className="pb-chat-head">
-        <BotAvatar name={bot.name} status={bot.status} size="medium" />
+        <BotAvatar
+          name={bot.name}
+          botId={bot.id}
+          preset={bot.avatarPreset}
+          status={bot.status}
+          state={avatarState}
+          busy={avatarState !== 'idle'}
+          size="medium"
+        />
         <div className="pb-chat-id">
           <button
             type="button"
@@ -147,6 +188,7 @@ export const ChatThread = ({
       <div
         className="pb-log"
         data-testid="chat-log"
+        aria-label="Histórico da conversa"
         role="log"
         aria-live="polite"
         aria-relevant="additions"
@@ -158,7 +200,15 @@ export const ChatThread = ({
         ) : null}
         {!loading && messages.length === 0 ? (
           <div className="pb-empty">
-            <BotAvatar name={bot.name} status={bot.status} size="medium" />
+            <BotAvatar
+              name={bot.name}
+              botId={bot.id}
+              preset={bot.avatarPreset}
+              status={bot.status}
+              state={avatarState}
+              busy={avatarState !== 'idle'}
+              size="medium"
+            />
             <Text as="h2" variant="title-small" weight="bold">
               Pronto para falar com {bot.name}
             </Text>
@@ -184,12 +234,13 @@ export const ChatThread = ({
                     ))}
                   </ul>
                 ) : null}
-                {message.text ? (
-                  <MessageText
-                    message={message}
-                    streaming={message.id === streamingMessageId}
-                  />
-                ) : null}
+                <MessageBody
+                  message={message}
+                  streaming={message.id === streamingMessageId}
+                  mediaBase={mediaBase}
+                  onOpenArtifact={onOpenArtifact}
+                  onSend={onSend}
+                />
                 {message.artifacts.length > 0 ? (
                   <div className="pb-artifacts">
                     {message.artifacts.map(artifact => (
@@ -280,6 +331,11 @@ export const ChatThread = ({
             ))}
           </ul>
         ) : null}
+        {initialText && draft && (
+          <Text as="p" variant="body-small" color="secondary">
+            Revise o pedido antes de enviar.
+          </Text>
+        )}
         <div className="pb-composer-box">
           <ButtonIcon
             variant="tertiary"
@@ -293,8 +349,12 @@ export const ChatThread = ({
             placeholder={`Mensagem para ${bot.name}…`}
             rows={Math.min(6, Math.max(1, draft.split('\n').length))}
             value={draft}
+            maxLength={4000}
             disabled={pending}
-            onChange={event => setDraft(event.target.value)}
+            onChange={event => {
+              setDraft(event.target.value);
+              onDraftChange?.(event.target.value);
+            }}
             onKeyDown={(event: ReactKeyboardEvent<HTMLTextAreaElement>) => {
               if (
                 event.key === 'Enter' &&

@@ -18,6 +18,18 @@ describe('platform-bots router', () => {
     );
   });
 
+  it('GET /media serves the local gif and rejects other names', async () => {
+    const gif = await request(app).get('/media/rollout.gif');
+    expect(gif.status).toBe(200);
+    expect(gif.headers['content-type']).toMatch(/image\/gif/);
+    expect(gif.body.length).toBeGreaterThan(10);
+    const missing = await request(app).get('/media/../package.json');
+    expect(missing.status).toBe(404);
+    const mp4 = await request(app).get('/media/rollout.mp4');
+    expect(mp4.status).toBe(200);
+    expect(mp4.headers['content-type']).toMatch(/video\/mp4/);
+  });
+
   it('GET /health', async () => {
     const res = await request(app).get('/health');
     expect(res.status).toBe(200);
@@ -41,6 +53,7 @@ describe('platform-bots router', () => {
     ]);
     expect(res.body.items[0].role).toBe('Release');
     expect(res.body.items[0].instructions).toContain('sexta');
+    expect(res.body.items[0].avatarPreset).toBe('antena');
   });
 
   it('GET /bots/:id returns 404 for unknown bot', async () => {
@@ -90,6 +103,29 @@ describe('platform-bots router', () => {
         toolIds: [],
       });
     expect(res.status).toBe(400);
+  });
+
+  it('POST /bots stores a catalog avatar and rejects a logo id', async () => {
+    const ok = await request(app).post('/bots').send({
+      name: 'Farol',
+      role: 'Monitor',
+      instructions: 'Observa métricas.',
+      model: 'grok-4',
+      toolIds: [],
+      avatarPreset: 'farol',
+    });
+    expect(ok.status).toBe(201);
+    expect(ok.body.avatarPreset).toBe('farol');
+
+    const banned = await request(app).post('/bots').send({
+      name: 'Marca',
+      role: 'Monitor',
+      instructions: 'Não usa logo.',
+      model: 'grok-4',
+      toolIds: [],
+      avatarPreset: 'grafana',
+    });
+    expect(banned.status).toBe(400);
   });
 
   it('POST /bots rejects an unknown model', async () => {
@@ -161,5 +197,12 @@ describe('platform-bots router', () => {
       .post('/bots/cost-bot/messages')
       .send({ text: '   ' });
     expect(res.status).toBe(400);
+  });
+
+  it('GET /kagent is unconfigured without cluster config', async () => {
+    const res = await request(app).get('/kagent');
+    expect(res.status).toBe(200);
+    expect(res.body.configured).toBe(false);
+    expect(res.body.reachable).toBe(false);
   });
 });

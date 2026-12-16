@@ -1,7 +1,194 @@
 # @devex-kit/backstage-plugin-ui-kit
 
-UI kit for Backstage built on `@backstage/ui` (React Aria + `--bui-*` tokens, no Tailwind).
+Frontend plugin for the developer hub, UI Showcase, pipelines page and Home widget. Add it to your Backstage app's dependencies for feature discovery or use the default export with `createApp`.
 
-Blocks live in `src/blocks/*`. They are plain relative-import files so they can be shipped both as an npm package and as a shadcn-style registry (`/registry.json` at the repo root).
+Start the dev app with `yarn dev` at the repository root, sign in as a guest and visit `/ui-kit/service`. Use `?view=logs` to share a panel or `/ui-kit/showcase?example=trace` to share an example. Local draft content stays out of URLs and resets on page exit.
+
+`BotAvatarArt` lives in `@devex-kit/backstage-plugin-ui-kit-react` (role `web-library`) so other frontend plugins can import it. This package re-exports it. Regenerate with `yarn avatars:generate`.
 
 Dev app: `yarn start` at the repo root (frontend :3000; `yarn start-backend` provides guest auth on :7007).
+
+## Build another status view
+
+The status engine is pure TypeScript. Define the domain once, then use its
+summary in a dashboard, widget or filter bar. For example, a service check view
+can share the same controls as the pipeline table.
+
+```tsx
+import { useState } from 'react';
+import {
+  createStatusEngine,
+  StatusFilters,
+} from '@devex-kit/backstage-plugin-ui-kit-react';
+
+type Check = { name: string; ok: boolean };
+type State = 'healthy' | 'down';
+
+const checks = createStatusEngine<Check, State>({
+  statuses: {
+    down: { label: 'Unavailable', tone: 'danger' },
+    healthy: { label: 'Healthy', tone: 'success' },
+  },
+  statusOf: check => (check.ok ? 'healthy' : 'down'),
+  searchText: check => check.name,
+});
+
+export function Services({ items, query }: { items: Check[]; query: string }) {
+  const [selected, select] = useState<State | null>(null);
+  const matches = checks.search(items, query);
+  return (
+    <>
+      <StatusFilters
+        summary={checks.summarize(matches)}
+        value={selected}
+        onChange={select}
+      />
+      <ul>
+        {checks.filter(matches, selected).map(item => (
+          <li key={item.name}>{item.name}</li>
+        ))}
+      </ul>
+    </>
+  );
+}
+```
+
+Count the search matches before filtering by status and paginating. A null
+selection shows all matches. The pipeline widget prioritizes failures, running,
+queued and canceled runs in that order. Only a nonempty set of successes is green.
+
+## Connect a failure to a bot
+
+Use `<CicdTable runs={runs} onInvestigate={openInvestigation} />` to receive the
+selected failed run. Omit the callback to hide the action. Pass `[]` for an
+empty data source. Omitting `runs` loads demo data.
+
+The bundled page uses the optional `bots` route. Register both plugins in the
+host app and call `bind(uiKit.externalRoutes, { bots: platformBots.routes.root })`
+in `createApp`'s `bindRoutes` callback, as shown in [the integrated dev app](../theme-customizer/dev/index.tsx).
+The page targets `deploy-bot` and sends a `BotDraft` through navigation state.
+Review and edit the draft before sending. Never include secrets or raw logs
+in `evidence`. Browser history state is not a secret store.
+For use inside another plugin, import blocks and types from [UI Kit React](../ui-kit-react/README.md). The original component exports remain available to existing applications. See the [registry guide](../../docs/registry.md) to copy the blocks into your own application.
+
+| route               | block                                                          |
+| ------------------- | -------------------------------------------------------------- |
+| `/ui-kit/service`   | Service overview, delivery, incident investigation and catalog |
+| `/ui-kit/showcase`  | Searchable component previews and TSX                          |
+| `/ui-kit/theme`     | Theme controls                                                 |
+| `/ui-kit/pipelines` | CI/CD table                                                    |
+| `/ui-kit/rich`      | Markdown, media, stat, data table, chart, declarative UI       |
+
+## Blocks
+
+- `MarkdownView` — GFM (`react-markdown` + `remark-gfm`). Raw HTML is skipped (`skipHtml`, no `rehype-raw`). `sanitizeHref` keeps only `http`, `https` and `mailto`, and links open with `rel="noopener noreferrer"`.
+- `MediaView` — `img` for images and GIFs (lazy, alt, max size). GIF playback waits when `prefers-reduced-motion: reduce`. `video` uses native controls, `playsInline`, and never autoplays. `sanitizeMediaSrc` rejects `javascript:` and `data:`. A `data:` URL is rendered only when `rawMediaSrc` built it for a raster, audio, or video type (`image/svg+xml` and `text/html` stay blocked).
+- `Chart` — line, bar, area, pie via `recharts`. The plot is `aria-hidden`. A summary and a data table stay in the accessibility tree.
+- `Stat` — KPI on a BUI card.
+- `DataTable` — string columns and rows on the BUI table. The region scrolls horizontally.
+- `GenerativeUi` — declarative UI. Pass `extensions` to add or replace a node type.
+
+`react-markdown@10.1.0`, `remark-gfm@4.0.1`, `recharts@3.11.3` and `zod@4.6.7` are pinned.
+
+## UI spec
+
+```json
+{
+  "type": "ui",
+  "version": 1,
+  "root": {
+    "type": "card",
+    "title": "Deploy / FinOps",
+    "children": [
+      {
+        "type": "grid",
+        "columns": 3,
+        "children": [
+          {
+            "type": "stat",
+            "label": "Build",
+            "value": "1842",
+            "hint": "payments-api"
+          },
+          {
+            "type": "stat",
+            "label": "Cost",
+            "value": "+18%",
+            "tone": "warning"
+          }
+        ]
+      },
+      {
+        "type": "chart",
+        "kind": "bar",
+        "title": "Daily cost",
+        "summary": "payments-api cost this week, peak on Thursday.",
+        "series": [{ "key": "usd", "label": "USD" }],
+        "points": [{ "label": "Thu", "values": { "usd": 180 } }]
+      },
+      {
+        "type": "table",
+        "caption": "Services",
+        "columns": ["Service", "Status"],
+        "rows": [["payments-api", "ready"]]
+      },
+      {
+        "type": "button",
+        "label": "Ask the owner",
+        "action": {
+          "type": "deploy.request_approval",
+          "payload": { "build": "1842" }
+        }
+      },
+      {
+        "type": "entityLink",
+        "ref": "component:default/payments-api",
+        "label": "payments-api"
+      }
+    ]
+  }
+}
+```
+
+Node types: `card`, `stack`, `grid`, `stat`, `table`, `badge`, `button`, `progress`, `alert`, `chart` (`line` | `bar` | `area` | `pie`), `entityLink`. Unknown or invalid nodes render a visible fallback. Button actions are `{ type, payload }` handed to `onAction`. Nothing is evaluated.
+
+`entityLink.ref` is `kind:namespace/name`. A safe `href` (`http`/`https`) wins; otherwise the link is `/catalog/{namespace}/{kind}/{name}`.
+Dev app: `yarn start` at the repo root starts the theme-customizer dev app, which mounts this package (frontend :3000; `yarn start-backend` provides guest auth on :7007). `yarn workspace @devex-kit/backstage-plugin-ui-kit start` is this package alone.
+
+## Theme controls
+
+Reusable pieces for a Slack-style theme editor. The theme customizer plugin composes them; nothing here talks to `StorageApi`.
+
+| export                                  | role                                                                                                         |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `ColorSwatchPicker`                     | Swatches plus a native color input                                                                           |
+| `FontPicker`                            | Curated `@fontsource` families (Inter, IBM Plex Sans, Atkinson Hyperlegible, JetBrains Mono) and a base size |
+| `ThemePreviewCard`                      | Mini chrome rendered with the palette you pass in                                                            |
+| `ContrastBadge`                         | WCAG ratio for one pair (`pass` / `warn` / `fail`)                                                           |
+| `contrastRatio`, `contrastPairs`        | Contrast math                                                                                                |
+| `serializeTheme`, `parseThemeInput`     | Share string and JSON, validated with zod                                                                    |
+| `applyThemeDocument`, `useThemePreview` | Write BUI custom properties (and sidebar/header shell vars) on a `<style>` tag so the change is immediate    |
+| `ThemeShowcase`                         | Gallery of the controls, mounted at `/ui-kit/theme`                                                          |
+
+Faces load when a theme selects them (`ensureFont`). They are SIL Open Font License 1.1, bundled from `@fontsource` (latin 400/600 or 700). No Google Fonts CDN.
+
+| family                | license | source                                     |
+| --------------------- | ------- | ------------------------------------------ |
+| Inter                 | OFL 1.1 | https://github.com/rsms/inter              |
+| IBM Plex Sans         | OFL 1.1 | https://github.com/IBM/plex                |
+| Atkinson Hyperlegible | OFL 1.1 | https://www.brailleinstitute.org/freefont/ |
+| JetBrains Mono        | OFL 1.1 | https://github.com/JetBrains/JetBrainsMono |
+
+`applyThemeDocument` writes `@layer theme` rules for `[data-theme-mode='light']` and `[data-theme-mode='dark']`. It copies the active mode onto `html`, because Backstage sets `data-theme-mode` on `body`. `--bui-font-regular`, `--bui-font-monospace`, `--bui-font-size-*`, `--bui-radius-*`, and `--bui-space` cover type, corners, and density. Sidebar and header colors that MUI paints outside a layer use `!important` inside `@layer theme`.
+
+Preset palettes (accent, background, surface, text, sidebar, sidebar text), all MIT, no logos:
+
+| preset       | inspired by  | source                                            | note                                         |
+| ------------ | ------------ | ------------------------------------------------- | -------------------------------------------- |
+| GitHub       | GitHub       | https://github.com/primer/primitives              |                                              |
+| One Dark Pro | One Dark Pro | https://github.com/Binaryify/OneDark-Pro          | light derivado / derived from Atom One Light |
+| Dracula      | Dracula      | https://github.com/dracula/visual-studio-code     | original light, not Dracula Pro              |
+| Tokyo Night  | Tokyo Night  | https://github.com/enkia/tokyo-night-vscode-theme | Day + Night                                  |
+| Catppuccin   | Catppuccin   | https://github.com/catppuccin/palette             | Latte + Mocha, palette v1.8.0                |
+| Nord         | Nord         | https://github.com/nordtheme/nord                 | light derivado / derived from Snow Storm     |
+| Gruvbox      | Gruvbox      | https://github.com/jdinhify/vscode-theme-gruvbox  | original palette by morhetz                  |

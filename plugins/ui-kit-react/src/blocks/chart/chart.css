@@ -1,0 +1,41 @@
+.dk-chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bui-space-2);
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+}
+
+.dk-chart-plot {
+  width: 100%;
+  height: 180px;
+  min-width: 0;
+}
+
+.dk-chart table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.dk-chart th,
+.dk-chart td {
+  border-bottom: 1px solid var(--bui-border-1);
+  padding: var(--bui-space-1) var(--bui-space-2);
+  text-align: left;
+  color: var(--bui-fg-primary);
+  font-size: var(--bui-font-size-2);
+}
+
+.dk-chart caption.dk-sr,
+.dk-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

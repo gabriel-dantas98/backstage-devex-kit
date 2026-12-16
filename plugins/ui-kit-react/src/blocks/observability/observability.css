@@ -1,0 +1,380 @@
+.dk-logs,
+.dk-metrics {
+  container-type: inline-size;
+  min-width: 0;
+  font: 0.875rem/1.5 var(--bui-font-regular, system-ui);
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--bui-border-1);
+  border-radius: var(--bui-radius-4, 12px);
+}
+.dk-logs {
+  color-scheme: dark;
+  background: #101722;
+  border-color: #253040;
+  color: #e6edf6;
+  --obs-muted: #a5b5cb;
+  --obs-divider: #2d384a;
+}
+.dk-obs-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 16px 18px 12px;
+}
+.dk-obs-head h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 0;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+.dk-obs-head > span {
+  color: var(--obs-muted);
+  font-size: 0.8125rem;
+}
+.dk-logs button,
+.dk-metrics button {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+  border-radius: 6px;
+  padding: 0;
+}
+.dk-logs button:focus-visible,
+.dk-logs select:focus-visible,
+.dk-log-tools label:focus-within,
+.dk-metrics :focus-visible {
+  outline: 2px solid var(--obs-focus, #7cb7ff);
+  outline-offset: 1px;
+}
+.dk-logs .dk-log-tail,
+.dk-logs .dk-log-copy,
+.dk-logs .dk-log-trace,
+.dk-log-empty button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid #435064;
+  background: #1b2534;
+  font-size: 0.8125rem;
+  color: #e6edf6;
+}
+.dk-logs .dk-log-tail {
+  margin-left: auto;
+}
+.dk-logs button:hover,
+.dk-logs button[aria-expanded='true'] {
+  background-color: #243043;
+}
+.dk-log-tools {
+  padding: 0 18px 14px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.dk-log-tools label,
+.dk-log-tools select {
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  background: #0c121c;
+  border: 1px solid #435064;
+  border-radius: 6px;
+  min-height: 36px;
+  font: inherit;
+  color: inherit;
+}
+.dk-log-tools label {
+  flex: 1 1 180px;
+  gap: 8px;
+  color: var(--obs-muted);
+}
+.dk-log-tools input {
+  min-width: 0;
+  flex: 1;
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: #e6edf6;
+  outline: 0;
+  font: inherit;
+}
+.dk-log-tools input::placeholder {
+  color: var(--obs-muted);
+  opacity: 1;
+}
+.dk-log-tools select {
+  cursor: pointer;
+}
+.dk-log-body {
+  max-height: 24rem;
+  overflow: auto;
+  scrollbar-color: #435064 #101722;
+  border-block: 1px solid var(--obs-divider);
+  font: 0.8125rem/1.55 var(--bui-font-monospace, ui-monospace, monospace);
+  padding: 5px 0;
+}
+.dk-log-body .dk-log-row {
+  display: grid;
+  grid-template-columns: 12px 13ch 6ch minmax(11ch, 16ch) minmax(0, 1fr);
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  align-items: baseline;
+  overflow-wrap: anywhere;
+  border-radius: 0;
+  padding: 7px 16px;
+  outline-offset: -2px;
+}
+.dk-log-row > svg {
+  align-self: start;
+  margin-top: 4px;
+  color: var(--obs-muted);
+}
+.dk-log-row[aria-expanded='true'] > svg {
+  transform: rotate(90deg);
+}
+.dk-log-row time,
+.dk-log-detail dt {
+  color: var(--obs-muted);
+}
+.dk-log-row strong {
+  text-transform: uppercase;
+  font-weight: 600;
+  color: #6ee7cd;
+}
+.dk-log-row span:first-of-type {
+  color: #a2c6ff;
+}
+.dk-log-row span:last-of-type {
+  white-space: pre-wrap;
+}
+.dk-log-entry[data-level='error'] {
+  background: #361f2d;
+}
+.dk-log-entry[data-level='error'] strong {
+  color: #ff99a4;
+}
+.dk-log-entry[data-level='warn'] strong {
+  color: #ffd382;
+}
+.dk-log-entry[data-level='debug'] strong {
+  color: #c4b5fd;
+}
+.dk-log-detail {
+  background: #141f2f;
+  border-bottom: 1px solid var(--obs-divider);
+  padding: 12px 18px 16px 38px;
+  overflow-wrap: anywhere;
+}
+.dk-log-detail dl,
+.dk-log-detail dd {
+  margin: 0;
+}
+.dk-log-detail dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28ch), 1fr));
+  gap: 10px;
+}
+.dk-log-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.dk-logs .dk-log-trace {
+  color: #a2c6ff;
+}
+.dk-log-empty {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 20px;
+}
+.dk-logs footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 18px;
+  font-size: 0.8125rem;
+  color: var(--obs-muted);
+}
+.dk-logs footer span:first-child::before {
+  display: inline-block;
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  margin-right: 8px;
+}
+.dk-logs footer [data-active='true'] {
+  color: #6ee7cd;
+}
+
+.dk-metrics {
+  color: var(--bui-fg-primary);
+  background: var(--bui-bg-neutral-1);
+  --obs-muted: color-mix(
+    in srgb,
+    var(--bui-fg-primary) 74%,
+    var(--bui-bg-neutral-1)
+  );
+  --obs-focus: var(--bui-fg-info);
+  --obs-latency: #5e47ce;
+  --obs-traffic: #00766c;
+}
+[data-theme-mode='dark'] .dk-metrics {
+  --obs-latency: #cab5ff;
+  --obs-traffic: #67e3d3;
+}
+.dk-metrics-range {
+  margin-left: auto;
+  display: flex;
+  padding: 3px;
+  gap: 2px;
+  background: var(--bui-bg-app);
+  border-radius: 8px;
+  border: 1px solid var(--bui-border-1);
+}
+.dk-metrics-range button {
+  min-width: 42px;
+  min-height: 28px;
+  font-size: 0.8125rem;
+  border: 1px solid transparent;
+}
+.dk-metrics button:hover,
+.dk-metrics summary:hover {
+  background: var(--bui-bg-neutral-2);
+}
+.dk-metrics-range button[aria-pressed='true'] {
+  background: var(--bui-bg-neutral-1);
+  border-color: var(--bui-border-1);
+  font-weight: 600;
+}
+.dk-metrics-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 0 12px 14px;
+  color: var(--obs-muted);
+  font-size: 0.8125rem;
+}
+.dk-metrics-legend button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+}
+.dk-metrics-legend button::before {
+  content: '';
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--series-color);
+}
+.dk-metrics-legend button[aria-pressed='false'] {
+  text-decoration: line-through;
+}
+.dk-metrics-legend button[aria-pressed='false']::before {
+  background: currentColor;
+}
+.dk-metrics-legend strong {
+  color: var(--bui-fg-primary);
+  font-weight: 650;
+}
+.dk-metrics-legend time {
+  margin-left: auto;
+  padding-right: 6px;
+}
+.dk-metrics-plot {
+  height: 228px;
+  padding-inline: 8px;
+}
+.dk-metrics > p {
+  margin: 0;
+  padding: 18px;
+  color: var(--obs-muted);
+}
+.dk-metrics-table {
+  border-top: 1px solid var(--bui-border-1);
+  margin-top: 14px;
+}
+.dk-metrics-table summary {
+  padding: 10px 18px;
+  color: var(--obs-muted);
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+.dk-metrics-table > div {
+  max-height: 200px;
+  overflow: auto;
+}
+.dk-metrics-table table {
+  width: 100%;
+  font-size: 0.8125rem;
+  border-collapse: collapse;
+}
+.dk-metrics-table th,
+.dk-metrics-table td {
+  padding: 6px 18px;
+  text-align: right;
+  border-top: 1px solid var(--bui-border-1);
+}
+.dk-metrics-table th:first-child {
+  text-align: left;
+}
+.dk-metrics-table tbody th {
+  font-weight: 400;
+}
+@container (max-width: 670px) {
+  .dk-log-body .dk-log-row {
+    grid-template-columns: 12px 13ch 6ch minmax(0, 1fr);
+    row-gap: 2px;
+  }
+  .dk-log-row span:last-of-type {
+    grid-column: 2/-1;
+  }
+}
+@container (max-width: 420px) {
+  .dk-log-body .dk-log-row {
+    grid-template-columns: 12px minmax(0, 1fr) 6ch;
+    column-gap: 8px;
+    padding-inline: 12px;
+  }
+  .dk-log-row span:first-of-type {
+    grid-column: 2/-1;
+  }
+  .dk-log-tools label,
+  .dk-log-tools select {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .dk-log-tools input {
+    font-size: 1rem;
+  }
+  .dk-metrics .dk-metrics-range {
+    margin: 0;
+    flex: 1 1 100%;
+  }
+  .dk-metrics-range button {
+    flex: 1;
+  }
+  .dk-metrics-table th,
+  .dk-metrics-table td {
+    padding-inline: 6px;
+  }
+  .dk-obs-head {
+    padding-inline: 12px;
+  }
+  .dk-metrics-legend time {
+    margin-left: 6px;
+  }
+}

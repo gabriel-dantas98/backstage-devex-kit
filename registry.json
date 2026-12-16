@@ -11,19 +11,39 @@
       "dependencies": ["@backstage/ui"],
       "files": [
         {
-          "path": "plugins/ui-kit/src/blocks/cicd-table/cicd-table.tsx",
+          "path": "plugins/ui-kit-react/src/blocks/cicd-table/cicd-table.tsx",
           "type": "registry:file",
           "target": "~/src/components/devex-kit/cicd-table/cicd-table.tsx"
         },
         {
-          "path": "plugins/ui-kit/src/blocks/cicd-table/mock-pipelines.ts",
+          "path": "plugins/ui-kit-react/src/blocks/cicd-table/mock-pipelines.ts",
           "type": "registry:file",
           "target": "~/src/components/devex-kit/cicd-table/mock-pipelines.ts"
         },
         {
-          "path": "plugins/ui-kit/src/blocks/cicd-table/cicd-table.css",
+          "path": "plugins/ui-kit-react/src/blocks/cicd-table/cicd-table.css",
           "type": "registry:file",
           "target": "~/src/components/devex-kit/cicd-table/cicd-table.css"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/cicd-table/pipelines.ts",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/cicd-table/pipelines.ts"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/status-filters/status-engine.ts",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/status-filters/status-engine.ts"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/status-filters/status-filters.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/status-filters/status-filters.tsx"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/status-filters/status-filters.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/status-filters/status-filters.css"
         }
       ]
     },
@@ -36,11 +56,421 @@
       "registryDependencies": ["@devex-kit/cicd-table"],
       "files": [
         {
-          "path": "plugins/ui-kit/src/blocks/pipelines-widget/pipelines-widget.tsx",
+          "path": "plugins/ui-kit-react/src/blocks/pipelines-widget/pipelines-widget.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/pipelines-widget/pipelines-summary.tsx"
+        },
+        {
+          "path": "plugins/ui-kit/src/extensions/pipelinesWidget.tsx",
           "type": "registry:file",
           "target": "~/src/components/devex-kit/pipelines-widget/pipelines-widget.tsx"
         }
       ]
+    },
+    {
+      "name": "status-filters",
+      "type": "registry:block",
+      "title": "Status filters",
+      "description": "Reusable status counts, search and filtering for arbitrary records.",
+      "dependencies": ["@backstage/ui"],
+      "files": [
+        {
+          "path": "plugins/ui-kit-react/src/blocks/status-filters/status-engine.ts",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/status-filters/status-engine.ts"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/status-filters/status-filters.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/status-filters/status-filters.tsx"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/status-filters/status-filters.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/status-filters/status-filters.css"
+        }
+      ]
+    },
+    {
+      "name": "bot-avatar",
+      "type": "registry:block",
+      "title": "Pixel-art bot avatar",
+      "description": "16x16 robot avatar with idle, thinking and responding frames. Light and dark tiles. Animations stop under prefers-reduced-motion.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "plugins/ui-kit-react/src/bot-avatar/bot-avatar.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/bot-avatar/bot-avatar.tsx"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/bot-avatar/bot-avatar.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/bot-avatar/bot-avatar.css"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/bot-avatar/presets.generated.ts",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/bot-avatar/presets.generated.ts"
+        }
+      ]
+    },
+    {
+      "name": "markdown-view",
+      "type": "registry:block",
+      "title": "Markdown view",
+      "description": "GFM markdown on BUI tokens. No raw HTML. Links limited to http, https and mailto.",
+      "dependencies": ["@backstage/ui", "react-markdown", "remark-gfm"],
+      "files": [
+        {
+          "path": "plugins/ui-kit-react/src/blocks/markdown/markdown-view.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/markdown/markdown-view.tsx"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/markdown/markdown-view.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/markdown/markdown-view.css"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/markdown/sanitize-href.ts",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/markdown/sanitize-href.ts"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/markdown/node-text.ts",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/markdown/node-text.ts"
+        }
+      ]
+    },
+    {
+      "name": "media-view",
+      "type": "registry:block",
+      "title": "Media view",
+      "description": "Image, GIF and video. Video does not autoplay. GIFs wait when the user prefers reduced motion.",
+      "dependencies": ["@backstage/ui"],
+      "registryDependencies": ["@devex-kit/markdown-view"],
+      "files": [
+        {
+          "path": "plugins/ui-kit-react/src/blocks/media/media-view.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/media/media-view.tsx"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/media/media-view.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/media/media-view.css"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/media/use-reduced-motion.ts",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/media/use-reduced-motion.ts"
+        }
+      ]
+    },
+    {
+      "name": "chart",
+      "type": "registry:block",
+      "title": "Chart",
+      "description": "Line, bar, area and pie charts (recharts) with a visible summary and table alternative.",
+      "dependencies": ["@backstage/ui", "recharts"],
+      "files": [
+        {
+          "path": "plugins/ui-kit-react/src/blocks/chart/chart.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/chart/chart.tsx"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/chart/chart.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/chart/chart.css"
+        }
+      ]
+    },
+    {
+      "name": "stat",
+      "type": "registry:block",
+      "title": "Stat",
+      "description": "KPI stat on a BUI card.",
+      "dependencies": ["@backstage/ui"],
+      "files": [
+        {
+          "path": "plugins/ui-kit-react/src/blocks/stat/stat.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/stat/stat.tsx"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/stat/stat.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/stat/stat.css"
+        }
+      ]
+    },
+    {
+      "name": "data-table",
+      "type": "registry:block",
+      "title": "Data table",
+      "description": "String grid on the BUI table. Wide tables scroll horizontally.",
+      "dependencies": ["@backstage/ui"],
+      "files": [
+        {
+          "path": "plugins/ui-kit-react/src/blocks/data-table/data-table.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/data-table/data-table.tsx"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/data-table/data-table.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/data-table/data-table.css"
+        }
+      ]
+    },
+    {
+      "name": "generative-ui",
+      "type": "registry:block",
+      "title": "Generative UI",
+      "description": "Zod-validated declarative UI (card, stack, grid, stat, table, badge, button, progress, alert, chart, entity link). Extend the registry. No eval.",
+      "dependencies": ["@backstage/ui", "zod", "recharts"],
+      "registryDependencies": [
+        "@devex-kit/chart",
+        "@devex-kit/stat",
+        "@devex-kit/data-table",
+        "@devex-kit/markdown-view"
+      ],
+      "files": [
+        {
+          "path": "plugins/ui-kit-react/src/blocks/generative-ui/schema.ts",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/generative-ui/schema.ts"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/generative-ui/registry.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/generative-ui/registry.tsx"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/generative-ui/fallback.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/generative-ui/fallback.tsx"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/generative-ui/generative-ui.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/generative-ui/generative-ui.css"
+        }
+      ]
+    },
+    {
+      "name": "platform",
+      "type": "registry:block",
+      "title": "Platform elements",
+      "description": "Service catalog cards, filterable grid, icons, tooltips and status controls.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "plugins/ui-kit-react/src/blocks/platform/icons.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/platform/icons.tsx"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/platform/platform.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/platform/platform.css"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/platform/platform.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/platform/platform.tsx"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/platform/services.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/platform/services.tsx"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/platform/tooltip.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/platform/tooltip.tsx"
+        }
+      ],
+      "registryDependencies": ["@devex-kit/status-filters"]
+    },
+    {
+      "name": "changes",
+      "type": "registry:block",
+      "title": "Code review",
+      "description": "Review a pull request and compare unified and split patches.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "plugins/ui-kit-react/src/blocks/changes/changes.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/changes/changes.css"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/changes/changes.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/changes/changes.tsx"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/changes/diff.ts",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/changes/diff.ts"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/changes/sample.ts",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/changes/sample.ts"
+        }
+      ]
+    },
+    {
+      "name": "code-editor",
+      "type": "registry:block",
+      "title": "Text editor and YAML viewer",
+      "description": "Edit plain text, YAML or Markdown with search and local previews.",
+      "dependencies": ["yaml"],
+      "files": [
+        {
+          "path": "plugins/ui-kit-react/src/blocks/code-editor/code-editor.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/code-editor/code-editor.css"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/code-editor/code-editor.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/code-editor/code-editor.tsx"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/code-editor/syntax.ts",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/code-editor/syntax.ts"
+        }
+      ],
+      "registryDependencies": ["@devex-kit/markdown-view"]
+    },
+    {
+      "name": "observability",
+      "type": "registry:block",
+      "title": "Telemetry",
+      "description": "Filter structured logs, inspect traces and explore time-series metrics.",
+      "dependencies": ["recharts", "react-is@18.3.1"],
+      "files": [
+        {
+          "path": "plugins/ui-kit-react/src/blocks/observability/model.ts",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/observability/model.ts"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/observability/observability.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/observability/observability.css"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/observability/observability.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/observability/observability.tsx"
+        }
+      ],
+      "registryDependencies": ["@devex-kit/status-filters"]
+    },
+    {
+      "name": "topology",
+      "type": "registry:block",
+      "title": "Topology",
+      "description": "Inspect service dependencies and delivery pipelines.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "plugins/ui-kit-react/src/blocks/topology/examples.ts",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/topology/examples.ts"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/topology/layout.ts",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/topology/layout.ts"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/topology/topology.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/topology/topology.css"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/topology/topology.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/topology/topology.tsx"
+        }
+      ]
+    },
+    {
+      "name": "trace",
+      "type": "registry:block",
+      "title": "Trace waterfall",
+      "description": "Drill into a request timeline and span attributes.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "plugins/ui-kit-react/src/blocks/trace/trace.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/trace/trace.css"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/trace/trace.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/trace/trace.tsx"
+        }
+      ]
+    },
+    {
+      "name": "quality",
+      "type": "registry:block",
+      "title": "Quality report",
+      "description": "Inspect test retries and release checks.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "plugins/ui-kit-react/src/blocks/quality/quality.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/quality/quality.css"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/quality/quality.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/quality/quality.tsx"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/quality/sample.ts",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/quality/sample.ts"
+        }
+      ]
+    },
+    {
+      "name": "scaffold",
+      "type": "registry:block",
+      "title": "Service scaffolding",
+      "description": "Generate catalog and infrastructure request manifests for review.",
+      "dependencies": ["@backstage/ui", "yaml"],
+      "files": [
+        {
+          "path": "plugins/ui-kit-react/src/blocks/scaffold/manifests.ts",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/scaffold/manifests.ts"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/scaffold/scaffold.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/scaffold/scaffold.css"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/scaffold/scaffold.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/scaffold/scaffold.tsx"
+        }
+      ],
+      "registryDependencies": ["@devex-kit/code-editor"]
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "name": "@devex-kit/backstage-plugin-ui-kit",
   "version": "0.0.0",
-  "description": "UI kit for Backstage: composed blocks (CI/CD table, homepage widgets) on top of @backstage/ui",
+  "description": "UI Kit pages and homepage extensions for Backstage",
   "license": "Apache-2.0",
   "main": "src/index.ts",
   "types": "src/index.ts",
@@ -14,7 +14,8 @@
     "role": "frontend-plugin",
     "pluginId": "ui-kit",
     "pluginPackages": [
-      "@devex-kit/backstage-plugin-ui-kit"
+      "@devex-kit/backstage-plugin-ui-kit",
+      "@devex-kit/backstage-plugin-ui-kit-react"
     ]
   },
   "sideEffects": [
@@ -32,7 +33,9 @@
   "dependencies": {
     "@backstage/frontend-plugin-api": "^1.0.0",
     "@backstage/plugin-home-react": "^0.1.44",
-    "@backstage/ui": "^0.20.0"
+    "@backstage/ui": "^0.20.0",
+    "@devex-kit/backstage-plugin-platform-bots-common": "workspace:^",
+    "@devex-kit/backstage-plugin-ui-kit-react": "workspace:^"
   },
   "peerDependencies": {
     "react": "^18.0.2",
@@ -44,9 +47,10 @@
     "@backstage/frontend-defaults": "^0.5.8",
     "@backstage/plugin-auth": "^0.1.14",
     "@backstage/plugin-home": "^0.9.12",
-    "@testing-library/dom": "^9.0.0",
+    "@devex-kit/backstage-plugin-platform-bots": "workspace:^",
+    "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^6.0.0",
-    "@testing-library/react": "^14.0.0",
+    "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.0.0",
     "@types/react": "^18",
     "@types/react-dom": "^18",

@@ -102,6 +102,27 @@ describe('ChatThread', () => {
     expect(onOpenInfo).toHaveBeenCalled();
   });
 
+  it('moves the header avatar from thinking to responding', () => {
+    const props = {
+      bot,
+      messages,
+      onSend: jest.fn(),
+      onReact: () => undefined,
+      onOpenArtifact: () => undefined,
+      onOpenInfo: () => undefined,
+    };
+    const { rerender } = render(<ChatThread {...props} pending />);
+    expect(document.querySelector('.pb-chat-head svg')).toHaveAttribute(
+      'data-state',
+      'thinking',
+    );
+    rerender(<ChatThread {...props} streamingMessageId="m2" />);
+    expect(document.querySelector('.pb-chat-head svg')).toHaveAttribute(
+      'data-state',
+      'responding',
+    );
+  });
+
   it('sends the draft from the composer', async () => {
     const onSend = jest.fn().mockResolvedValue(undefined);
     render(

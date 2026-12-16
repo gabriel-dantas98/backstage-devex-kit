@@ -35,4 +35,35 @@ describe('CreateBotDialog', () => {
       toolIds: ['catalog.search'],
     });
   });
+
+  it('sends the avatar chosen from the radio group', async () => {
+    const onCreate = jest.fn();
+    render(
+      <CreateBotDialog
+        isOpen
+        onOpenChange={() => undefined}
+        onCreate={onCreate}
+      />,
+    );
+
+    expect(screen.getByRole('radio', { name: 'Automático' })).toBeChecked();
+    await userEvent.click(screen.getByRole('radio', { name: 'Visor' }));
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Nome' }),
+      'Auditor',
+    );
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Cargo' }),
+      'Segurança',
+    );
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Instruções' }),
+      'Revisa permissões novas.',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Criar bot' }));
+
+    expect(onCreate).toHaveBeenCalledWith(
+      expect.objectContaining({ avatarPreset: 'visor' }),
+    );
+  });
 });

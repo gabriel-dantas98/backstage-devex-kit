@@ -1,0 +1,211 @@
+.dk-editor {
+  --dk-ink: #101723;
+  --dk-strip: #182131;
+  --dk-muted: #aabbd1;
+  --dk-divider: #303e52;
+  color-scheme: dark;
+  font-family: var(--bui-font-regular, system-ui);
+  font-size: 0.8125rem;
+  color: #e7eef8;
+  background: var(--dk-ink);
+  border: 1px solid var(--dk-divider);
+  border-radius: var(--bui-radius-3, 8px);
+  overflow: hidden;
+  min-width: 0;
+}
+.dk-editor-head,
+.dk-editor-footer,
+.dk-editor-find,
+.dk-editor-file,
+.dk-editor-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dk-editor-head,
+.dk-editor-footer,
+.dk-editor-find {
+  background: var(--dk-strip);
+  flex-wrap: wrap;
+  padding: 8px 12px;
+}
+.dk-editor-head,
+.dk-editor-find {
+  border-bottom: 1px solid var(--dk-divider);
+}
+.dk-editor-file {
+  margin-right: auto;
+  min-width: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.dk-editor-file svg {
+  color: #97caff;
+  flex-shrink: 0;
+}
+.dk-editor-file span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.dk-editor-actions {
+  gap: 3px;
+}
+.dk-editor-head button,
+.dk-editor-find button,
+.dk-editor-find input {
+  border: 1px solid transparent;
+  color: #dee8f5;
+  font: inherit;
+  padding: 5px 9px;
+  min-height: 32px;
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+}
+.dk-editor-find input {
+  cursor: text;
+  flex: 1;
+  min-width: 100px;
+  background: var(--dk-ink);
+  border-color: #53647b;
+}
+.dk-editor-find input::placeholder {
+  color: var(--dk-muted);
+}
+.dk-editor-find button {
+  min-width: 32px;
+  font-size: 1rem;
+  padding: 3px;
+}
+.dk-editor-head button:disabled,
+.dk-editor-find button:disabled {
+  cursor: default;
+  color: #8999b0;
+}
+.dk-editor-actions button:enabled:hover,
+.dk-editor-find button:enabled:hover {
+  background: #2c3b50;
+}
+.dk-editor-actions button[aria-pressed='true'],
+.dk-editor-actions button[aria-expanded='true'] {
+  background: #244265;
+  color: #d7ebff;
+}
+.dk-editor-head button:focus-visible,
+.dk-editor-find button:focus-visible,
+.dk-editor-find input:focus-visible {
+  outline: 2px solid #8dcaff;
+  outline-offset: 1px;
+}
+.dk-editor-body {
+  display: flex;
+  height: clamp(14rem, 38vh, 27rem);
+}
+.dk-editor-body:focus-within {
+  box-shadow: inset 0 0 0 2px #76b9ff;
+}
+.dk-editor-content,
+.dk-editor-gutter {
+  position: relative;
+  overflow: hidden;
+}
+.dk-editor-gutter {
+  flex: none;
+  border-right: 1px solid var(--dk-divider);
+  color: #91a4c0;
+  text-align: right;
+  user-select: none;
+}
+.dk-editor-content {
+  flex: 1;
+}
+.dk-editor-content pre,
+.dk-editor-gutter pre,
+.dk-editor-content textarea {
+  font-family: var(--bui-font-monospace, ui-monospace, monospace);
+  font-size: 0.875rem;
+  font-weight: 400;
+  font-variant-ligatures: none;
+  letter-spacing: 0;
+  text-align: inherit;
+  line-height: 1.65;
+  white-space: pre;
+  overflow-wrap: normal;
+  tab-size: 2;
+  padding: 14px;
+  margin: 0;
+  border: 0;
+  box-sizing: border-box;
+  background: transparent;
+  color: inherit;
+}
+.dk-editor-content pre {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  pointer-events: none;
+}
+.dk-editor-content textarea {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: text;
+  resize: none;
+  overflow: auto;
+  color: transparent;
+  caret-color: white;
+  outline: none;
+}
+.dk-editor-content textarea::selection {
+  background: rgba(88, 158, 246, 0.38);
+}
+.dk-editor-content [data-token='key'] {
+  color: #8ecbff;
+}
+.dk-editor-content [data-token='literal'] {
+  color: #ffbe88;
+}
+.dk-editor-content [data-token='string'] {
+  color: #9de3c2;
+}
+.dk-editor-content mark {
+  background: #ffd77b;
+  color: #182239;
+}
+.dk-editor-preview {
+  color-scheme: normal;
+  padding: 20px;
+  background: var(--bui-bg-neutral-1, #fff);
+  color: var(--bui-fg-primary, #152033);
+  height: clamp(14rem, 38vh, 27rem);
+  box-sizing: border-box;
+  overflow: auto;
+}
+.dk-editor-footer {
+  border-top: 1px solid var(--dk-divider);
+  font-size: 0.75rem;
+  gap: 12px;
+  color: var(--dk-muted);
+  font-variant-numeric: tabular-nums;
+}
+.dk-editor-footer span:first-child {
+  margin-right: auto;
+  overflow-wrap: anywhere;
+}
+.dk-editor-validation {
+  color: #9de3c2;
+}
+.dk-editor-validation[data-error='true'] {
+  color: #ffb399;
+}
+@media (forced-colors: active) {
+  .dk-editor-content pre {
+    display: none;
+  }
+  .dk-editor-content textarea {
+    color: CanvasText;
+  }
+}

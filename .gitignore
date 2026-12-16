@@ -21,6 +21,7 @@ public/r/
 .tools/
 .yarn/cache/
 .yarn/install-state.gz
+.dev-cluster/
 
 
 # APM dependencies and deployed skills/agents. Restored by `apm install --frozen`.

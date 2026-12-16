@@ -41,3 +41,5 @@ jobs:
           cache: yarn
       - run: yarn install --immutable
       - run: yarn registry:build
+      - name: Install and typecheck the widget in an isolated Backstage consumer
+        run: yarn registry:verify

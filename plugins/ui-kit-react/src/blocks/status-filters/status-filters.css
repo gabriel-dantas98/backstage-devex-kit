@@ -1,0 +1,48 @@
+.dx-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.dx-filters button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--bui-radius-3);
+  font: inherit;
+  font-size: 0.875rem;
+  color: inherit;
+  min-height: 40px;
+  cursor: pointer;
+  padding: 6px 12px;
+}
+.dx-filters button:hover {
+  background: var(--bui-bg-neutral-2);
+}
+.dx-filters button[aria-pressed='true'] {
+  background: var(--bui-bg-neutral-1);
+  border-color: var(--bui-border-2);
+}
+.dx-filters strong {
+  font-weight: 600;
+}
+.dx-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--bui-fg-secondary);
+}
+.dx-dot[data-tone='danger'] {
+  background: var(--bui-fg-danger);
+}
+.dx-dot[data-tone='success'] {
+  background: var(--bui-fg-success);
+}
+.dx-dot[data-tone='info'] {
+  background: var(--bui-fg-info);
+}
+.dx-dot[data-tone='warning'] {
+  background: var(--bui-fg-warning);
+}

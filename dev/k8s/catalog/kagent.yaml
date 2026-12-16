@@ -1,0 +1,11 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: kagent
+  description: kagent control plane on the local k3d cluster.
+  annotations:
+    backstage.io/kubernetes-namespace: kagent
+spec:
+  type: service
+  lifecycle: experimental
+  owner: platform

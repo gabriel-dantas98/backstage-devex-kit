@@ -1,0 +1,107 @@
+.dx-pipelines {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--bui-space-4);
+  color: var(--bui-fg-primary);
+  font-variant-numeric: tabular-nums;
+}
+.dx-tools,
+.dx-tools > div:first-child,
+.dx-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.dx-tools {
+  justify-content: space-between;
+}
+.dx-tools h2 {
+  font-size: 1.625rem;
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+.dx-tools span {
+  font-size: 0.875rem;
+  color: var(--bui-fg-secondary);
+}
+.dx-tools .bui-SearchField {
+  max-width: 24rem;
+}
+.dx-grid {
+  background: var(--bui-bg-neutral-1);
+  padding: 0 16px 12px;
+  border-radius: var(--bui-radius-4);
+  border: 1px solid var(--bui-border-1);
+}
+.dx-run {
+  display: grid;
+  gap: 5px;
+  padding-block: 8px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.dx-run strong {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.dx-run > span {
+  font-size: 0.8125rem;
+  color: var(--bui-fg-secondary);
+}
+.dx-run code {
+  font-family: var(--bui-font-monospace);
+  margin-left: 4px;
+}
+.dx-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.dx-status[data-status='failed'] {
+  color: var(--bui-fg-primary);
+  font-weight: 650;
+}
+.dx-actions {
+  margin-top: 6px;
+  justify-content: space-between;
+}
+@container (max-width: 759px) {
+  .dx-tools {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .dx-tools .bui-SearchField {
+    max-width: none;
+    flex: auto;
+  }
+  .dx-filters {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .dx-filters button {
+    justify-content: center;
+    gap: 5px;
+    padding: 4px;
+    font-size: 0.8125rem;
+  }
+  .dx-run {
+    width: 100%;
+  }
+  .dx-grid {
+    padding-inline: 8px;
+  }
+}
+@container (max-width: 330px) {
+  .dx-filters {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Secondary metadata must stay readable on the darker theme's hovered row. */
+[data-theme-mode='dark'] .dx-pipelines {
+  --bui-fg-secondary: #dedede;
+}

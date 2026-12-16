@@ -1,11 +1,13 @@
 import { InputError, NotFoundError } from '@backstage/errors';
 import {
   grantsFor,
+  isBotAvatarPresetId,
   isKnownModel,
   isKnownTool,
   isReactionEmoji,
 } from '@devex-kit/backstage-plugin-platform-bots-common';
 import type {
+  BotAvatarPresetId,
   BotAttachmentInput,
   BotConnection,
   BotGroup,
@@ -15,6 +17,7 @@ import type {
   ChatAttachment,
   ChatMessage,
   CreateBotInput,
+  UiActionInput,
   ListBotsResponse,
   ListConnectionsResponse,
   ListMemoryResponse,
@@ -28,9 +31,34 @@ import type { BotsProvider } from './provider';
 import { draftReply } from './reply';
 import { createSeed, type PlatformBotsSeed } from './seed';
 
+const userParts = (body: string, action?: UiActionInput) => {
+  const text = body ? [{ text: body }] : [];
+  if (!action) return text;
+  return [
+    ...text,
+    {
+      data: {
+        type: 'ui.action',
+        action: action.type,
+        payload: action.payload ?? {},
+      },
+    },
+  ];
+};
+
 const clone = <T>(value: T): T => structuredClone(value);
 
 const LIMIT = { name: 80, role: 80, instructions: 4000 } as const;
+
+const optionalPreset = (
+  value: BotAvatarPresetId | undefined,
+): BotAvatarPresetId | undefined => {
+  if (value === undefined) return undefined;
+  if (!isBotAvatarPresetId(value)) {
+    throw new InputError('Avatar desconhecido.');
+  }
+  return value;
+};
 
 const requireText = (value: unknown, label: string, max: number): string => {
   if (typeof value !== 'string' || value.trim().length === 0) {
@@ -142,6 +170,7 @@ export class PlatformBotsStore implements BotsProvider {
       tools: grantsFor(toolIds),
       unreadCount: 0,
       groupId,
+      avatarPreset: optionalPreset(input.avatarPreset),
     };
     this.bots.push(bot);
     return clone(bot);
@@ -158,6 +187,7 @@ export class PlatformBotsStore implements BotsProvider {
     botId: string,
     text: string,
     attachments: BotAttachmentInput[],
+    action?: UiActionInput,
   ): Promise<SendMessageResponse> {
     const bot = this.bots.find(item => item.id === botId);
     if (!bot) throw new NotFoundError(`Bot ${botId} not found`);
@@ -178,6 +208,7 @@ export class PlatformBotsStore implements BotsProvider {
       reactions: [],
       activity: [],
       artifacts: [],
+      parts: userParts(body, action),
     });
     const draft = draftReply(
       bot,

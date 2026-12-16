@@ -1,0 +1,28 @@
+# Optional smoke test for the local k3d + kagent script.
+# Not part of yarn verify. Runs on demand, and on pull requests that touch
+# the cluster files, so a broken pin fails here instead of in the main CI job.
+name: Dev cluster smoke
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - scripts/dev-cluster.sh
+      - scripts/backstage-dev.sh
+      - dev/k8s/**
+      - app-config.cluster.yaml
+      - .github/workflows/dev-cluster.yml
+
+jobs:
+  smoke:
+    name: k3d up, kagent ready, down
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bring the cluster up and prove the service account
+        run: bash scripts/dev-cluster.sh up
+      - name: Delete the cluster
+        if: always()
+        run: bash scripts/dev-cluster.sh down

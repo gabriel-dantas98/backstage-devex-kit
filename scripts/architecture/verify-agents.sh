@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Run from the repository root after apm install --frozen and apm compile.
+set -euo pipefail
+
+skill=verify-devex-kit
+source_dir=".apm/skills/$skill"
+
+require_text() {
+  if ! grep -Fq -- "$2" "$1"; then
+    printf 'Missing "%s" in %s\n' "$2" "$1" >&2
+    exit 1
+  fi
+}
+
+require_text "$source_dir/SKILL.md" "name: $skill"
+require_text "$source_dir/SKILL.md" 'features/README.md'
+require_text "$source_dir/features/packages.md" 'yarn architecture'
+require_text "$source_dir/features/agents.md" 'verify-agents.sh'
+for feature in packages agents registry ui-kit platform-bots; do
+  require_text "$source_dir/features/README.md" "($feature.md)"
+  require_text "$source_dir/features/$feature.md" '## Driving it with '
+done
+
+require_text CLAUDE.md '@AGENTS.md'
+require_text .cursor/rules/architecture.mdc 'alwaysApply: true'
+for entry in AGENTS.md .cursor/rules/architecture.mdc; do
+  require_text "$entry" "$source_dir/SKILL.md"
+  require_text "$entry" 'yarn architecture'
+done
+
+for root in .agents .claude .cursor; do
+  diff -qr "$source_dir" "$root/skills/$skill"
+  printf 'Verified %s/skills/%s and feature map\n' "$root" "$skill"
+done

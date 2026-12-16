@@ -3,17 +3,22 @@ import { Button, Skeleton, Text } from '@backstage/ui';
 import type {
   BotConnection,
   BotGroup,
+  BotDraft,
   BotMemory,
   BotRoutine,
   ChatArtifact,
   ChatAttachmentInput,
   ChatMessage,
   CreateBotInput,
+  KagentClusterStatus,
   PlatformBot,
+  UiActionInput,
   ReactionEmoji,
 } from '@devex-kit/backstage-plugin-platform-bots-common';
 import type { PlatformBotsApi } from '../api/PlatformBotsClient';
 import { ArtifactPanel } from './ArtifactPanel';
+import { botAvatarState } from './BotAvatar';
+import { kagentClusterLabel } from './kagentClusterLabel';
 import { BotInfoPanel } from './BotInfoPanel';
 import { BotSidebar } from './BotSidebar';
 import { ChatThread } from './ChatThread';
@@ -33,7 +38,18 @@ const mergeMessages = (base: ChatMessage[], extra: ChatMessage[]) => {
   return [...base, ...extra.filter(message => !seen.has(message.id))];
 };
 
-export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
+export const BotsWorkspace = ({
+  client,
+  kagent,
+  initialDraft,
+}: {
+  client: PlatformBotsApi;
+  kagent?: KagentClusterStatus;
+  initialDraft?: BotDraft;
+}) => {
+  const [showBots, setShowBots] = useState(false);
+  const [draft, setDraft] = useState(initialDraft);
+
   const [reloadKey, setReloadKey] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>();
@@ -55,6 +71,7 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
   const [createOpen, setCreateOpen] = useState(false);
   const [createPending, setCreatePending] = useState(false);
   const [createError, setCreateError] = useState<string>();
+  const [mediaBase, setMediaBase] = useState('');
   const ticket = useRef(0);
   const selectedIdRef = useRef(selectedId);
   selectedIdRef.current = selectedId;
@@ -99,6 +116,19 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
 
   useEffect(() => {
     let cancelled = false;
+    client
+      .mediaBase()
+      .then(base => {
+        if (!cancelled) setMediaBase(base);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [client]);
+
+  useEffect(() => {
+    let cancelled = false;
     setLoading(true);
     setError(undefined);
     (async () => {
@@ -107,7 +137,12 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
         if (cancelled) return;
         setBots(workspace.items);
         setGroups(workspace.groups);
-        const first = workspace.items[0];
+        const target = workspace.items.find(
+          item => item.id === initialDraft?.botId,
+        );
+        if (initialDraft && !target)
+          setNotice('Bot indisponível. O pedido não foi enviado.');
+        const first = target ?? workspace.items[0];
         if (!first) {
           setSelectedId(undefined);
           setMessages([]);
@@ -134,7 +169,7 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
     return () => {
       cancelled = true;
     };
-  }, [client, reloadKey]);
+  }, [client, reloadKey, initialDraft]);
 
   useEffect(() => {
     if (panel.type !== 'info' || !selectedId) return undefined;
@@ -173,20 +208,33 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
   );
 
   const selected = bots.find(bot => bot.id === selectedId);
+  const avatarState = botAvatarState({
+    pending: pendingSend,
+    streaming: Boolean(streamingId),
+  });
 
   const showIfCurrent = (botId: string, items: ChatMessage[]) => {
     threads.current.set(botId, items);
     if (selectedIdRef.current === botId) setMessages(items);
   };
 
-  const send = async (text: string, attachments: ChatAttachmentInput[]) => {
+  const send = async (
+    text: string,
+    attachments: ChatAttachmentInput[],
+    action?: UiActionInput,
+  ) => {
     const botId = selectedIdRef.current;
     if (!botId) return;
     pendingByBot.current.add(botId);
     setPendingSend(true);
     setNotice(undefined);
     try {
-      const sent = await client.sendMessage(botId, { text, attachments });
+      const sent = await client.sendMessage(botId, {
+        text,
+        attachments,
+        action,
+      });
+      setDraft(current => (current?.botId === botId ? undefined : current));
       const merged = mergeMessages(threads.current.get(botId) ?? [], [
         sent.userMessage,
         sent.botMessage,
@@ -276,6 +324,7 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
       setBots(workspace.items);
       setGroups(workspace.groups);
       setCreateOpen(false);
+      setShowBots(false);
       await openBot(bot.id);
     } catch (err) {
       setCreateError(messageOf(err));
@@ -308,10 +357,17 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
               void toggleRoutine(routineId, enabled);
             }}
             onClose={closePanel}
+            avatarState={avatarState}
           />
         ) : null;
       case 'artifact':
-        return <ArtifactPanel artifact={panel.artifact} onClose={closePanel} />;
+        return (
+          <ArtifactPanel
+            artifact={panel.artifact}
+            mediaBase={mediaBase}
+            onClose={closePanel}
+          />
+        );
       default: {
         const exhaustive: never = panel;
         return exhaustive;
@@ -347,16 +403,39 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
 
   return (
     <main className="pb-root">
+      {kagent ? (
+        <div className="pb-kagent" data-testid="kagent-cluster">
+          <Text as="p" variant="body-small" color="secondary">
+            {kagentClusterLabel(kagent)}
+          </Text>
+        </div>
+      ) : null}
       <div
         className="pb-shell"
+        data-list={showBots || !selected ? 'open' : 'closed'}
         data-drawer={panel.type === 'none' ? 'closed' : 'open'}
       >
+        {selected && (
+          <button
+            type="button"
+            className="pb-switch"
+            aria-expanded={showBots}
+            onClick={() => {
+              closePanel();
+              setShowBots(current => !current);
+            }}
+          >
+            {showBots ? 'Voltar à conversa' : 'Trocar de bot'}
+          </button>
+        )}
         <BotSidebar
           groups={groups}
           bots={bots}
           selectedId={selectedId}
           busyId={pendingSend || streamingId ? selectedId : undefined}
+          avatarState={avatarState}
           onSelect={botId => {
+            setShowBots(false);
             void openBot(botId);
           }}
           onCreate={() => {
@@ -367,6 +446,12 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
         {selected ? (
           <ChatThread
             key={selected.id}
+            initialText={draft?.botId === selected.id ? draft.text : undefined}
+            onDraftChange={text =>
+              setDraft(current =>
+                current?.botId === selected.id ? { ...current, text } : current,
+              )
+            }
             bot={selected}
             messages={messages}
             streamingMessageId={streamingId}
@@ -374,6 +459,7 @@ export const BotsWorkspace = ({ client }: { client: PlatformBotsApi }) => {
             notice={notice}
             loading={threadLoading}
             infoOpen={panel.type === 'info'}
+            mediaBase={mediaBase}
             onSend={send}
             onReact={(messageId, emoji) => {
               void react(messageId, emoji);

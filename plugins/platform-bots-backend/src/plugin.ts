@@ -12,10 +12,15 @@ export const platformBotsPlugin = createBackendPlugin({
       deps: {
         httpRouter: coreServices.httpRouter,
         logger: coreServices.logger,
+        config: coreServices.rootConfig,
       },
-      async init({ httpRouter, logger }) {
-        httpRouter.use(await createRouter({ logger }));
+      async init({ httpRouter, logger, config }) {
+        httpRouter.use(await createRouter({ logger, config }));
         httpRouter.addAuthPolicy({ path: '/health', allow: 'unauthenticated' });
+        httpRouter.addAuthPolicy({
+          path: '/media/:name',
+          allow: 'unauthenticated',
+        });
       },
     });
   },

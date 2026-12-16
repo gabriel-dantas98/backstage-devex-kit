@@ -20,7 +20,7 @@
     ]
   },
   "scripts": {
-    "start": "backstage-cli package start",
+    "start": "bash ../../scripts/backstage-dev.sh",
     "build": "backstage-cli package build",
     "lint": "backstage-cli package lint",
     "test": "backstage-cli package test",
@@ -40,6 +40,12 @@
     "@backstage/cli": "^0.36.8",
     "@backstage/plugin-auth-backend": "^0.31.1",
     "@backstage/plugin-auth-backend-module-guest-provider": "^0.2.25",
+    "@backstage/plugin-catalog-backend": "^4.0.3",
+    "@backstage/plugin-catalog-node": "^3.0.0",
+    "@backstage/plugin-kubernetes-backend": "^0.21.13",
+    "@backstage/plugin-permission-backend": "^0.7.18",
+    "@backstage/plugin-permission-backend-module-allow-all-policy": "^0.2.25",
+    "@backstage/plugin-scaffolder-common": "^2.4.0",
     "@types/express": "^4.17.21",
     "@types/supertest": "^7.2.1",
     "supertest": "^7.3.2"
