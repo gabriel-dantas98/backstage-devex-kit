@@ -1,6 +1,6 @@
 ---
 name: verify-devex-kit
-description: Verify Backstage DevEx Kit changes before review. Check Backstage and Qeta package boundaries, agent instructions, copied registry blocks and the UI Kit and Platform Bots dev apps.
+description: Verify Backstage DevEx Kit changes before review. Check Backstage and Qeta package boundaries, agent instructions, copied registry blocks, the integrated theme and UI Kit showcase, and Platform Bots.
 ---
 
 # Verify Backstage DevEx Kit
@@ -11,7 +11,7 @@ Work from the repository root. Read [the feature map](features/README.md). Start
 
 - Use Node 24.15+ in the 24.x line and Yarn 4.18.1. The manifest check runs directly with Node. For the full architecture, registry or app journeys, run `yarn install --immutable`. For agent files use APM 0.40.0 and a clean checkout with the candidate commit.
 - For headless browser journeys run `yarn playwright install chromium --only-shell --no-remove` once. Use the mapped `CI=true` commands in sequence. Each starts its own dev app and in-memory backend. Both frontends use port 3000 and both suites need 7007. If occupied, report the conflict and leave those processes alone.
-- CLI checks are one-shot. A usable browser run must reach the seeded table or bot after guest sign-in. The backend health endpoint alone cannot prove either.
+- CLI checks are one-shot. A usable browser run must reach the target page after guest sign-in. The backend health endpoint alone cannot prove that the page works.
 
 ## Doctor
 

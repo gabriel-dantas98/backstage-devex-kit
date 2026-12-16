@@ -10,14 +10,14 @@ Plugin monorepo for Backstage. Not a Backstage app scaffold (`packages/app` does
 | --------------------------------------------------- | ------------------------------- | --------------------------------------------------------------------- |
 | `@devex-kit/backstage-plugin-ui-kit`                | `plugins/ui-kit`                | UI Kit frontend plugin. Pages and Home extensions                     |
 | `@devex-kit/backstage-plugin-ui-kit-react`          | `plugins/ui-kit-react`          | Shared React blocks on `@backstage/ui` and source for `registry.json` |
-| `@devex-kit/backstage-plugin-theme-customizer` | `plugins/theme-customizer` | Theme settings, identity and storage |
+| `@devex-kit/backstage-plugin-theme-customizer`      | `plugins/theme-customizer`      | Theme settings, identity, storage and integrated dev app              |
 | `@devex-kit/backstage-plugin-platform-bots`         | `plugins/platform-bots`         | Frontend. Page `/platform-bots`                                       |
 | `@devex-kit/backstage-plugin-platform-bots-backend` | `plugins/platform-bots-backend` | Backend plugin. Guest auth in dev                                     |
 | `@devex-kit/backstage-plugin-platform-bots-common`  | `plugins/platform-bots-common`  | Shared types                                                          |
 
 Requires **Node 24.15+** (`.nvmrc` is `24`, `engines` is `^24.15.0 || ^26.13.0`) and **Yarn 4.18.1** (vendored at `.yarn/releases/yarn-4.18.1.cjs`, `packageManager` field). Node 22 breaks current Backstage CLI / create-app.
 
-This file is generated. Edit `.apm/instructions/` and run `apm compile`. Do not edit `AGENTS.md` or `CLAUDE.md` by hand.
+This file is generated. Edit `.apm/instructions/`, then run `apm install` and `apm compile`. Do not edit `AGENTS.md` or `CLAUDE.md` by hand.
 
 ## Cursor Cloud
 
@@ -33,7 +33,7 @@ node -v # v24.x
 
 ## Commands
 
-All of these exit. They do not watch.
+All commands except `yarn test:watch` run once.
 
 | command                    | what                                                                                    |
 | -------------------------- | --------------------------------------------------------------------------------------- |
@@ -43,13 +43,13 @@ All of these exit. They do not watch.
 | `yarn test`                | unit tests, one shot                                                                    |
 | `yarn test:all`            | unit tests + coverage, one shot                                                         |
 | `yarn test:watch`          | Jest watch. Humans only. Hangs agents                                                   |
-| `yarn avatars:generate` | Rebuild bot avatars from pixel matrices |
+| `yarn avatars:generate`    | Rebuild bot avatars from pixel matrices                                                 |
 | `yarn architecture`        | Test and check package boundaries and effective ESLint rules                            |
 | `yarn lint:all`            | eslint all packages                                                                     |
 | `yarn prettier:check`      | prettier                                                                                |
 | `yarn build`               | `backstage-cli repo build --all`                                                        |
 | `yarn registry:build`      | `shadcn build` → `public/r/*.json` (gitignored)                                         |
-| `yarn registry:verify`     | Install the built widget in a temporary Backstage app and typecheck it                  |
+| `yarn registry:verify`     | Install registry blocks in a temporary Backstage app and typecheck it                   |
 | `yarn test:e2e`            | Playwright. Set `CI=true` so it does not reuse a server you already have                |
 | `yarn verify`              | architecture, lint:all, prettier, tsc, build, test:all, registry:build, registry:verify |
 | `yarn check`               | `verify` then `test:e2e`                                                                |
@@ -60,15 +60,26 @@ All of these exit. They do not watch.
 
 Run from the repo root. One frontend at a time.
 
-| command                   | process                                        | URL                                                                            |
-| ------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------ |
-| `yarn start-backend`      | platform-bots backend                          | http://localhost:7007 (`/api/platform-bots/health`, `/api/platform-bots/bots`) |
-| `yarn start:bots`         | platform-bots dev app                          | http://localhost:3000/platform-bots                                            |
-| `yarn start` / `yarn dev` | theme-customizer app with UI Kit and Bots (`dev` also starts the backend) | http://localhost:3000/ui-kit/pipelines                                         |
+| command              | process                                                                    | URL                                                                            |
+| -------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `yarn start-backend` | platform-bots backend                                                      | http://localhost:7007 (`/api/platform-bots/health`, `/api/platform-bots/bots`) |
+| `yarn start:bots`    | platform-bots dev app                                                      | http://localhost:3000/platform-bots                                            |
+| `yarn dev`           | Integrated theme-customizer dev app with UI Kit, Platform Bots and backend | http://localhost:3000/ui-kit/showcase                                          |
+| `yarn start`         | Same integrated frontend only                                              | http://localhost:3000/theme-customizer                                         |
 
-Auth is the guest provider (`app-config.yaml`). The dev app shows a sign-in page; click **Enter**. Seeded bots: Deploy (Antena), Docs (CRT), Custo (Cápsula), Drift (Esteira), Plantão (Sirene), in groups Entrega, FinOps, Plataforma. Bot state is in-memory in the plugin router; Backstage itself still uses sqlite `:memory:`.
+The integration lives in `plugins/theme-customizer/dev/index.tsx`. It binds UI Kit’s optional bots route to Platform Bots. Use **Enter** for guest access.
 
-Browser check for platform-bots: backend + `yarn start:bots`, open `/platform-bots`, Enter. The workspace lists those bots with pixel-art avatars. Open Deploy to see the chat, the activity stream, and the info panel (click the bot name). The selected avatar thinks while a send is in flight and responds while the reply streams. Theme controls are at /theme-customizer and the component gallery at /ui-kit/showcase. ui-kit e2e is `e2e-tests/ui-kit.spec.ts`. Platform bots e2e is `e2e-tests/platform-bots.spec.ts` and runs from `playwright.bots.config.ts` because that dev app also binds :3000. `yarn test:e2e` runs both configs.
+- `/ui-kit/service` follows `payments-api` from a latency spike to logs, a trace and an editable investigation draft.
+- `/ui-kit/showcase` demonstrates reusable developer tools from `plugins/ui-kit-react`, including service cards, charts, logs, topology, editors, PRs and diffs. Examples use demo data.
+- `/theme-customizer` controls theme settings across pages.
+- `/ui-kit/pipelines` → **Failed** → **Investigate** opens a draft in Deploy. Review the draft, send it and open `investigacao.md`. This flow needs both servers.
+- `/platform-bots` opens the chat workspace. Use `yarn start:bots` with `yarn start-backend` for standalone bot testing.
+
+The guest provider is configured in `app-config.yaml`. Seeded bots include Deploy (Antena), Docs (CRT), Custo (Cápsula), Drift (Esteira), Plantão (Sirene), in groups Entrega, FinOps, Plataforma. Bot state is in-memory in the plugin router; Backstage itself still uses sqlite `:memory:`.
+
+The workspace lists those bots with pixel-art avatars. Open Deploy to see the chat, the activity stream, and the info panel (click the bot name). The selected avatar thinks while a send is in flight and responds while the reply streams.
+
+`yarn test:e2e` runs the integrated suite (`playwright.config.ts`) and then standalone bot tests (`playwright.bots.config.ts`). Stop manual servers before testing. Both configurations need ports 3000 and 7007.
 
 ## Local Kubernetes
 
@@ -127,7 +138,7 @@ No MCP servers. Anything useful (GitHub, hosted docs) needs a token, and this re
 ## Traps
 
 - `yarn test` without `--watchAll=false` (or `CI=true`) enters Jest watch on a TTY and never exits. The root `test` / `test:all` scripts pass `--watchAll=false`. Workspace scripts (`yarn workspace <pkg> test`) do not.
-- ui-kit and platform-bots both bind :3000. Stop one before starting the other. Playwright's `webServer` also binds :3000 and :7007.
+- The integrated app and standalone Platform Bots both bind :3000. Stop one before starting the other. Playwright's `webServer` also binds :3000 and :7007.
 - `CI=true` makes Playwright refuse `test.only` and not reuse an existing server (`reuseExistingServer: !process.env.CI`).
 - `public/r/` is generated. Do not commit it.
 - Backend dev DB is sqlite memory (`app-config.yaml`). No Postgres, no secrets.

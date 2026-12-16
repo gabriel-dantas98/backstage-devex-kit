@@ -1,24 +1,33 @@
 # Registry blocks
 
-A Backstage app can copy a table and Home widget without installing a DevEx Kit npm package.
+A Backstage app can copy shared components and a Home widget without installing a DevEx Kit npm package.
 
 ## Sub-features
 
-- `table` delivers component, styles and demo runs.
-- `widget` delivers the extension, summary and table dependency.
+- `blocks` exposes the items listed in `registry.json`.
+- `dependencies` brings in the table, status filters, editor and Markdown renderer through `registryDependencies`.
+- `consumer` registers the Home widget and typechecks the copied examples in a temporary Backstage app.
 
 ## How to get to it (user POV)
 
-Follow `docs/registry.md` from a consuming app. The two items are `@devex-kit/cicd-table` and `@devex-kit/pipelines-widget`.
+Follow `docs/registry.md` from a consuming app. The isolated consumer requests eight `@devex-kit` blocks and receives four dependencies.
+
+| Requested blocks                          | Dependencies installed automatically |
+| ----------------------------------------- | ------------------------------------ |
+| `pipelines-widget`                        | `cicd-table`                         |
+| `platform`, `observability`               | `status-filters`                     |
+| `scaffold`                                | `code-editor` → `markdown-view`      |
+| `changes`, `topology`, `trace`, `quality` | None                                 |
 
 ## Driving it with Yarn and Node
 
-Preconditions: immutable install and the candidate registry manifest.
+Preconditions include an immutable install and the candidate registry manifest.
 
-- **Build.** Run `record registry yarn registry:build`. Inspect `public/r/cicd-table.json` and `public/r/pipelines-widget.json`. Require nonempty file content and the destinations in `registry.json`.
-- **Check imports.** Run `record imports node --test scripts/architecture/registry.test.mjs`. Expect the relative summary import to resolve to the copied component, with the table supplied through registryDependencies.
-- **Check an isolated app.** Run `record consumer yarn registry:verify`. The repository's shadcn CLI installs `@devex-kit/pipelines-widget` from a loopback registry into a temporary Backstage app. Check the installed paths for both items and require the app to typecheck with the widget registered and no DevEx Kit package dependency.
+- **Build.** Run `record registry yarn registry:build`. Inspect `public/r/<name>.json` for each changed item. Require nonempty file content and the destinations in `registry.json`.
+- **Check widget imports.** Run `record imports node --test scripts/architecture/registry.test.mjs`. Expect relative imports to resolve within the copied widget and table.
+- **Check the isolated app.** Run `record consumer yarn registry:verify`. The shadcn CLI installs from a loopback registry. Expect 12 blocks and 40 unique file paths in the current fixture. Count them with `grep '^Installed ' "$proof/consumer.log" | sort -u | wc -l`. Confirm the app typechecks without DevEx Kit package dependencies or imports.
 
 ## Gotchas
 
-- The isolated check uses the project's Yarn cache after an immutable install. Run the build first. The test creates and removes its own temporary project and server. It verifies installation and types. Use Playwright for the running page. Keep generated files out of commits.
+- The table bundles the same status files as `status-filters`. Shared destinations must have identical content. Both `platform` and `observability` need explicit filter dependencies for standalone installs.
+- The fixture in `scripts/architecture/verify-registry-consumer.mjs` covers a subset of the registry. Check changes to other items separately. The helper removes the temporary app and server after the check. Keep generated files out of commits and use Playwright to verify rendering.
