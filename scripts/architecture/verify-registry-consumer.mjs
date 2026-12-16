@@ -120,6 +120,7 @@ try {
       strict: true,
       skipLibCheck: true,
       noEmit: true,
+      allowArbitraryExtensions: true,
       jsx: 'react-jsx',
       target: 'ES2022',
       module: 'ESNext',
@@ -151,6 +152,11 @@ try {
     const content = read(join(cwd, target.slice(2)));
     assert(content.trim(), `Empty registry file ${target}`);
     assert.doesNotMatch(content, /@devex-kit\//);
+    // Model the host's CSS loader for installed files only. TypeScript 7
+    // should still reject side-effect imports of missing stylesheets.
+    if (target.endsWith('.css')) {
+      write(target.slice(2).replace(/\.css$/, '.d.css.ts'), 'export {};');
+    }
     console.log(`Installed ${target}`);
   }
   write(
