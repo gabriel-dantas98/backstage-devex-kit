@@ -32,3 +32,15 @@ for root in .agents .claude .cursor; do
   diff -qr "$source_dir" "$root/skills/$skill"
   printf 'Verified %s/skills/%s and feature map\n' "$root" "$skill"
 done
+
+media_skill=.apm/skills/optimize-doc-videos
+require_text "$media_skill/SKILL.md" 'name: optimize-doc-videos'
+require_text "$media_skill/SKILL.md" 'check_video.py'
+test -s "$media_skill/check_video.py"
+for entry in AGENTS.md .cursor/rules/architecture.mdc; do
+  require_text "$entry" "$media_skill/SKILL.md"
+done
+for root in .agents .claude .cursor; do
+  diff -qr "$media_skill" "$root/skills/optimize-doc-videos"
+  printf 'Verified %s/skills/optimize-doc-videos\n' "$root"
+done

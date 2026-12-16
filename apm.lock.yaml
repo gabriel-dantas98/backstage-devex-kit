@@ -5729,6 +5729,33 @@ deployments:
   content_hash: sha256:95434ab1187858c5f8025a2186d8dbef1b0791d3ea184e246fc1e6b8bbb8d070
 - kind: project-relative
   target: claude
+  value: .claude/skills/optimize-doc-videos
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/optimize-doc-videos/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:b05ea02483408b5664e0d8ed69f5d63c695910e2c362a6e8fc8a7826bb74b011
+- kind: project-relative
+  target: claude
+  value: .claude/skills/optimize-doc-videos/check_video.py
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:822f9c4297348a7877d30fab7fd9ede55d8b8eb5a1bf83bbef80613507176095
+- kind: project-relative
+  target: claude
   value: .claude/skills/poteto-help
   runtime: null
   scope: project
@@ -13325,6 +13352,33 @@ deployments:
   content_hash: sha256:95434ab1187858c5f8025a2186d8dbef1b0791d3ea184e246fc1e6b8bbb8d070
 - kind: project-relative
   target: codex
+  value: .agents/skills/optimize-doc-videos
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/optimize-doc-videos/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:b05ea02483408b5664e0d8ed69f5d63c695910e2c362a6e8fc8a7826bb74b011
+- kind: project-relative
+  target: codex
+  value: .agents/skills/optimize-doc-videos/check_video.py
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:822f9c4297348a7877d30fab7fd9ede55d8b8eb5a1bf83bbef80613507176095
+- kind: project-relative
+  target: codex
   value: .agents/skills/poteto-help
   runtime: null
   scope: project
@@ -19541,7 +19595,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:ee58934e295f7fdddab6ad90d402ed69cd5199436e461273c4602c3ed91ff45f
+  content_hash: sha256:4d695e3c2941fa7aca6ce636519f0792b0f7c03f6c6df94cfbb8229e13d155b8
 - kind: project-relative
   target: cursor
   value: .cursor/rules/cloud-agent.mdc
@@ -19561,6 +19615,9 @@ deployments:
   active_owner: .
   content_hash: sha256:12aabf8f47a61c5e71e6631d6f3e2b2fdd7eba17e5c5835cdbe3fd2ed895d907
 local_deployed_files:
+- .agents/skills/optimize-doc-videos
+- .agents/skills/optimize-doc-videos/SKILL.md
+- .agents/skills/optimize-doc-videos/check_video.py
 - .agents/skills/verify-devex-kit
 - .agents/skills/verify-devex-kit/SKILL.md
 - .agents/skills/verify-devex-kit/features/README.md
@@ -19569,6 +19626,9 @@ local_deployed_files:
 - .agents/skills/verify-devex-kit/features/platform-bots.md
 - .agents/skills/verify-devex-kit/features/registry.md
 - .agents/skills/verify-devex-kit/features/ui-kit.md
+- .claude/skills/optimize-doc-videos
+- .claude/skills/optimize-doc-videos/SKILL.md
+- .claude/skills/optimize-doc-videos/check_video.py
 - .claude/skills/verify-devex-kit
 - .claude/skills/verify-devex-kit/SKILL.md
 - .claude/skills/verify-devex-kit/features/README.md
@@ -19581,6 +19641,8 @@ local_deployed_files:
 - .cursor/rules/cloud-agent.mdc
 - .cursor/rules/repo.mdc
 local_deployed_file_hashes:
+  .agents/skills/optimize-doc-videos/SKILL.md: sha256:b05ea02483408b5664e0d8ed69f5d63c695910e2c362a6e8fc8a7826bb74b011
+  .agents/skills/optimize-doc-videos/check_video.py: sha256:822f9c4297348a7877d30fab7fd9ede55d8b8eb5a1bf83bbef80613507176095
   .agents/skills/verify-devex-kit/SKILL.md: sha256:2a36b87ff9706dd4774f8cb90f57ce38735ae882dda69fcfae125e3897af3154
   .agents/skills/verify-devex-kit/features/README.md: sha256:eda7cd3c502d5f2d0a67cfa67dd0b10a59e742078c1a5e45bd4f22f9e1104bdb
   .agents/skills/verify-devex-kit/features/agents.md: sha256:4e511ca1c58bb4961cf24970793d547d705788108dba6405aaa32382fd46ce14
@@ -19588,6 +19650,8 @@ local_deployed_file_hashes:
   .agents/skills/verify-devex-kit/features/platform-bots.md: sha256:22a211686adc1a4c0a4020839e60402ae366b9963ccc8e236db70191c59acfec
   .agents/skills/verify-devex-kit/features/registry.md: sha256:5f27e34304affe8a80389b13612492e52c68f0eabc2dfb62cc32f19ca7595db5
   .agents/skills/verify-devex-kit/features/ui-kit.md: sha256:a02480100d716d244d01f6b94a14833dd27aa0390e1839d09f9b39f0e317f9d2
+  .claude/skills/optimize-doc-videos/SKILL.md: sha256:b05ea02483408b5664e0d8ed69f5d63c695910e2c362a6e8fc8a7826bb74b011
+  .claude/skills/optimize-doc-videos/check_video.py: sha256:822f9c4297348a7877d30fab7fd9ede55d8b8eb5a1bf83bbef80613507176095
   .claude/skills/verify-devex-kit/SKILL.md: sha256:2a36b87ff9706dd4774f8cb90f57ce38735ae882dda69fcfae125e3897af3154
   .claude/skills/verify-devex-kit/features/README.md: sha256:eda7cd3c502d5f2d0a67cfa67dd0b10a59e742078c1a5e45bd4f22f9e1104bdb
   .claude/skills/verify-devex-kit/features/agents.md: sha256:4e511ca1c58bb4961cf24970793d547d705788108dba6405aaa32382fd46ce14
@@ -19595,6 +19659,6 @@ local_deployed_file_hashes:
   .claude/skills/verify-devex-kit/features/platform-bots.md: sha256:22a211686adc1a4c0a4020839e60402ae366b9963ccc8e236db70191c59acfec
   .claude/skills/verify-devex-kit/features/registry.md: sha256:5f27e34304affe8a80389b13612492e52c68f0eabc2dfb62cc32f19ca7595db5
   .claude/skills/verify-devex-kit/features/ui-kit.md: sha256:a02480100d716d244d01f6b94a14833dd27aa0390e1839d09f9b39f0e317f9d2
-  .cursor/rules/architecture.mdc: sha256:ee58934e295f7fdddab6ad90d402ed69cd5199436e461273c4602c3ed91ff45f
+  .cursor/rules/architecture.mdc: sha256:4d695e3c2941fa7aca6ce636519f0792b0f7c03f6c6df94cfbb8229e13d155b8
   .cursor/rules/cloud-agent.mdc: sha256:325657596b432fcf24d17e2c9f4d618f2135f193352db13fc5e2c8db7c3c672b
   .cursor/rules/repo.mdc: sha256:12aabf8f47a61c5e71e6631d6f3e2b2fdd7eba17e5c5835cdbe3fd2ed895d907
