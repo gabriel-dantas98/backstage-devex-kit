@@ -33,8 +33,8 @@
     "@devex-kit/backstage-plugin-ui-kit-react": "workspace:^"
   },
   "peerDependencies": {
-    "react": "^18.0.2",
-    "react-dom": "^19.3.1",
+    "react": "^18.0.2 || ^19.0.0",
+    "react-dom": "^18.0.2 || ^19.0.0",
     "react-router-dom": "^6.30.2"
   },
   "devDependencies": {
@@ -49,9 +49,9 @@
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.15",
-    "@types/react": "^18",
+    "@types/react": "^19",
     "@types/react-dom": "^19",
-    "react": "^18.0.2",
+    "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^6.30.2"
   },

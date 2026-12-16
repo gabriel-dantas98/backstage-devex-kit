@@ -62,7 +62,9 @@ const Canvas = ({ graph, onInspect }: TopologyProps) => {
   const [width, setWidth] = useState(960);
   const [zoom, setZoom] = useState(1);
   const [selected, setSelected] = useState(graph.initialId);
-  const drag = useRef<{ id: number; x: number; y: number }>();
+  const drag = useRef<{ id: number; x: number; y: number } | undefined>(
+    undefined,
+  );
   const vertical = width < 710;
   const result = useMemo(() => {
     try {

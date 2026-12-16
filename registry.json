@@ -355,7 +355,7 @@
       "type": "registry:block",
       "title": "Telemetry",
       "description": "Filter structured logs, inspect traces and explore time-series metrics.",
-      "dependencies": ["recharts", "react-is@18.3.1"],
+      "dependencies": ["recharts", "react-is@19.3.1"],
       "files": [
         {
           "path": "plugins/ui-kit-react/src/blocks/observability/model.ts",

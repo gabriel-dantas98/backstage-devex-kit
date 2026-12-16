@@ -77,7 +77,7 @@ export const BotsWorkspace = ({
   selectedIdRef.current = selectedId;
   const threads = useRef(new Map<string, ChatMessage[]>());
   const pendingByBot = useRef(new Set<string>());
-  const streamTimer = useRef<number>();
+  const streamTimer = useRef<number | undefined>(undefined);
 
   const openBot = useCallback(
     async (botId: string) => {

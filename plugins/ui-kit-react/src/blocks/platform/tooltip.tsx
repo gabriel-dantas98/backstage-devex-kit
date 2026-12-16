@@ -5,6 +5,7 @@ import {
   useState,
   useRef,
   type ReactElement,
+  type AriaAttributes,
 } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -13,7 +14,7 @@ export function Tooltip({
   children,
 }: {
   content: string;
-  children: ReactElement;
+  children: ReactElement<AriaAttributes>;
 }) {
   const id = useId();
   const target = useRef<HTMLSpanElement>(null);
