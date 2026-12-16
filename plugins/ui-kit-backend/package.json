@@ -1,0 +1,55 @@
+{
+  "name": "@devex-kit/backstage-plugin-ui-kit-backend",
+  "version": "0.0.0",
+  "description": "Read-only service integrations for the Backstage developer hub",
+  "license": "Apache-2.0",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "publishConfig": {
+    "access": "public",
+    "main": "dist/index.cjs.js",
+    "types": "dist/index.d.ts"
+  },
+  "backstage": {
+    "role": "backend-plugin",
+    "pluginId": "ui-kit",
+    "pluginPackages": [
+      "@devex-kit/backstage-plugin-ui-kit",
+      "@devex-kit/backstage-plugin-ui-kit-backend",
+      "@devex-kit/backstage-plugin-ui-kit-common",
+      "@devex-kit/backstage-plugin-ui-kit-react"
+    ]
+  },
+  "scripts": {
+    "build": "backstage-cli package build",
+    "lint": "backstage-cli package lint",
+    "test": "backstage-cli package test",
+    "clean": "backstage-cli package clean",
+    "prepack": "backstage-cli package prepack",
+    "postpack": "backstage-cli package postpack"
+  },
+  "dependencies": {
+    "@backstage/backend-plugin-api": "^1.12.0",
+    "@backstage/config": "^1.3.11",
+    "@devex-kit/backstage-plugin-ui-kit-common": "workspace:^",
+    "express": "^4.22.3"
+  },
+  "devDependencies": {
+    "@backstage/backend-test-utils": "^1.12.0",
+    "@backstage/cli": "^0.36.8",
+    "@types/express": "^4.17.21",
+    "@types/supertest": "^7.2.1",
+    "supertest": "^7.3.2"
+  },
+  "configSchema": "config.d.ts",
+  "files": [
+    "config.d.ts",
+    "dist"
+  ],
+  "homepage": "https://github.com/gabriel-dantas98/backstage-devex-kit",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gabriel-dantas98/backstage-devex-kit.git",
+    "directory": "plugins/ui-kit-backend"
+  }
+}

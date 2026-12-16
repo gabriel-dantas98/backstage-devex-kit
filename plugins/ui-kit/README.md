@@ -8,6 +8,59 @@ Start the dev app with `yarn dev` at the repository root, sign in as a guest and
 
 Dev app: `yarn start` at the repo root (frontend :3000; `yarn start-backend` provides guest auth on :7007).
 
+## Replace Backstage pages
+
+The [integrated app](../theme-customizer/dev/index.tsx) uses the new frontend system. Start with the host's Home and Catalog plugins and register the overridden versions once. This follows the [Backstage reference app](https://github.com/backstage/backstage/blob/master/packages/app/src/App.tsx) pattern for extension overrides.
+
+```tsx
+import { createApp } from '@backstage/frontend-defaults';
+import homePlugin from '@backstage/plugin-home/alpha';
+import catalogPlugin from '@backstage/plugin-catalog/alpha';
+import uiKitPlugin, {
+  devexNavigation,
+  devexPages,
+  devexEntityHeader,
+  devexStarterPages,
+} from '@devex-kit/backstage-plugin-ui-kit';
+
+const home = homePlugin.withOverrides({
+  extensions: [
+    homePlugin.getExtension('page:home').override({ params: devexPages.home }),
+  ],
+});
+const catalog = catalogPlugin.withOverrides({
+  extensions: [
+    catalogPlugin
+      .getExtension('page:catalog/entity')
+      .override({ params: { noHeader: true } }),
+    catalogPlugin
+      .getExtension('page:catalog')
+      .override({ params: devexPages.catalog }),
+    catalogPlugin
+      .getExtension('entity-content:catalog/overview')
+      .override({ params: devexPages.overview }),
+  ],
+});
+
+const app = createApp({
+  features: [
+    uiKitPlugin,
+    home,
+    catalog,
+    devexNavigation,
+    devexEntityHeader,
+    devexStarterPages,
+    // Keep your other plugins and authentication features here.
+  ],
+});
+```
+
+The sample assumes standard `/catalog` and `/catalog/:namespace/:kind/:name` paths and an existing catalog backend. It replaces the content of `page:home` and `page:catalog` and preserves the catalog route refs, tabs and native YAML inspector. The supplied Home renders its own panels, including the pipelines summary. Use the original Home extension if your host needs its configurable widget layout. The integrated sample also registers Platform Bots and Theme Customizer for the shortcuts on Home.
+
+`devexStarterPages` adds `/home` as an alias of `/` and a local generator at `/create`. Omit this module when Scaffolder or another plugin already owns those paths. The generator produces draft files only. It never submits a task.
+
+Register the [UI Kit backend](../ui-kit-backend/README.md) to display connected service panels. Annotate the catalog entity with `devex-kit.io/service-id` matching a configured service ID. The backend must also grant the current user access. The `payments-api` demo uses an explicit `devex-kit.io/demo` annotation for the sample chart.
+
 ## Build another status view
 
 The status engine is pure TypeScript. Define the domain once, then use its

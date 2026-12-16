@@ -4,8 +4,9 @@ metadata:
   name: kagent
   description: kagent control plane on the local k3d cluster.
   annotations:
+    devex-kit.io/service-id: kagent-dev
     backstage.io/kubernetes-namespace: kagent
 spec:
   type: service
   lifecycle: experimental
-  owner: platform
+  owner: team-platform

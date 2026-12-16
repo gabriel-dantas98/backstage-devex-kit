@@ -71,13 +71,18 @@ const MarkdownImage = ({ src, alt }: { src?: string; alt?: string }) => {
 
 export interface MarkdownViewProps {
   markdown: string;
+  /** Disable remote image loads in untrusted descriptions. */
+  allowImages?: boolean;
 }
 
 /** Cap before react-markdown. Longer input is sliced and marked truncated. */
 export const MAX_MARKDOWN_CHARS = 100_000;
 
 /** GFM markdown. Raw HTML is skipped. Links are http(s) or mailto only. */
-export const MarkdownView = ({ markdown }: MarkdownViewProps) => {
+export const MarkdownView = ({
+  markdown,
+  allowImages = true,
+}: MarkdownViewProps) => {
   const truncated = markdown.length > MAX_MARKDOWN_CHARS;
   const source = truncated ? markdown.slice(0, MAX_MARKDOWN_CHARS) : markdown;
   return (
@@ -90,12 +95,15 @@ export const MarkdownView = ({ markdown }: MarkdownViewProps) => {
           a: ({ href, children }) => (
             <MarkdownLink href={href}>{children}</MarkdownLink>
           ),
-          img: ({ src, alt }) => (
-            <MarkdownImage
-              src={typeof src === 'string' ? src : undefined}
-              alt={alt}
-            />
-          ),
+          img: ({ src, alt }) =>
+            allowImages ? (
+              <MarkdownImage
+                src={typeof src === 'string' ? src : undefined}
+                alt={alt}
+              />
+            ) : (
+              <span>{alt}</span>
+            ),
           pre: ({ children }) => <CodeBlock>{children}</CodeBlock>,
           input: ({ type, checked }) =>
             type === 'checkbox' ? <TaskBox checked={Boolean(checked)} /> : null,

@@ -1,3 +1,4 @@
+import { ServiceDirectory } from './connected';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -377,7 +378,7 @@ export function ServicePage({
       icon="grid"
       onClick={onExplore}
     >
-      {content()}
+      <ServiceDirectory>{content()}</ServiceDirectory>
     </Frame>
   );
 }

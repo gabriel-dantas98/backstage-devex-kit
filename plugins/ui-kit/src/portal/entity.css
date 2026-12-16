@@ -1,0 +1,106 @@
+.hub-shell.dx-entity-header,
+.hub-shell.dx-entity-content {
+  min-height: 0;
+  overflow-wrap: anywhere;
+}
+.dx-entity-header {
+  border-bottom: 1px solid var(--hub-line);
+}
+.dx-entity-header .hub-body {
+  padding-bottom: 0;
+}
+.dx-entity-header a,
+.dx-entity-content a {
+  text-decoration: none;
+}
+.dx-entity-tabs {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.dx-entity-tabs a {
+  color: var(--hub-muted);
+  font-weight: 600;
+  padding: 12px 0;
+  border-bottom: 2px solid transparent;
+}
+.dx-entity-tabs a[aria-current],
+.dx-entity-tabs a:hover {
+  color: var(--hub-accent);
+  border-color: currentColor;
+}
+.dx-entity-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(285px, 1fr);
+  align-items: start;
+  gap: 22px;
+  margin: 22px auto;
+}
+.dx-entity-about,
+.dx-relations {
+  border: 1px solid var(--hub-line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.dx-entity-about {
+  padding: 20px;
+  margin-bottom: 22px;
+}
+.dx-entity-about p {
+  color: var(--hub-muted);
+  margin: 8px 0 14px;
+}
+.dx-entity-about span {
+  font-size: 12px;
+  color: var(--hub-accent);
+  padding: 3px 8px;
+  background: var(--hub-soft);
+  border-radius: 6px;
+  font-weight: 550;
+}
+.dx-entity-about h2,
+.dx-relations h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.dx-relations h2,
+.dx-relations a,
+.dx-relations p {
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.dx-relations a {
+  color: inherit;
+  font-weight: 550;
+  border-top: 1px solid var(--hub-line);
+}
+.dx-relations a:hover {
+  background: var(--hub-tint);
+  color: var(--hub-accent);
+}
+.dx-relations a svg:first-child {
+  color: var(--hub-accent);
+  flex-shrink: 0;
+}
+.dx-relations a svg:last-child,
+.dx-relations h2 small {
+  margin-left: auto;
+}
+.dx-relations small {
+  display: block;
+  color: var(--hub-muted);
+  font-weight: 450;
+  font-size: 12px;
+  text-transform: capitalize;
+}
+.dx-entity-content .hub-context {
+  margin: 0 0 12px;
+}
+@container (max-width:800px) {
+  .dx-entity-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

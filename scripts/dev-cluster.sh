@@ -461,6 +461,12 @@ prove_access() {
   local ca_file="$STATE/ca.crt" code
   printf '%s' "$K8S_CA_DATA" | b64d >"$ca_file"
   chmod 600 "$ca_file"
+  code=$(curl -sS -o /dev/null -w '%{http_code}' \
+    --cacert "$ca_file" \
+    -H "Authorization: Bearer ${K8S_SERVICE_ACCOUNT_TOKEN}" \
+    -H 'Accept: application/json' \
+    "${K8S_CLUSTER_URL}/apis/apps/v1/namespaces/kagent/deployments/kagent-controller")
+  [[ "$code" == "200" ]] || die "Developer hub cannot read kagent-controller (HTTP $code)"
   code=$(curl -sS -o "$STATE/pods.json" -w '%{http_code}' \
     --cacert "$ca_file" \
     -H "Authorization: Bearer ${K8S_SERVICE_ACCOUNT_TOKEN}" \

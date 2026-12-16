@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import {
   parsePatch,
   splitRows,
@@ -31,6 +31,7 @@ export interface PullRequest {
 
 export interface PullRequestPreviewProps {
   pullRequest: PullRequest;
+  renderDescription?: (text: string) => ReactNode;
 }
 
 type Mode = 'unified' | 'split';
@@ -235,6 +236,7 @@ export function DiffViewer({ files, defaultMode }: DiffViewerProps) {
 
 export function PullRequestPreview({
   pullRequest: pr,
+  renderDescription = text => <p>{text}</p>,
 }: PullRequestPreviewProps) {
   const [showFiles, setShowFiles] = useState(false);
   const changes = useChanges(pr.files);
@@ -283,7 +285,7 @@ export function PullRequestPreview({
         <FileList changes={changes} />
       ) : (
         <div className="dx-pr-overview">
-          {pr.description && <p>{pr.description}</p>}
+          {pr.description && renderDescription(pr.description)}
           {checks.length ? (
             <>
               <strong>

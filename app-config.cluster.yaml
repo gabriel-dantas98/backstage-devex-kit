@@ -3,6 +3,10 @@
 catalog:
   locations:
     - type: file
+      target: ../../dev/catalog/entities.yaml
+      rules:
+        - allow: [Component, Resource, System, API, Group]
+    - type: file
       target: ${KAGENT_CATALOG_PATH}
       rules:
         - allow: [Component]
@@ -27,3 +31,18 @@ kubernetes:
             - group: api.kagent.dev
               apiVersion: v1alpha3
               plural: harnesses
+
+# Local demo cluster only. This service account is never sent to the browser.
+developerHub:
+  services:
+    - id: kagent-dev
+      name: kagent-controller
+      owner: Platform
+      environment: dev
+      allowedUsers: [user:development/guest]
+      kubernetes:
+        baseUrl: ${K8S_CLUSTER_URL}
+        token: ${K8S_SERVICE_ACCOUNT_TOKEN}
+        caData: ${K8S_CA_DATA}
+        namespace: kagent
+        deployment: kagent-controller

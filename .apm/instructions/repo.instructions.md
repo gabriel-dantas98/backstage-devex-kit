@@ -4,12 +4,14 @@ description: Repository map, commands, dev servers, and the APM workflow
 
 # backstage-devex-kit
 
-Plugin monorepo for Backstage. Not a Backstage app scaffold (`packages/app` does not exist). Six workspaces. Dev apps live inside runnable plugins (same shape as `drodil/backstage-plugin-qeta`).
+Backstage plugin monorepo with eight workspaces. Dev apps live inside runnable plugins (same shape as `drodil/backstage-plugin-qeta`).
 
 | package                                             | path                            | role                                                                  |
 | --------------------------------------------------- | ------------------------------- | --------------------------------------------------------------------- |
-| `@devex-kit/backstage-plugin-ui-kit`                | `plugins/ui-kit`                | UI Kit frontend plugin. Pages and Home extensions                     |
+| `@devex-kit/backstage-plugin-ui-kit`                | `plugins/ui-kit`                | UI Kit frontend plugin. Portal pages and Home extensions              |
 | `@devex-kit/backstage-plugin-ui-kit-react`          | `plugins/ui-kit-react`          | Shared React blocks on `@backstage/ui` and source for `registry.json` |
+| `@devex-kit/backstage-plugin-ui-kit-backend`        | `plugins/ui-kit-backend`        | Authenticated service data and read-only provider adapters            |
+| `@devex-kit/backstage-plugin-ui-kit-common`         | `plugins/ui-kit-common`         | Portable contracts shared by the UI Kit frontend and backend          |
 | `@devex-kit/backstage-plugin-theme-customizer`      | `plugins/theme-customizer`      | Theme settings, identity, storage and integrated dev app              |
 | `@devex-kit/backstage-plugin-platform-bots`         | `plugins/platform-bots`         | Frontend. Page `/platform-bots`                                       |
 | `@devex-kit/backstage-plugin-platform-bots-backend` | `plugins/platform-bots-backend` | Backend plugin. Guest auth in dev                                     |
@@ -60,20 +62,27 @@ All commands except `yarn test:watch` run once.
 
 Run from the repo root. One frontend at a time.
 
-| command              | process                                                                    | URL                                                                            |
-| -------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `yarn start-backend` | platform-bots backend                                                      | http://localhost:7007 (`/api/platform-bots/health`, `/api/platform-bots/bots`) |
-| `yarn start:bots`    | platform-bots dev app                                                      | http://localhost:3000/platform-bots                                            |
-| `yarn dev`           | Integrated theme-customizer dev app with UI Kit, Platform Bots and backend | http://localhost:3000/ui-kit/showcase                                          |
-| `yarn start`         | Same integrated frontend only                                              | http://localhost:3000/theme-customizer                                         |
+| command              | process                                                                  | URL                                                                         |
+| -------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| `yarn start-backend` | Platform Bots, UI Kit and Backstage catalog backend                      | http://localhost:7007 (`/api/platform-bots/health`, `/api/ui-kit/services`) |
+| `yarn start:bots`    | platform-bots dev app                                                    | http://localhost:3000/platform-bots                                         |
+| `yarn dev`           | Integrated portal with Developer home, catalog, UI Kit and Platform Bots | http://localhost:3000/                                                      |
+| `yarn dev:github`    | Integrated portal with the public GitHub example                         | http://localhost:3000/ui-kit/service?service=devex-kit&view=changes         |
+| `yarn start`         | Same integrated frontend only                                            | http://localhost:3000/                                                      |
 
-The integration lives in `plugins/theme-customizer/dev/index.tsx`. It binds UI Kit’s optional bots route to Platform Bots. Use **Enter** for guest access.
+The integrated frontend in `plugins/theme-customizer/dev/index.tsx` binds UI Kit’s optional bots route to Platform Bots. The development backend in `plugins/platform-bots-backend/dev/index.ts` registers both plugins and always runs the Backstage catalog with sample entities from `dev/catalog/entities.yaml`. The catalog works without k3d. Use **Enter** for guest access.
 
-- `/ui-kit/service` follows `payments-api` from a latency spike to logs, a trace and an editable investigation draft.
+- `/` opens **Developer home**. The `/home` alias reaches the same page. Search the catalog here or follow **Create component**.
+- `/catalog` filters software entities by kind, owner and lifecycle. Open `/catalog/default/component/payments-api` to check the entity header and overview.
+- `/create` uses UI Kit’s `ServiceScaffold` for local YAML downloads. It does not register entities or provision infrastructure.
+- `/ui-kit/service` uses demo data. It follows `payments-api` from a latency spike to logs, a trace and an editable investigation draft.
+- `/ui-kit/service?service=<configured-id>` displays connected data. Configure `developerHub.services` in the ignored `app-config.local.yaml` and list permitted user entity refs in each service’s `allowedUsers`. Keep provider credentials on the backend. Use synthetic data for guest tests.
 - `/ui-kit/showcase` demonstrates reusable developer tools from `plugins/ui-kit-react`, including service cards, charts, logs, topology, editors, PRs and diffs. Examples use demo data.
 - `/theme-customizer` controls theme settings across pages.
 - `/ui-kit/pipelines` → **Failed** → **Investigate** opens a draft in Deploy. Review the draft, send it and open `investigacao.md`. This flow needs both servers.
 - `/platform-bots` opens the chat workspace. Use `yarn start:bots` with `yarn start-backend` for standalone bot testing.
+
+`yarn dev:github` loads `app-config.github.yaml` in place of `app-config.local.yaml` to read this project’s public PR #17 without credentials. External GitHub access and rate limits apply. Plain `yarn dev` uses local configuration when present.
 
 The guest provider is configured in `app-config.yaml`. Seeded bots include Deploy (Antena), Docs (CRT), Custo (Cápsula), Drift (Esteira), Plantão (Sirene), in groups Entrega, FinOps, Plataforma. Bot state is in-memory in the plugin router; Backstage itself still uses sqlite `:memory:`.
 
@@ -87,7 +96,7 @@ The workspace lists those bots with pixel-art avatars. Open Deploy to see the ch
 
 Docker is required, plus `python3` and `curl`. Flannel uses `host-gw` (one node; some kernels have no `CONFIG_VXLAN`). kube-proxy uses nftables mode so rules do not need `xt_statistic`. If iptables-legacy `FORWARD` is `DROP` beside Docker's nftables rules, the script opens the k3d bridge there. `OPENAI_API_KEY` is read from the environment and stored only in a Kubernetes Secret. If it is unset, install uses a placeholder so pods start; model calls fail until a real key is exported and `up` runs again. Never commit `.dev-cluster/` (kubeconfig, service-account token) or an API key.
 
-After `up`, `yarn start-backend` and `yarn start:bots` load `app-config.cluster.yaml`. The Kubernetes plugin uses cluster `dev`. `GET /api/platform-bots/kagent` lists Agents and Harnesses. Port-forwards: controller `127.0.0.1:8083`, UI `127.0.0.1:8082`.
+After `up`, `yarn start-backend` and `yarn start:bots` load `app-config.cluster.yaml`. The Kubernetes plugin uses cluster `dev`. The cluster configuration keeps the portal catalog entries alongside the kagent component and exposes `/ui-kit/service?service=kagent-dev` when no other services array overrides it. `GET /api/platform-bots/kagent` lists Agents and Harnesses. Port-forwards: controller `127.0.0.1:8083`, UI `127.0.0.1:8082`.
 
 `yarn verify` does not start the cluster. `.github/workflows/dev-cluster.yml` is the smoke test (`workflow_dispatch`, and pull requests that touch the cluster files).
 

@@ -1,0 +1,12 @@
+# Opt-in development example. The public pull request needs no credentials.
+developerHub:
+  services:
+    - id: devex-kit
+      name: backstage-devex-kit
+      owner: Platform
+      environment: public
+      allowedUsers: [user:development/guest]
+      github:
+        baseUrl: https://api.github.com
+        repository: gabriel-dantas98/backstage-devex-kit
+        number: 17

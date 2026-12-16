@@ -1,23 +1,35 @@
 # UI Kit, themes and investigations
 
-The integrated theme-customizer app hosts UI Kit and Platform Bots. Guests can try shared components, save a theme and ask Deploy to investigate a failed pipeline.
+The integrated portal starts on Developer home. Guests can find a service owner through the Backstage catalog, draft a new component, try shared UI blocks, save a theme and investigate a failed pipeline.
 
 ## Sub-features
 
+- `portal` covers home, catalog search, native entity details and the local service scaffold.
 - `service` connects the payments service to logs, traces, code review, test results and deployment configuration.
+- `connected services` uses contracts from `plugins/ui-kit-common` to display read-only data authorized by `plugins/ui-kit-backend`.
 - `showcase` pairs interactive examples from `plugins/ui-kit-react` with their usage snippets.
 - `theme` previews and persists visual settings across routes.
 - `pipelines` filters seeded CI/CD runs and opens an editable investigation draft via the host's bot route binding.
 
 ## How to get to it (user POV)
 
-Run `yarn dev` for a manual session. Open `http://localhost:3000/ui-kit/service` and choose **Enter**. Use `/ui-kit/showcase` to browse the components. Visit `/theme-customizer` to change the theme and `/ui-kit/pipelines` for the investigation. Stop both servers before the automated run.
+Run `yarn dev` for a manual session. Open `http://localhost:3000/` and choose **Enter**. Search for `payments-api` or open its demo at `/ui-kit/service`. Use `/ui-kit/showcase` to browse the components. Visit `/theme-customizer` to change the theme and `/ui-kit/pipelines` for the investigation. Stop both servers before the automated run.
+
+## Driving it with configured services
+
+- **Run backend tests.** Use `record sources env CI=true yarn workspace @devex-kit/backstage-plugin-ui-kit-backend test --watchAll=false`. Check the access rules and provider mappings before trying live endpoints.
+- **Try a public source.** Start `yarn dev:github` on its own. As the development guest, visit `/ui-kit/service?service=devex-kit&view=changes`. Check the read-only service indicator and compare the PR with [#17](https://github.com/gabriel-dantas98/backstage-devex-kit/pull/17). Record network or rate-limit failures separately. Restart with `yarn dev` for local overrides.
+- **Check the service boundary.** For a manual run, configure a test service under `developerHub.services` in `app-config.local.yaml` with a test identity in `allowedUsers`. Restart the backend. Sign in as that user and open `/ui-kit/service?service=<configured-id>`. Inspect `GET /api/ui-kit/services` in the app. Only permitted services should appear. Repeat as an unlisted user and verify that directly opening the link exposes no service data.
+- **Compare source data.** Compare the connected view with a known response from each configured provider. Where available, follow a log entry into its trace and compare the trace ID and duration. Use a controlled upstream failure and confirm the affected view reports the failure without inserting example values. Keep credentials and sensitive response bodies out of screenshots, traces and logs. Identify which providers were exercised with fixtures and which were live.
 
 ## Driving it with Playwright
 
 Preconditions include installed Chromium, free ports 3000 and 7007, and the evidence directory from the skill.
 
-- **Run the integrated suite once.** Run `record ui env CI=true PLAYWRIGHT_HTML_OPEN=never PLAYWRIGHT_HTML_OUTPUT_DIR="$proof/ui-report" yarn playwright test --trace on --output "$proof/ui"`. Review the three journeys in `e2e-tests/showcase.spec.ts` alongside the theme and pipeline traces. Exercise changed examples manually if the suite does not cover them.
+- **Run the integrated suite once.** Run `record ui env CI=true PLAYWRIGHT_HTML_OPEN=never PLAYWRIGHT_HTML_OUTPUT_DIR="$proof/ui-report" yarn playwright test --trace on --output "$proof/ui"`. Review `e2e-tests/portal.spec.ts`, `e2e-tests/connected.spec.ts` and `e2e-tests/showcase.spec.ts` alongside the theme and pipeline traces. Exercise changed examples manually if the suite does not cover them.
+- **Navigate the portal.** At `/` and `/home`, check the **Developer home** heading. The theme editor appears at `/theme-customizer` only. Search for `payments-api`, check the query reaches `/catalog`, switch between list and grid, and open the component. Compare the entity header and overview with `dev/catalog/entities.yaml` for the owner, lifecycle and system. The development catalog should work without the local Kubernetes cluster.
+- **Create a draft.** Choose **Create component** on the home page. On `/create`, change the service name and verify the catalog and infrastructure YAML downloads contain the new name. Confirm no live infrastructure changes.
+- **Test isolated failures.** The connected suite intercepts the UI Kit API. Verify the simulated Argo CD error clears on refresh while other data remains available. Follow the log into its trace and check that an inaccessible service URL shows an error without the demo. These checks use fixtures even if a live service is configured.
 - **Investigate latency.** On `/ui-kit/service`, choose **Inspect logs**, search for `504`, select the upstream timeout and choose **Open trace**. Check the timeout in trace `ea1d0c44`. Choose **Draft investigation** and confirm **Mensagem** contains `payments-api`, `production` and the trace ID. The bot URL must omit the trace ID.
 - **Review on mobile.** At 390 × 844, open `/ui-kit/service?view=changes` and choose **Files changed** then **Split**. Check **Review tests** shows checkout retries. In **YAML**, enter `replicas: 4`. Switch to **Delivery** then **Deployment YAML** and verify the edit survives.
 - **Browse and scaffold.** On `/ui-kit/showcase`, search for `icon pack`. Select **Icon pack**, check **Code** for `<IconGallery />` and return to **Preview** to search the icons. Follow **Developer hub** → **Service catalog** → **New service** → **Infrastructure**. Verify **Download YAML** offers `infrastructure-request.yaml`.

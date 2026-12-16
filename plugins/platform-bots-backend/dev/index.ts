@@ -6,19 +6,21 @@ const backend = createBackend();
 backend.add(import('@backstage/plugin-auth-backend'));
 backend.add(import('@backstage/plugin-auth-backend-module-guest-provider'));
 
+backend.add(import('@backstage/plugin-catalog-backend'));
+backend.add(
+  provideStaticCatalogModel({ layers: [scaffolderCatalogModelLayer] }),
+);
+backend.add(import('@backstage/plugin-permission-backend'));
+backend.add(
+  import('@backstage/plugin-permission-backend-module-allow-all-policy'),
+);
+
 // Present only after `yarn dev:cluster up` sources .dev-cluster/backstage.env.
 // Without it the kubernetes backend refuses to start (the config key is required).
 if (process.env.K8S_CLUSTER_URL) {
-  backend.add(import('@backstage/plugin-catalog-backend'));
-  backend.add(
-    provideStaticCatalogModel({ layers: [scaffolderCatalogModelLayer] }),
-  );
-  backend.add(import('@backstage/plugin-permission-backend'));
-  backend.add(
-    import('@backstage/plugin-permission-backend-module-allow-all-policy'),
-  );
   backend.add(import('@backstage/plugin-kubernetes-backend'));
 }
 
+backend.add(import('@devex-kit/backstage-plugin-ui-kit-backend'));
 backend.add(import('../src'));
 backend.start();

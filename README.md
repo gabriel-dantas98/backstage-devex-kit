@@ -1,33 +1,81 @@
-# backstage-devex-kit
+# Backstage DevEx Kit
 
-Plugin pack **for Backstage**. Not affiliated with or endorsed by the Backstage project or the Linux Foundation.
+A developer portal built on Backstage. Search the software catalog, find a service's owner and dependencies, inspect a pull request or follow a slow request from logs to a trace.
 
-| package                                                               | role                                                                                            |
-| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `@devex-kit/backstage-plugin-ui-kit`                                  | Developer hub, UI Showcase, pipelines and Home widget                                           |
-| `@devex-kit/backstage-plugin-ui-kit-react`                            | Shared blocks on `@backstage/ui` for plugin authors and the [shadcn registry](docs/registry.md) |
-| `@devex-kit/backstage-plugin-theme-customizer`                        | Per-user theme controls backed by StorageApi                                                    |
-| `@devex-kit/backstage-plugin-platform-bots` (+ `-backend`, `-common`) | Platform Bots workspace: sidebar, chat, activity stream, bot info. Dev data is in-memory.       |
+[Watch the portal tour](docs/media/portal.mp4) · [Investigate an incident](docs/media/developer-hub.mp4) · Portuguese captions &nbsp; · &nbsp; [Run locally](#develop) · [Install the page overrides](plugins/ui-kit/README.md#replace-backstage-pages) · [Browse the registry](docs/registry.md)
 
-See [Plugin architecture](docs/architecture/README.md) for package boundaries and the Backstage and Qeta references.
+[![Developer home with a searchable Backstage catalog, starred components, pipeline activity and developer tools](docs/media/home.png)](docs/media/home.png)
+
+## Inside the portal
+
+The development app replaces the default navigation, Home, catalog index, entity header and overview. These pages use the Backstage catalog API and the signed-in user's favorites. The local [sample catalog](dev/catalog/entities.yaml) includes seven components, six teams, two systems, two APIs and four resources.
+
+| Find and understand a service                                                                                  | Start and operate a service                                                                                                     |
+| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| [![Software catalog filtered to components](docs/media/software-catalog.png)](docs/media/software-catalog.png) | [![Service template, team and generated catalog descriptor](docs/media/create.png)](docs/media/create.png)                      |
+| **Catalog** · Filter by kind, owner and lifecycle. Share the filtered URL.                                     | **Create** · Preview and download two local YAML files. Nothing is provisioned.                                                 |
+| [![Payments API entity with relationships and latency](docs/media/entity.png)](docs/media/entity.png)          | [![Developer hub showing a latency alert and three ready replicas](docs/media/developer-hub.png)](docs/media/developer-hub.png) |
+| **Entity** · Follow ownership and API relationships, or inspect the registered YAML.                           | **Developer hub** · Investigate the sample payments incident.                                                                   |
+
+## Connect your tools
+
+Run `yarn dev:github` instead of `yarn dev`, choose **Enter** and open the [repository entity](http://localhost:3000/catalog/default/component/backstage-devex-kit?view=changes). The backend reads [PR #17](https://github.com/gabriel-dantas98/backstage-devex-kit/pull/17) from the public GitHub API. No token is needed. Anonymous rate limits apply.
+
+[![Public pull request loaded by the GitHub adapter with description and file changes](docs/media/github-connected.png)](docs/media/github-connected.png)
+
+Use the [backend setup guide](plugins/ui-kit-backend/README.md) for Kubernetes deployments, Argo CD applications, GitHub pull requests, Prometheus metrics, Loki logs and OpenTelemetry traces from Tempo. Configure credentials and per-service access on the backend. The `devex-kit.io/service-id` annotation selects a service on its catalog entity. With a local cluster running, try [kagent](http://localhost:3000/catalog/default/component/kagent) in the integrated app.
+
+## Component gallery
+
+The examples below use demo data. Select any image to open it at full size.
+
+| Investigate a request                                                                                                              | Explore the platform                                                                                                             |
+| ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| [![Expanded HTTP 504 log with its trace ID, pod and version](docs/media/logs.png)](docs/media/logs.png)                            | [![Service dependency diagram with the payments API and its downstream queue](docs/media/topology.png)](docs/media/topology.png) |
+| **Logs** · Filter by severity and open the failing request.                                                                        | **Topology** · See which services depend on each other.                                                                          |
+| [![Trace waterfall with an 800 ms issuer call and a timeout](docs/media/trace.png)](docs/media/trace.png)                          | [![UI Showcase icon library with size options and JSX copying](docs/media/icons.png)](docs/media/icons.png)                      |
+| **Traces** · Find the span that consumed most of the request time.                                                                 | **UI Showcase** · Search 48 icons and copy their JSX.                                                                            |
+| [![Side-by-side pull request diff for a proposed checkout retry policy](docs/media/pull-request.png)](docs/media/pull-request.png) | [![Six service cards with owners, versions, latency and traffic](docs/media/catalog.png)](docs/media/catalog.png)                |
+| **Pull requests** · Compare retry policies before rollout.                                                                         | **Service grid** · Find a service and its owner by health or version.                                                            |
+
+<details>
+<summary>Refresh the screenshots</summary>
+
+With the local demo running and Playwright Chromium installed, run `node scripts/capture-readme.mjs` from the repository root. To use a system browser instead, set `CHROMIUM_PATH` to its executable. The script signs in as a guest and updates the demo PNGs in `docs/media/`. For the public PR screenshot, switch to `yarn dev:github` and run `node scripts/capture-readme.mjs --github`. Use the supplied sample configurations to avoid capturing private data.
+
+</details>
 
 ## Explore the developer experience
 
-[Watch the desktop and mobile walkthrough](docs/media/developer-hub.mp4) · 1 min 58 s · Portuguese captions
-
 Run `yarn dev` and choose **Enter** to sign in as a guest. These examples use local fixtures. You can explore the complete workflow without cloud credentials or a cluster.
 
+- [Home](http://localhost:3000/) opens the developer workspace. Star a service or search for `payments-api`. Follow its owner to the team, open an API definition or use **Inspect YAML**. The [catalog](http://localhost:3000/catalog) supports grid and list views.
+- [Create component](http://localhost:3000/create) generates a catalog entry and an illustrative infrastructure request for an HTTP API, queue worker or scheduled job.
 - [Developer hub](http://localhost:3000/ui-kit/service) opens a latency incident for `payments-api`. Choose **Inspect logs**, search for `504`, expand the timeout and choose **Open trace**. Compare the rollout, PR and test results before drafting a handoff.
-- [Service catalog](http://localhost:3000/ui-kit/service?view=catalog) shows six services with health and owner filters. Choose **New service** to download a catalog entry and an illustrative infrastructure request. Nothing is provisioned.
+- [Demo service grid](http://localhost:3000/ui-kit/service?view=catalog) shows six services with health and owner filters. Choose **New service** to download a catalog entry and an illustrative infrastructure request. Nothing is provisioned.
 - [UI Showcase](http://localhost:3000/ui-kit/showcase) contains 22 interactive examples with copyable TSX. Try the [icon pack](http://localhost:3000/ui-kit/showcase?example=icons), [diff viewer](http://localhost:3000/ui-kit/showcase?example=diff) or [YAML editor](http://localhost:3000/ui-kit/showcase?example=editor).
 
 See the [developer jobs map](docs/developer-jobs.md) for the decisions each example supports and the integration gaps. Use [UI Kit React](plugins/ui-kit-react/README.md) inside another plugin or [copy a block](docs/registry.md) through the registry.
+
+## Packages
+
+| package                                                                          | role                                                                                            |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `@devex-kit/backstage-plugin-ui-kit`                                             | Home and catalog overrides, navigation, Developer hub, UI Showcase and pipelines                |
+| `@devex-kit/backstage-plugin-ui-kit-react`                                       | Shared blocks on `@backstage/ui` for plugin authors and the [shadcn registry](docs/registry.md) |
+| [`@devex-kit/backstage-plugin-ui-kit-backend`](plugins/ui-kit-backend/README.md) | Authenticated, read-only service connections                                                    |
+| [`@devex-kit/backstage-plugin-ui-kit-common`](plugins/ui-kit-common/README.md)   | Shared provider data contracts                                                                  |
+| `@devex-kit/backstage-plugin-theme-customizer`                                   | Per-user theme controls backed by StorageApi                                                    |
+| `@devex-kit/backstage-plugin-platform-bots` (+ `-backend`, `-common`)            | Platform Bots workspace: sidebar, chat, activity stream, bot info. Dev data is in-memory.       |
+
+See [Plugin architecture](docs/architecture/README.md) for package boundaries and the Backstage and Qeta references.
 
 ## Develop
 
 ```bash
 yarn install
-yarn dev          # all three plugins on :3000 and the dev backend on :7007
+yarn dev          # integrated portal on :3000 and dev backend on :7007
+yarn dev:github   # same portal with a read-only public GitHub sample
 yarn start:bots   # standalone frontend instead of yarn dev (needs yarn start-backend)
 yarn architecture # package families, runtime dependencies, ESLint policy and regression tests
 yarn verify       # architecture, lint, prettier, tsc, build, unit tests, registry build and consumer check
@@ -82,3 +130,5 @@ apm install --frozen
 apm compile
 apm audit --ci
 ```
+
+This project is independent of the Backstage project and the Linux Foundation and is not endorsed by either.

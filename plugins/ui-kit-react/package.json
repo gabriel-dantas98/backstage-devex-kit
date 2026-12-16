@@ -15,6 +15,8 @@
     "pluginId": "ui-kit",
     "pluginPackages": [
       "@devex-kit/backstage-plugin-ui-kit",
+      "@devex-kit/backstage-plugin-ui-kit-backend",
+      "@devex-kit/backstage-plugin-ui-kit-common",
       "@devex-kit/backstage-plugin-ui-kit-react"
     ]
   },

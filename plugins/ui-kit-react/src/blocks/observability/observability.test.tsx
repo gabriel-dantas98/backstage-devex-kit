@@ -11,6 +11,13 @@ import {
 afterEach(() => jest.restoreAllMocks());
 
 describe('LogViewer', () => {
+  it('distinguishes a query snapshot from a stream', () => {
+    render(<LogViewer entries={[]} snapshot />);
+    expect(screen.getByText('Snapshot')).toBeVisible();
+    expect(screen.queryByRole('button', { name: /tail/i })).toBeNull();
+    expect(screen.getByText('No log entries yet')).toBeVisible();
+  });
+
   it('combines severity with search and exposes the selected log as JSON', async () => {
     const user = userEvent.setup();
     const write = jest

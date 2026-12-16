@@ -21,4 +21,12 @@ if [[ -f "$ENV_FILE" ]]; then
   args+=(--config "$ROOT/app-config.cluster.yaml")
 fi
 
+if [[ "$PWD" == "$ROOT/plugins/platform-bots-backend" ]]; then
+  if [[ "${DEVEX_PUBLIC_GITHUB:-}" == "1" ]]; then
+    args+=(--config "$ROOT/app-config.github.yaml")
+  elif [[ -f "$ROOT/app-config.local.yaml" ]]; then
+    args+=(--config "$ROOT/app-config.local.yaml")
+  fi
+fi
+
 exec "$CLI" package start "${args[@]}"

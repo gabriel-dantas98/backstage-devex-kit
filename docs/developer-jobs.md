@@ -4,23 +4,23 @@ A developer sees a checkout timeout. Who owns `payments-api`? Did a release chan
 
 Run `yarn dev`, then choose **Enter** for guest access. Start with [the service page](http://localhost:3000/ui-kit/service) for the workflow or [the showcase](http://localhost:3000/ui-kit/showcase) to try individual components.
 
-**These are examples.** The catalog, source changes, deployments and telemetry use fixtures. They can represent different snapshots. An open pull request and a failing request in separate examples do not establish a cause. Editing YAML or previewing a scaffold changes no infrastructure. Bot messages use a shared in-memory backend, so use sample data only.
+**These are examples.** The local Backstage catalog loads [sample entities](../dev/catalog/entities.yaml). The showcase and the payments investigation use fixtures. [Connected services](../plugins/ui-kit-backend/README.md) read configured sources in separate panels. They can represent different snapshots. An open pull request and a failing request in separate examples do not establish a cause. Editing YAML or previewing a scaffold changes no infrastructure. Bot messages use a shared in-memory backend, so use sample data only.
 
 ## What developers need to get done
 
 | Stage            | Developer outcome                                           | Evidence in the demo                                                  | Next component or integration                                                               |
 | ---------------- | ----------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Join a team      | Find my services and someone who can help                   | Service grid, owner and environment                                   | Team view with Catalog membership, access requests and a first-run checklist                |
+| Join a team      | Find my services and someone who can help                   | Home favorites, catalog search and team links                         | Team view with Catalog membership, access requests and a first-run checklist                |
 | Plan a change    | Identify callers and affected consumers                     | Topology connects the gateway, payments, ledger and events            | API contract comparison with impacted consumers and owner links                             |
 | Create a service | Start from a supported template                             | Scaffold example                                                      | Backstage Scaffolder task progress, retry and links to the new repository and catalog entry |
 | Configure        | Check what will change before submitting                    | YAML editor and text preview                                          | Manifest validation against the target schema and a proposed infrastructure diff            |
 | Review           | Explain the change and decide what blocks approval          | Pull request preview, file diffs, checks and quality signals          | Provider-backed review threads and required checks tied to the exact commit                 |
 | Test             | Decide whether to fix the code or investigate a flaky test  | Failed pipeline filter and editable investigation draft               | Test history across retries, with links to the failing assertion and trace                  |
 | Release          | Identify the stage holding up production                    | Deployment graph shows parallel checks, a canary and pending approval | Compare desired and running revisions with Argo CD and show rollout criteria                |
-| Operate          | Determine which requests are slow or failing                | Latency chart, searchable logs and trace example                      | Shared time range and trace links across Prometheus, Loki and Jaeger                        |
+| Operate          | Determine which requests are slow or failing                | Latency chart, searchable logs and trace example                      | Shared time range across Prometheus metrics, Loki logs and Tempo traces                     |
 | Respond          | Hand the next person a reproducible incident                | Runbook, bot draft and sample Markdown report                         | Incident timeline with cited evidence, owner and follow-up tasks                            |
 | Maintain         | Decide which reliability work to prioritize                 | Status, quality and latency snapshots                                 | Error budget history and dependency upgrade queue grouped by owner                          |
-| Retire           | Verify that callers have migrated before removing a service | Dependency graph only. No retirement flow yet.                        | Consumer traffic history, migration acknowledgments and a retirement checklist              |
+| Retire           | Verify that callers have migrated before removing a service | Catalog relationships and dependency graph. No retirement flow yet.   | Consumer traffic history, migration acknowledgments and a retirement checklist              |
 
 ## Try two decisions
 

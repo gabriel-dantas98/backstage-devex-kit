@@ -1,0 +1,84 @@
+.dx-create {
+  max-width: 1320px;
+}
+.dx-create .hub-button,
+.dx-create .hub-link {
+  text-decoration: none;
+}
+.dx-create .hub-link:hover {
+  text-decoration: underline;
+}
+.dx-create-guide {
+  margin-top: 30px;
+  border-top: 1px solid var(--hub-line);
+  padding-top: 22px;
+  font-size: 13px;
+  color: var(--hub-muted);
+  overflow-wrap: anywhere;
+}
+.dx-create-guide h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--hub-ink);
+}
+.dx-create-guide ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 22px;
+  counter-reset: step;
+}
+.dx-create-guide li {
+  position: relative;
+  padding-inline-start: 35px;
+  counter-increment: step;
+}
+.dx-create-guide li::before {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  content: counter(step);
+  font-weight: 600;
+  font-size: 12px;
+  text-align: center;
+  line-height: 24px;
+  width: 24px;
+  border-radius: 50%;
+  color: var(--hub-accent);
+  background: var(--hub-soft);
+}
+.dx-create-guide strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--hub-ink);
+}
+.dx-create-guide p {
+  margin: 5px 0 0;
+  line-height: 1.6;
+}
+.dx-create-guide code {
+  font-size: 12px;
+  color: var(--hub-ink);
+  font-family: var(--bui-font-monospace, monospace);
+}
+.dx-create-guide details {
+  background: var(--hub-tint);
+  border: 1px solid var(--hub-line);
+  border-radius: 9px;
+  padding: 12px 16px;
+}
+.dx-create-guide summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--hub-ink);
+}
+@container (max-width: 800px) {
+  .dx-create-guide ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}

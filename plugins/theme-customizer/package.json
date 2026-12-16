@@ -41,6 +41,7 @@
     "@backstage/cli": "^0.36.8",
     "@backstage/frontend-defaults": "^0.5.8",
     "@backstage/plugin-auth": "^0.1.14",
+    "@backstage/plugin-catalog": "^2.1.0",
     "@backstage/plugin-home": "^0.9.12",
     "@devex-kit/backstage-plugin-platform-bots": "workspace:^",
     "@devex-kit/backstage-plugin-ui-kit": "workspace:^",
