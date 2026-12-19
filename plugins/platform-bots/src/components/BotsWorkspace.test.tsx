@@ -474,3 +474,51 @@ describe('BotsWorkspace', () => {
     expect(toggle).toBeChecked();
   });
 });
+
+it.each([true, false])(
+  'warns about an unavailable draft target without fetching cluster history (agent present: %s)',
+  async present => {
+    const agent: PlatformBot = {
+      ...deploy,
+      id: 'kagent:inspector',
+      name: 'Inspector',
+      runtime: 'discovery',
+      status: 'unknown',
+    };
+    const api: PlatformBotsApi = {
+      ...client,
+      listWorkspace: async () => ({
+        items: present ? [agent] : [],
+        groups: [{ id: 'entrega', name: 'Entrega' }],
+        cluster: {
+          configured: true,
+          reachable: true,
+          clusterName: 'test',
+          pods: [],
+          agents: [],
+          harnesses: [],
+        },
+      }),
+      listMessages: jest.fn(),
+      markRead: jest.fn(),
+      sendMessage: jest.fn(),
+    };
+    render(
+      <BotsWorkspace
+        client={api}
+        initialDraft={{ botId: deploy.id, text: 'Investigate' }}
+      />,
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Bot indisponível. O pedido não foi enviado.',
+    );
+    expect(
+      screen.getByText(
+        present ? 'Somente leitura' : 'Nenhum agente no cluster',
+      ),
+    ).toBeVisible();
+    expect(api.listMessages).not.toHaveBeenCalled();
+    expect(api.markRead).not.toHaveBeenCalled();
+    expect(api.sendMessage).not.toHaveBeenCalled();
+  },
+);

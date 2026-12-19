@@ -327,7 +327,10 @@ export const ChatThread = ({
         <div ref={endRef} />
       </div>
       {bot.runtime === 'discovery' ? (
-        <p className="pb-composer">Somente leitura</p>
+        <div className="pb-composer">
+          {notice && <p role="alert">{notice}</p>}
+          Somente leitura
+        </div>
       ) : (
         <form
           className="pb-composer"

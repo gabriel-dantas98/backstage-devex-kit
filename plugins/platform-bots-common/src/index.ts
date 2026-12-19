@@ -8,7 +8,7 @@ export {
 } from './avatarPresetIds.generated';
 export type { BotAvatarPresetId };
 
-export const BOT_STATUSES = ['active', 'paused', 'error'] as const;
+export const BOT_STATUSES = ['active', 'paused', 'error', 'unknown'] as const;
 export type BotStatus = (typeof BOT_STATUSES)[number];
 
 export const ACTIVITY_STATUSES = ['running', 'done', 'error'] as const;

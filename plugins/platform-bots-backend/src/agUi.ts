@@ -203,8 +203,13 @@ export async function runAgent(
     } finally {
       await reader.cancel();
     }
-    if (!finished || (!answer && !artifacts.length && !metrics.calls.length))
+    if (
+      !finished ||
+      (!answer.trim() && !artifacts.length && !metrics.calls.length)
+    )
       throw failure();
+    if (!answer.trim() && !artifacts.length)
+      answer = 'Execução concluída sem resposta em texto.';
     return {
       userMessage,
       botMessage: { ...message('bot', answer), metrics, artifacts },

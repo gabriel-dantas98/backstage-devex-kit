@@ -279,7 +279,7 @@ test('renders a cluster-only AG-UI response, chart and per-user metrics preferen
     id: 'kagent:inspector',
     name: 'Inspector',
     runtime: 'ag-ui',
-    status: 'active',
+    status: 'unknown',
     role: 'dev / kagent',
     placement: { cluster: 'dev', namespace: 'kagent' },
     groupId: 'kagent',
@@ -340,14 +340,37 @@ test('renders a cluster-only AG-UI response, chart and per-user metrics preferen
       },
     }),
   );
-  await page.route('**/api/platform-bots/bots/*/read', route =>
-    route.fulfill({ json: bot }),
-  );
-  await page.route('**/api/platform-bots/bots/*/messages', route =>
-    route.fulfill({ json: { items: [response] } }),
-  );
+  const unexpected: string[] = [];
+  await page.route('**/api/platform-bots/bots/*/{read,messages}', route => {
+    const request = route.request();
+    if (request.method() !== 'POST' || !request.url().endsWith('/messages')) {
+      unexpected.push(request.method() + ' ' + new URL(request.url()).pathname);
+      return route.fulfill({ status: 405 });
+    }
+    return route.fulfill({
+      status: 201,
+      json: {
+        userMessage: {
+          ...response,
+          id: 'question',
+          author: 'user',
+          text: request.postDataJSON().text,
+          metrics: undefined,
+          artifacts: [],
+        },
+        botMessage: response,
+      },
+    });
+  });
+  const ask = async () => {
+    const input = page.getByRole('textbox', { name: 'Mensagem', exact: true });
+    await input.fill('Pedidos por região?');
+    await input.press('Enter');
+    await expect(page.getByText(response.text, { exact: true })).toBeVisible();
+  };
   await page.goto('/platform-bots');
   await loginAsGuest(page);
+  await ask();
   const metrics = page.getByRole('region', { name: 'Execução da resposta' });
   await expect(metrics).toContainText('125 ms');
   await expect(metrics.locator('dd')).toHaveText([
@@ -369,6 +392,9 @@ test('renders a cluster-only AG-UI response, chart and per-user metrics preferen
   await expect(metrics).toHaveCount(0);
   await page.reload();
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await ask();
+  await expect(metrics).toHaveCount(0);
+  expect(unexpected).toEqual([]);
   await toggle.click();
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(metrics).toBeVisible();

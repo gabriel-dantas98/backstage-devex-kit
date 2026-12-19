@@ -34,6 +34,7 @@ const fixture = async (
   status = 200,
   names = ['inspector'],
   gateway?: string,
+  secondNamespace = 200,
 ) => {
   const config = mockServices.rootConfig({
     data: {
@@ -80,7 +81,10 @@ const fixture = async (
               items: names.map(name => ({ metadata: { name } })),
             }),
           };
-        return { status: 200, body: '{"items":[]}' };
+        return {
+          status: path.endsWith('/agents') ? secondNamespace : 200,
+          body: '{"items":[]}',
+        };
       },
     }),
   );
@@ -94,6 +98,7 @@ it('uses only discovered agents, rejects demo IDs and disables writes without a 
     'kagent:inspector',
   ]);
   expect(list.body.cluster).toEqual((await request(app).get('/kagent')).body);
+  expect(list.body.items[0].status).toBe('unknown');
   expect(list.body.items[0].runtime).toBe('discovery');
   await request(app).get('/bots/deploy-bot/messages').expect(404);
   await request(app).post('/bots').send({ name: 'fake' }).expect(403);
@@ -106,6 +111,10 @@ it('distinguishes an empty inventory from an outage and never substitutes seeds'
   const empty = await fixture(200, []);
   const list = await request(empty.app).get('/bots').expect(200);
   expect(list.body.items).toEqual([]);
+  const partial = await fixture(404);
+  await request(partial.app).get('/bots').expect(200);
+  const missing = await fixture(404, [], undefined, 404);
+  await request(missing.app).get('/bots').expect(503);
   const offline = await fixture(503);
   await request(offline.app).get('/bots').expect(503);
 });
@@ -172,6 +181,19 @@ it('measures backend TTFT, counts terminal usage once and accepts only constrain
     ],
   });
   expect(botMessage.artifacts).toHaveLength(1);
+  expect(JSON.stringify(botMessage)).not.toContain('private');
+});
+it('keeps a tool-only response visible even with metrics hidden', async () => {
+  const { botMessage } = await runAgent(
+    new URL('http://localhost'),
+    'a',
+    'status',
+    transport([
+      { type: 'TOOL_CALL_START', toolCallId: '1', toolCallName: 'list_pods' },
+      { type: 'TOOL_CALL_RESULT', toolCallId: '1', content: 'private' },
+    ]),
+  );
+  expect(botMessage.text).toBe('Execução concluída sem resposta em texto.');
   expect(JSON.stringify(botMessage)).not.toContain('private');
 });
 it('rejects truncated streams instead of showing a partial answer', async () => {

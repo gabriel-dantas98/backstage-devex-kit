@@ -46,6 +46,8 @@ export const statusLabel = (status: BotStatus): string => {
       return 'Ativo';
     case 'paused':
       return 'Pausado';
+    case 'unknown':
+      return 'Desconhecido';
     case 'error':
       return 'Com erro';
     default: {

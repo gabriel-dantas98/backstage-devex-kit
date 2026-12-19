@@ -187,6 +187,7 @@ export const loadKagentStatus = async (
       };
     }
 
+    let hasAgentCollection = false;
     const agents: KagentClusterStatus['agents'] = [];
     const harnesses: KagentClusterStatus['harnesses'] = [];
     for (const namespace of NAMESPACES) {
@@ -194,6 +195,7 @@ export const loadKagentStatus = async (
         `/apis/api.kagent.dev/${version}/namespaces/${namespace}/agents`,
       );
       if (agentRes.status === 200) {
+        hasAgentCollection = true;
         agents.push(...parseNamed(agentRes.body, namespace, 'Agent'));
       } else if (agentRes.status !== 404) {
         return {
@@ -220,6 +222,14 @@ export const loadKagentStatus = async (
       }
     }
 
+    if (!hasAgentCollection) {
+      return {
+        ...empty,
+        pods,
+        harnesses,
+        error: 'agents: HTTP 404 in all namespaces',
+      };
+    }
     return {
       configured: true,
       reachable: true,

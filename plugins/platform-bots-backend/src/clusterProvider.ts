@@ -45,7 +45,7 @@ export function clusterProvider(
         role: `${cluster.clusterName} / ${namespace}`,
         runtime: base ? 'ag-ui' : 'discovery',
         placement: { cluster: cluster.clusterName, namespace },
-        status: 'active',
+        status: 'unknown',
         unreadCount: 0,
         description: 'Agent do Kubernetes',
         instructions: '',
