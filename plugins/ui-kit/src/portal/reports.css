@@ -109,3 +109,55 @@
   padding: 6px 0;
   justify-self: start;
 }
+.report-options {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.report-options span {
+  font-size: 12px;
+  color: var(--hub-muted);
+}
+.report-options label {
+  cursor: pointer;
+  font-size: 14px;
+}
+.report-body .report-options input {
+  padding: 0;
+  accent-color: var(--hub-accent);
+}
+.report-table {
+  max-height: 240px;
+  overflow: auto;
+}
+.report-table table {
+  width: 100%;
+  font-size: 14px;
+  border-collapse: collapse;
+}
+.report-table th,
+.report-table td {
+  text-align: left;
+  padding: 7px 0;
+  overflow-wrap: anywhere;
+}
+.report-table thead th {
+  text-transform: capitalize;
+}
+.report-table tbody th {
+  font-weight: normal;
+}
+.report-table tr {
+  border-bottom: 1px solid var(--hub-line);
+}
+.report-table tr > :last-child {
+  text-align: right;
+}
+.report-card .report-total {
+  font-size: 52px;
+  color: var(--hub-accent);
+  text-align: left;
+  line-height: 1.15;
+}

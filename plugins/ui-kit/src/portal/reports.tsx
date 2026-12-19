@@ -2,14 +2,21 @@ import { useEffect, useMemo, useState } from 'react';
 import { EventType } from '@ag-ui/core';
 import {
   identityApiRef,
+  discoveryApiRef,
+  fetchApiRef,
   storageApiRef,
   useApi,
 } from '@backstage/frontend-plugin-api';
+import {
+  HUB_PLUGIN_ID,
+  reportPlan,
+} from '@devex-kit/backstage-plugin-ui-kit-common';
 import { catalogApiRef } from '@backstage/plugin-catalog-react';
 import {
   type Report,
   type ReportSpec,
   runReport,
+  parseReport,
   savedReports,
   snapshot,
   title,
@@ -22,13 +29,22 @@ const examples = [
   'Components by lifecycle',
 ];
 
+const overview: ReportSpec[] = [
+  { group: 'type', services: true, production: true, view: 'total' },
+  { group: 'owner', services: true, production: false, view: 'table' },
+  { group: 'lifecycle', services: false, production: false, view: 'bars' },
+];
+function keyOf(spec: ReportSpec) {
+  return `${spec.view}-${title(spec)}`;
+}
+
 function ReportCard({
-  prompt,
+  spec,
   pinned,
   busy,
   change,
 }: {
-  prompt: string;
+  spec: ReportSpec;
   busy: boolean;
 } & (
   | { pinned: true; change: () => void }
@@ -44,8 +60,9 @@ function ReportCard({
       const runId = crypto.randomUUID();
       const events = runReport(catalog, {
         threadId: 'home-reports',
+        state: spec,
         runId,
-        messages: [{ id: runId, role: 'user', content: prompt }],
+        messages: [{ id: runId, role: 'user', content: title(spec) }],
         context: [],
         tools: [],
       });
@@ -78,8 +95,8 @@ function ReportCard({
     return () => {
       active = false;
     };
-  }, [catalog, prompt, revision]);
-  const name = report ? title(report.spec) : prompt;
+  }, [catalog, spec, revision]);
+  const name = title(spec);
   const total = report?.rows.reduce((sum, row) => sum + row.count, 0) ?? 0;
   return (
     <article aria-label={name} className="report-card">
@@ -108,24 +125,44 @@ function ReportCard({
       </div>
       {error && <p role="alert">{error}</p>}
       {!error && !report && <p role="status">Reading catalog…</p>}
-      {report && (
-        <>
-          {total ? (
-            <ul>
-              {report.rows.map(({ value, count }) => (
-                <li key={value}>
-                  <span>{value.replace(/^group:default\//i, '')}</span>
-                  <span className="report-track" aria-hidden="true">
-                    <span style={{ width: `${(100 * count) / total}%` }} />
-                  </span>
-                  <strong>{count}</strong>
-                </li>
+      {report && !total && <p>No matching components in your catalog.</p>}
+      {report && total > 0 && spec.view === 'total' && (
+        <strong className="report-total">{total}</strong>
+      )}
+      {report && total > 0 && spec.view === 'table' && (
+        <div className="report-table">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{spec.group}</th>
+                <th scope="col">Count</th>
+              </tr>
+            </thead>
+            <tbody>
+              {report.rows.map(row => (
+                <tr key={row.value}>
+                  <th scope="row">
+                    {row.value.replace(/^group:default\//i, '')}
+                  </th>
+                  <td>{row.count}</td>
+                </tr>
               ))}
-            </ul>
-          ) : (
-            <p>No matching components in your catalog.</p>
-          )}
-        </>
+            </tbody>
+          </table>
+        </div>
+      )}
+      {report && total > 0 && spec.view === 'bars' && (
+        <ul>
+          {report.rows.map(({ value, count }) => (
+            <li key={value}>
+              <span>{value.replace(/^group:default\//i, '')}</span>
+              <span className="report-track" aria-hidden="true">
+                <span style={{ width: `${(100 * count) / total}%` }} />
+              </span>
+              <strong>{count}</strong>
+            </li>
+          ))}
+        </ul>
       )}
       <div className="report-foot">
         <span>
@@ -149,7 +186,29 @@ function MyReports({ user }: { user: string }) {
   const storage = useMemo(() => api.forBucket('devex-home-reports'), [api]);
   const [saved, setSaved] = useState<ReportSpec[]>();
   const [prompt, setPrompt] = useState('');
-  const [preview, setPreview] = useState('');
+  const [preview, setPreview] = useState<ReportSpec[]>([]);
+  const discovery = useApi(discoveryApiRef);
+  const client = useApi(fetchApiRef);
+  const [available, setAvailable] = useState(false);
+  const [remote, setRemote] = useState(false);
+  const [planning, setPlanning] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    async function check() {
+      const base = await discovery.getBaseUrl(HUB_PLUGIN_ID);
+      const response = await client.fetch(`${base}/reports/status`, {
+        signal: controller.signal,
+      });
+      if (
+        response.ok &&
+        (await response.json()).enabled === true &&
+        !controller.signal.aborted
+      )
+        setAvailable(true);
+    }
+    check().catch(() => setAvailable(false));
+    return () => controller.abort();
+  }, [client, discovery]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -164,7 +223,7 @@ function MyReports({ user }: { user: string }) {
     return () => subscription.unsubscribe();
   }, [storage, user]);
 
-  async function save(next: ReportSpec[]) {
+  async function save(next: ReportSpec[], added?: ReportSpec) {
     setError('');
     if (next.length > 6) {
       setError('Remove a report before pinning another. You can keep six.');
@@ -174,17 +233,53 @@ function MyReports({ user }: { user: string }) {
     try {
       await storage.set(user, next);
       setSaved(next);
-      setPreview('');
+      if (added)
+        setPreview(cards => cards.filter(card => keyOf(card) !== keyOf(added)));
     } catch {
       setError('Could not save this change. Please try again.');
     } finally {
       setBusy(false);
     }
   }
-  function generate(text: string) {
+  async function generate(text: string, useModel = false) {
     setError('');
     setPrompt(text);
-    setPreview(text.trim());
+    setPreview([]);
+    if (!useModel) {
+      const spec = parseReport(text);
+      if (spec) setPreview([spec]);
+      else
+        setError(
+          'Try “Services in production by owner”, “Components by lifecycle” or “Components by type”.',
+        );
+      return;
+    }
+    setPlanning(true);
+    try {
+      const base = await discovery.getBaseUrl(HUB_PLUGIN_ID);
+      const response = await client.fetch(`${base}/reports/plan`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: text }),
+      });
+      if (response.status === 429) {
+        setError('The free model is at its request limit. Try again later.');
+        return;
+      }
+      if (!response.ok) throw new Error('No plan');
+      const { reports } = reportPlan.parse(await response.json());
+      if (!reports.length)
+        setError('Ask for component counts by owner, type or lifecycle.');
+      setPreview([
+        ...new Map(reports.map(item => [keyOf(item), item])).values(),
+      ]);
+    } catch {
+      setError(
+        'Could not generate a report with OpenRouter. Try a local example.',
+      );
+    } finally {
+      setPlanning(false);
+    }
   }
   return (
     <section className="home-panel home-reports" aria-label="My reports">
@@ -193,36 +288,67 @@ function MyReports({ user }: { user: string }) {
         <span className="home-stage">AG-UI experiment</span>
       </div>
       <div className="report-body">
-        <p>
-          Group catalog components by owner, type or lifecycle. This local agent
-          understands English and Portuguese templates.
-        </p>
+        <div className="report-options">
+          <p>
+            {remote
+              ? 'Only your request goes to OpenRouter and its model provider. Leave out sensitive information.'
+              : 'Try an example or group components by owner, type or lifecycle.'}
+          </p>
+          {available ? (
+            <label>
+              <input
+                type="checkbox"
+                checked={remote}
+                disabled={planning}
+                onChange={event => setRemote(event.target.checked)}
+              />{' '}
+              Use OpenRouter Free
+            </label>
+          ) : (
+            <span>Local templates · OpenRouter unavailable</span>
+          )}
+        </div>
         <form
           onSubmit={e => {
             e.preventDefault();
-            generate(prompt);
+            generate(prompt, remote);
           }}
         >
           <input
             aria-label="Report request"
-            maxLength={120}
+            maxLength={600}
+            disabled={planning}
             value={prompt}
-            placeholder="Services in production by owner"
+            placeholder={
+              remote
+                ? 'Count production services and show a table by team'
+                : 'Services in production by owner'
+            }
             onChange={e => setPrompt(e.target.value)}
           />
           <button
             className="hub-button primary"
-            disabled={busy || !prompt.trim()}
+            disabled={busy || planning || !prompt.trim()}
             type="submit"
           >
-            Generate report
+            {planning ? 'Planning…' : 'Generate report'}
           </button>
         </form>
         <div className="report-examples">
+          <button
+            type="button"
+            disabled={planning || busy}
+            onClick={() => {
+              setError('');
+              setPreview(overview);
+            }}
+          >
+            Catalog overview
+          </button>
           {examples.map(example => (
             <button
               type="button"
-              disabled={busy}
+              disabled={busy || planning}
               key={example}
               onClick={() => generate(example)}
             >
@@ -231,37 +357,37 @@ function MyReports({ user }: { user: string }) {
           ))}
         </div>
         {error && <p role="alert">{error}</p>}
-        {preview && (
+        {preview.length > 0 && (
           <button
             type="button"
             className="hub-link"
-            onClick={() => setPreview('')}
+            onClick={() => setPreview([])}
           >
             Close preview
           </button>
         )}
         <div className="report-grid">
-          {preview && (
+          {preview.map(item => (
             <ReportCard
-              key={`preview:${preview}`}
-              prompt={preview}
+              key={`preview:${keyOf(item)}`}
+              spec={item}
               pinned={false}
               busy={busy || !saved}
               change={spec => {
-                if (saved?.some(item => title(item) === title(spec)))
+                if (saved?.some(entry => keyOf(entry) === keyOf(spec)))
                   setError('This report is already pinned.');
-                else if (saved) save([spec, ...saved]);
+                else if (saved) save([spec, ...saved], spec);
               }}
             />
-          )}
+          ))}
           {saved?.map(spec => (
             <ReportCard
-              key={title(spec)}
-              prompt={title(spec)}
+              key={keyOf(spec)}
+              spec={spec}
               pinned
               busy={busy}
               change={() =>
-                save(saved.filter(item => title(item) !== title(spec)))
+                save(saved.filter(item => keyOf(item) !== keyOf(spec)))
               }
             />
           ))}

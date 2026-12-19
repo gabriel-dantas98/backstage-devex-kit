@@ -104,3 +104,16 @@ The standard Backstage mount is `/api/ui-kit`. All routes require an authenticat
 | `/services/:id/tempo/:traceId` | A trace linked to the service's recent logs                   |
 
 A missing or inaccessible service, unavailable source or unlinked trace returns `404`. If a provider fails or returns an unexpected response, its panel returns `502` without exposing the upstream body. Other sources remain independently available. Use **Refresh** on the affected panel after correcting connectivity or credentials.
+
+## Optional report planning
+
+The experimental home uses local templates by default. To enable [OpenRouter Free](https://openrouter.ai/openrouter/free), set `OPENROUTER_API_KEY` in the backend environment and add the following to the ignored `app-config.local.yaml`. Restart the dev backend. Replace the example identity with an authorized account. The local guest identity `user:development/guest` is shared, so only use it in an isolated development environment.
+
+```yaml
+homeReports:
+  openRouterApiKey: ${OPENROUTER_API_KEY}
+  allowedUsers:
+    - user:default/alice
+```
+
+The signed-in frontend checks `GET /api/ui-kit/reports/status`. When a user opts in, `POST /api/ui-kit/reports/plan` sends the typed request, planning instructions and a JSON schema to OpenRouter. The selected model provider sees the request. Catalog records and Backstage credentials stay out of the model request. The backend validates up to three report definitions before the frontend runs the corresponding catalog queries with the user's normal permissions. A provider limit or invalid plan returns an error. The integration never selects a paid fallback.

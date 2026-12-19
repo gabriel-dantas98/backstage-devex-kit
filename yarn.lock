@@ -3817,6 +3817,7 @@ __metadata:
   resolution: "@devex-kit/backstage-plugin-ui-kit-common@workspace:plugins/ui-kit-common"
   dependencies:
     "@backstage/cli": "npm:^0.37.0"
+    zod: "npm:^4.6.7"
   languageName: unknown
   linkType: soft
 

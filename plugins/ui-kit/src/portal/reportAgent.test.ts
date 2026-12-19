@@ -4,7 +4,7 @@ import { parseReport, runReport, savedReports, title } from './reportAgent';
 async function run(content: string, getEntityFacets: jest.Mock) {
   const result = [];
   const stream = runReport(
-    { getEntityFacets },
+    { getEntityFacets, queryEntities: jest.fn() },
     {
       threadId: 'home',
       runId: 'run-1',
@@ -44,7 +44,12 @@ describe('home report agent', () => {
       {
         type: EventType.STATE_SNAPSHOT,
         snapshot: {
-          spec: { group: 'owner', production: true, services: true },
+          spec: {
+            group: 'owner',
+            view: 'bars',
+            production: true,
+            services: true,
+          },
           rows: [
             { value: 'core', count: 4 },
             { value: 'web', count: 1 },
@@ -79,6 +84,7 @@ describe('home report agent', () => {
   it('restores only bounded report definitions and discards cached data', () => {
     const spec = {
       group: 'lifecycle' as const,
+      view: 'bars' as const,
       production: false,
       services: false,
     };

@@ -9,6 +9,7 @@ import type {
   Source,
   SourceData,
 } from '@devex-kit/backstage-plugin-ui-kit-common';
+import { reportsRouter } from './reports';
 import { reader, type ReadJson } from './http';
 import { application, pullRequest, workload } from './delivery';
 import { logs, metrics, trace } from './telemetry';
@@ -76,6 +77,7 @@ export function createRouter({
     res.set('Cache-Control', 'private, no-store');
     next();
   });
+  router.use('/reports', reportsRouter(config, httpAuth));
   router.get(
     ['/services', '/services/:id/:provider', '/services/:id/tempo/:traceId'],
     async (req, res, next) => {

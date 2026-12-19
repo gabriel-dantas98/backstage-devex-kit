@@ -7,6 +7,11 @@ interface Endpoint {
 }
 
 export interface Config {
+  homeReports?: {
+    /** @visibility secret */
+    openRouterApiKey: string;
+    allowedUsers: string[];
+  };
   developerHub?: {
     services: Array<{
       id: string;
