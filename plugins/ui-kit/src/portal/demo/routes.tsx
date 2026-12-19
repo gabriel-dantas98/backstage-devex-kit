@@ -1,3 +1,4 @@
+import { Navigate, useLocation } from 'react-router-dom';
 import {
   createFrontendModule,
   createRouteRef,
@@ -9,6 +10,10 @@ import {
 } from '@devex-kit/backstage-plugin-ui-kit-react';
 import type { ReactElement } from 'react';
 
+function HomeAlias() {
+  const { search, hash } = useLocation();
+  return <Navigate to={{ pathname: '/', search, hash }} replace />;
+}
 function page(
   name: string,
   title: string,
@@ -29,27 +34,24 @@ function page(
 }
 
 // Only the integrated demo opts in. Installed plugins keep their own pages.
-export function createDevexDemoPages(notificationSettings: ReactElement) {
+export function createDevexDemoPages() {
   return createFrontendModule({
     pluginId: 'ui-kit',
     featureFlags: [{ name: 'devex-reports' }],
     extensions: [
-      page('api-docs', 'APIs', 'code', () =>
-        import('../catalog').then(m => <m.CatalogIndex section="apis" />),
-      ),
-      page('explore', 'Explore', 'globe', () =>
-        import('./discover').then(m => <m.Explore />),
-      ),
-      page('tech-radar', 'Tech Radar', 'activity', () =>
-        import('./radar').then(m => <m.Radar />),
-      ),
+      PageBlueprint.make({
+        name: 'home-alias',
+        params: {
+          path: '/home',
+          noHeader: true,
+          loader: async () => <HomeAlias />,
+        },
+      }),
       page('visualizer', 'Visualizer', 'network', () =>
         import('./visualizer').then(m => <m.Visualizer />),
       ),
-      page('settings', 'Settings', 'settings', () =>
-        import('./preferences').then(m => (
-          <m.Settings notificationSettings={notificationSettings} />
-        )),
+      page('draft', 'YAML draft', 'code', () =>
+        import('../create').then(m => <m.CreateComponent />),
       ),
       page('compare', 'Compare', 'columns', () =>
         import('./compare').then(m => <m.Compare />),

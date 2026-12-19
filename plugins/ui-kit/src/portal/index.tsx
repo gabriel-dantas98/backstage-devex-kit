@@ -13,21 +13,7 @@ export { createDevexSignInPage, type DevexSignInOptions } from './signIn';
 export { createDevexDemoPages } from './demo/routes';
 export { devexNavigation } from './navigation';
 
-// Keep the host plugins' route refs, extension IDs and API implementations.
-export const devexPages = {
-  home: {
-    path: '/',
-    noHeader: true,
-    loader: () => import('./home').then(m => <m.PortalHome />),
-  },
-  catalog: {
-    noHeader: true,
-    loader: () => import('./catalog').then(m => <m.CatalogIndex />),
-  },
-  overview: {
-    loader: () => import('./entity').then(m => <m.CatalogOverview />),
-  },
-};
+export { devexPages, portalFrame, decoratePage } from './native';
 
 export const devexEntityHeader = createFrontendModule({
   pluginId: 'catalog',

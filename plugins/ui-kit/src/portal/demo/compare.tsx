@@ -1,3 +1,4 @@
+import { useMyGroups } from '../useMyGroups';
 import { useSearchParams } from 'react-router-dom';
 import { PlatformIcon } from '@devex-kit/backstage-plugin-ui-kit-react';
 import { comparisons } from './destinations';
@@ -125,9 +126,12 @@ function WindowPreview({ right }: { right: boolean }) {
 
 export function Compare() {
   const [params, setParams] = useSearchParams();
-  const [name, local, official] =
+  const groups = useMyGroups();
+  const [name, fallback, official] =
     comparisons.find(([label]) => label === params.get('view')) ??
     comparisons[2];
+  const local =
+    name === 'My Group' && groups.length === 1 ? groups[0].href : fallback;
   return (
     <Page
       title="Compare demos"

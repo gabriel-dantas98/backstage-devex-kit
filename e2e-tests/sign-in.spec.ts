@@ -23,8 +23,13 @@ test('offers first-access help before authentication and keeps the destination',
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(390);
   await loginAsGuest(page);
+  await expect(
+    page.getByRole('tab', { name: 'Authentication Providers' }),
+  ).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('tab', { name: 'General' }).click();
   await expect(page.getByText('user:development/guest')).toBeVisible();
   await page.reload();
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await page.getByRole('button', { name: 'more', exact: true }).click();
+  await page.getByText(/^Sign out$/i).click();
   await expect(page.getByRole('button', { name: 'Enter' })).toBeVisible();
 });

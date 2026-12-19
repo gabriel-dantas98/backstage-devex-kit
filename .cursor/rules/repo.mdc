@@ -74,7 +74,7 @@ The integrated frontend in `plugins/theme-customizer/dev/index.tsx` binds UI Kit
 
 - `/` opens **Developer home**. The `/home` alias reaches the same page. Search the catalog here or follow **Create component**.
 - `/catalog` filters software entities by kind, owner and lifecycle. Open `/catalog/default/component/payments-api` to check the entity header and overview.
-- `/create` uses UI Kit’s `ServiceScaffold` for local YAML downloads. It does not register entities or provision infrastructure.
+- `/create` runs Backstage Scaffolder. The sample template verifies the owner and writes a temporary catalog descriptor. `/draft` uses UI Kit’s `ServiceScaffold` for local YAML downloads.
 - `/ui-kit/service` uses demo data. It follows `payments-api` from a latency spike to logs, a trace and an editable investigation draft.
 - `/ui-kit/service?service=<configured-id>` displays connected data. Configure `developerHub.services` in the ignored `app-config.local.yaml` and list permitted user entity refs in each service’s `allowedUsers`. Keep provider credentials on the backend. Use synthetic data for guest tests.
 - `/ui-kit/showcase` demonstrates reusable developer tools from `plugins/ui-kit-react`, including service cards, charts, logs, topology, editors, PRs and diffs. Examples use demo data.

@@ -1,5 +1,19 @@
 app:
-  title: devex-kit dev app
+  title: DevEx Kit
+  extensions:
+    - page:home:
+        config:
+          path: /
+    - page:catalog:
+        config:
+          exportSettings:
+            enabled: true
+    - sub-page:scaffolder/templates:
+        config:
+          enableBackstageUi: true
+    - page:api-docs:
+        config:
+          initiallySelectedFilter: all
   baseUrl: http://localhost:3000
 
 organization:
@@ -24,6 +38,10 @@ auth:
 
 catalog:
   locations:
+    - type: file
+      target: ../../dev/catalog/template.yaml
+      rules:
+        - allow: [Template]
     - type: file
       target: ../../catalog-info.yaml
       rules:
@@ -55,3 +73,39 @@ search:
         initialDelay: { seconds: 5 }
         frequency: { minutes: 2 }
         timeout: { minutes: 1 }
+
+explore:
+  tools:
+    - title: Developer hub
+      description: Inspect deployments, logs and traces.
+      url: /ui-kit/service
+      image: &toolIcon data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA2NCI+PHJlY3Qgd2lkdGg9Ijk2IiBoZWlnaHQ9IjY0IiBmaWxsPSIjMTgxODMyIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzIgMTYpIj48cGF0aCBkPSJtMTYgMSAxNCA4LTE0IDgtMTQtOFoiIGZpbGw9IiNiNmE3ZmYiLz48cGF0aCBkPSJtMiAxMiAxMi41IDcuMlYzMUwyIDIzLjhaIiBmaWxsPSIjOTQ3ZGZlIi8+PHBhdGggZD0iTTE3LjUgMTkuMiAzMCAxMnYxMS44TDE3LjUgMzFaIiBmaWxsPSIjNzQ1MWUxIi8+PC9nPjwvc3ZnPgo=
+      tags: [observability]
+      lifecycle: production
+    - title: Pipelines
+      description: Review delivery failures.
+      url: /ui-kit/pipelines
+      image: *toolIcon
+      tags: [delivery]
+      lifecycle: production
+    - title: Platform Bots
+      description: Investigate an incident with an assistant.
+      url: /platform-bots
+      image: *toolIcon
+      tags: [operations]
+      lifecycle: experimental
+    - title: UI Showcase
+      description: Browse the DevEx Kit component library.
+      url: /ui-kit/showcase
+      image: *toolIcon
+      tags: [design]
+      lifecycle: production
+    - title: Theme
+      description: Personalize your workspace.
+      url: /theme-customizer
+      image: *toolIcon
+      tags: [design]
+      lifecycle: production
+
+techRadar:
+  url: ${DEVEX_RADAR_URL}

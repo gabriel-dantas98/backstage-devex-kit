@@ -46,22 +46,26 @@ test('pairs the official navigation with local catalog journeys', async ({
   }).toPass({ timeout: 18000, intervals: [500, 1000] });
   await go('My Group');
   await expect(
-    page.getByRole('heading', { name: 'Payments', exact: true }),
+    page.getByRole('heading', { name: 'Payments', level: 1, exact: true }),
   ).toBeVisible();
   await go('APIs');
-  await page.getByText('payment-authorization', { exact: true }).click();
-  await expect(
-    page.getByText('definition.yaml', { exact: true }).first(),
-  ).toBeVisible();
+  await page
+    .getByRole('link', { name: 'Payment authorization', exact: true })
+    .click();
+  await page.getByRole('link', { name: 'Definition', exact: true }).click();
+  await expect(page).toHaveURL(/payment-authorization\/definition/);
+  await expect(page.getByText(/openapi/i).first()).toBeVisible();
   await go('Explore');
   await expect(
-    page.getByRole('link', { name: /Commerce Product/ }),
+    page.locator('a[href="/catalog/default/domain/commerce"]'),
   ).toBeVisible();
-  await page.getByRole('link', { name: 'Groups', exact: true }).click();
-  await expect(page.getByRole('link', { name: /Payments Owns/ })).toBeVisible();
-  await page.getByRole('link', { name: 'Tools', exact: true }).click();
+  await page.getByRole('tab', { name: 'Groups' }).click();
   await expect(
-    page.getByRole('link', { name: /Developer hub Service/ }),
+    page.getByRole('link', { name: 'Payments', exact: true }),
+  ).toBeVisible();
+  await page.getByRole('tab', { name: 'Tools' }).click();
+  await expect(
+    page.getByRole('article').getByRole('heading', { name: 'Developer hub' }),
   ).toBeVisible();
 });
 
@@ -74,14 +78,12 @@ test('inspects the radar, real extension tree and local preferences', async ({
       .getByRole('link', { name, exact: true })
       .click();
   await go('Tech Radar');
-  await page
-    .getByRole('searchbox', { name: 'Search technologies' })
-    .fill('AG-UI');
-  await expect(page.getByRole('heading', { name: 'AG-UI' })).toBeVisible();
-  await page
-    .getByRole('combobox', { name: 'Filter by quadrant' })
-    .selectOption('Platforms');
-  await expect(page.getByText('No matching technologies.')).toBeVisible();
+  await page.getByRole('textbox', { name: 'Search' }).fill('AG-UI');
+  await page.getByRole('button', { name: 'AG-UI', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { name: 'AG-UI' }).last(),
+  ).toBeVisible();
+  await page.keyboard.press('Escape');
   await go('Visualizer');
   const graph = page.getByRole('region', { name: 'Extension graph' });
   await expect(graph.locator('svg path[data-active]').first()).toBeAttached();
@@ -107,9 +109,10 @@ test('inspects the radar, real extension tree and local preferences', async ({
   await expect(page.locator('pre')).toContainText('page:ui-kit/compare');
   await go('Settings');
   await expect(page.getByRole('link', { name: 'Edit theme' })).toBeVisible();
-  await page.getByRole('link', { name: 'Feature Flags' }).click();
-  await page.getByRole('checkbox', { name: /Personal reports/ }).check();
+  await page.getByRole('tab', { name: 'Feature Flags' }).click();
+  await page.getByRole('button', { name: /devex-reports/ }).click();
   await go('Home');
+  await page.reload();
   await expect(page.getByRole('heading', { name: 'My reports' })).toBeVisible();
 });
 
@@ -118,20 +121,44 @@ test('navigates create tools and mobile menus', async ({ page }) => {
     .getByRole('navigation', { name: 'Main navigation' })
     .getByRole('link', { name: 'Create', exact: true })
     .click();
-  await page.getByRole('link', { name: 'Download YAML' }).click();
-  await page.getByRole('link', { name: 'Tasks', exact: true }).click();
-  await expect(page.getByText('refunds-api · catalog-info.yaml')).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Download YAML' }),
+  ).toHaveAttribute('href', '/draft');
+  await page.getByRole('button', { name: 'Choose' }).click();
   await page
-    .getByRole('link', { name: 'Template Editor', exact: true })
-    .click();
-  await expect(page.getByLabel('Template YAML')).toBeVisible();
+    .getByRole('textbox', { name: 'Component name' })
+    .fill('refunds-api');
+  const owner = page.getByRole('combobox');
+  await owner.fill('team-payments');
+  await owner.press('ArrowDown');
+  await owner.press('Enter');
+  await page.getByRole('button', { name: 'Review' }).click();
+  await expect(
+    page.getByRole('cell', { name: 'group:default/team-payments' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Create', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Catalog descriptor' }),
+  ).toBeVisible({ timeout: 15000 });
+  await expect(page.getByText(/Verified team/)).toBeVisible();
+  const taskId = new URL(page.url()).pathname.split('/').pop()!;
+  await page.getByRole('tab', { name: 'Tasks', exact: true }).click();
+  await expect(page.getByRole('row').filter({ hasText: taskId })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('row').filter({ hasText: taskId })).toBeVisible();
+  await page.getByRole('tab', { name: 'Template Editor' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Template Form Playground' }),
+  ).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await page
     .getByRole('dialog')
     .getByRole('link', { name: 'Tech Radar' })
     .click();
-  await expect(page.getByRole('heading', { name: 'Tech Radar' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Tech Radar' }).first(),
+  ).toBeVisible();
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
     .toBeLessThanOrEqual(390);
@@ -273,4 +300,15 @@ test('serves both metadata and content for the repository guide', async ({
   await expect(
     page.getByRole('heading', { name: /De-para das 12 rotas/ }),
   ).toBeAttached();
+});
+
+test('does not substitute example technologies when radar is unavailable', async ({
+  page,
+}) => {
+  await page.route('**/api/tech-radar/data', route =>
+    route.fulfill({ status: 503 }),
+  );
+  await page.goto('/tech-radar');
+  await expect(page.getByText(/Radar unavailable/).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Webpack' })).toHaveCount(0);
 });

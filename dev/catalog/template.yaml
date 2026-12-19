@@ -1,0 +1,51 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: component-descriptor
+  title: Create component
+  description: Generate a catalog descriptor for an existing team in a temporary workspace. Review the result before publishing.
+  tags: [catalog, devex]
+spec:
+  owner: group:default/team-platform
+  type: service
+  parameters:
+    - title: Service details
+      required: [name, owner]
+      properties:
+        name:
+          title: Component name
+          type: string
+          pattern: '^[a-z][a-z0-9-]{0,62}$'
+        owner:
+          title: Owning team
+          type: string
+          ui:field: OwnerPicker
+          ui:options:
+            catalogFilter:
+              kind: Group
+  steps:
+    - id: team
+      name: Verify the owner in the catalog
+      action: catalog:fetch
+      input:
+        entityRef: ${{ parameters.owner }}
+        defaultKind: Group
+    - id: descriptor
+      name: Write catalog-info.yaml
+      action: catalog:write
+      input:
+        entity:
+          apiVersion: backstage.io/v1alpha1
+          kind: Component
+          metadata:
+            name: ${{ parameters.name }}
+          spec:
+            type: service
+            lifecycle: experimental
+            owner: ${{ parameters.owner }}
+  output:
+    text:
+      - title: Catalog descriptor
+        content: |
+          Generated `catalog-info.yaml` for **${{ parameters.name }}** in the task workspace.
+          Verified team **${{ steps.team.output.entity.metadata.name }}**. No repository was published.

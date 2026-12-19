@@ -3,6 +3,10 @@
 catalog:
   locations:
     - type: file
+      target: ../../dev/catalog/template.yaml
+      rules:
+        - allow: [Template]
+    - type: file
       target: ../../catalog-info.yaml
       rules:
         - allow: [Component]

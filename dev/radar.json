@@ -1,0 +1,212 @@
+{
+  "rings": [
+    {
+      "name": "Adopt",
+      "id": "adopt",
+      "color": "#187254"
+    },
+    {
+      "name": "Trial",
+      "id": "trial",
+      "color": "#3765c4"
+    },
+    {
+      "name": "Assess",
+      "id": "assess",
+      "color": "#8455c8"
+    },
+    {
+      "name": "Hold",
+      "id": "hold",
+      "color": "#ad5a27"
+    }
+  ],
+  "quadrants": [
+    {
+      "name": "Languages",
+      "id": "languages"
+    },
+    {
+      "name": "Platforms",
+      "id": "platforms"
+    },
+    {
+      "name": "Tools",
+      "id": "tools"
+    },
+    {
+      "name": "Techniques",
+      "id": "techniques"
+    }
+  ],
+  "entries": [
+    {
+      "title": "TypeScript",
+      "id": "typescript",
+      "key": "typescript",
+      "quadrant": "languages",
+      "description": "Shared types for the portal, plugin APIs and tools.",
+      "timeline": [
+        {
+          "ringId": "adopt",
+          "date": "2026-12-18",
+          "description": "Shared types for the portal, plugin APIs and tools."
+        }
+      ]
+    },
+    {
+      "title": "Go",
+      "id": "go",
+      "key": "go",
+      "quadrant": "languages",
+      "description": "Evaluate for latency-sensitive gateways.",
+      "timeline": [
+        {
+          "ringId": "trial",
+          "date": "2026-12-18",
+          "description": "Evaluate for latency-sensitive gateways."
+        }
+      ]
+    },
+    {
+      "title": "Kotlin",
+      "id": "kotlin",
+      "key": "kotlin",
+      "quadrant": "languages",
+      "description": "Assess JVM interoperability for new services.",
+      "timeline": [
+        {
+          "ringId": "assess",
+          "date": "2026-12-18",
+          "description": "Assess JVM interoperability for new services."
+        }
+      ]
+    },
+    {
+      "title": "Backstage",
+      "id": "backstage",
+      "key": "backstage",
+      "quadrant": "platforms",
+      "description": "Compose the portal with frontend modules and plugin APIs.",
+      "timeline": [
+        {
+          "ringId": "adopt",
+          "date": "2026-12-18",
+          "description": "Compose the portal with frontend modules and plugin APIs."
+        }
+      ]
+    },
+    {
+      "title": "Kubernetes",
+      "id": "kubernetes",
+      "key": "kubernetes",
+      "quadrant": "platforms",
+      "description": "Run local service examples in an isolated cluster.",
+      "timeline": [
+        {
+          "ringId": "trial",
+          "date": "2026-12-18",
+          "description": "Run local service examples in an isolated cluster."
+        }
+      ]
+    },
+    {
+      "title": "Serverless",
+      "id": "serverless",
+      "key": "serverless",
+      "quadrant": "platforms",
+      "description": "Evaluate event-driven workloads with irregular demand.",
+      "timeline": [
+        {
+          "ringId": "assess",
+          "date": "2026-12-18",
+          "description": "Evaluate event-driven workloads with irregular demand."
+        }
+      ]
+    },
+    {
+      "title": "Playwright",
+      "id": "playwright",
+      "key": "playwright",
+      "quadrant": "tools",
+      "description": "Cover full browser journeys before shipping a plugin.",
+      "timeline": [
+        {
+          "ringId": "adopt",
+          "date": "2026-12-18",
+          "description": "Cover full browser journeys before shipping a plugin."
+        }
+      ]
+    },
+    {
+      "title": "AG-UI",
+      "id": "ag-ui",
+      "key": "ag-ui",
+      "quadrant": "tools",
+      "description": "Try structured events for personal catalog reports.",
+      "timeline": [
+        {
+          "ringId": "trial",
+          "date": "2026-12-18",
+          "description": "Try structured events for personal catalog reports."
+        }
+      ]
+    },
+    {
+      "title": "Material UI v4",
+      "id": "material-ui-v4",
+      "key": "material-ui-v4",
+      "quadrant": "tools",
+      "description": "Avoid introducing new dependencies on legacy rendering APIs.",
+      "timeline": [
+        {
+          "ringId": "hold",
+          "date": "2026-12-18",
+          "description": "Avoid introducing new dependencies on legacy rendering APIs."
+        }
+      ]
+    },
+    {
+      "title": "Contract tests",
+      "id": "contract-tests",
+      "key": "contract-tests",
+      "quadrant": "techniques",
+      "description": "Verify shared contracts at package boundaries.",
+      "timeline": [
+        {
+          "ringId": "adopt",
+          "date": "2026-12-18",
+          "description": "Verify shared contracts at package boundaries."
+        }
+      ]
+    },
+    {
+      "title": "Feature flags",
+      "id": "feature-flags",
+      "key": "feature-flags",
+      "quadrant": "techniques",
+      "description": "Roll out experiments to selected users.",
+      "timeline": [
+        {
+          "ringId": "trial",
+          "date": "2026-12-18",
+          "description": "Roll out experiments to selected users."
+        }
+      ]
+    },
+    {
+      "title": "Manual releases",
+      "id": "manual-releases",
+      "key": "manual-releases",
+      "quadrant": "techniques",
+      "description": "Prefer repeatable release workflows.",
+      "timeline": [
+        {
+          "ringId": "hold",
+          "date": "2026-12-18",
+          "description": "Prefer repeatable release workflows."
+        }
+      ]
+    }
+  ]
+}

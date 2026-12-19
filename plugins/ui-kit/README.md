@@ -26,12 +26,11 @@ import uiKitPlugin, {
   devexNavigation,
   devexPages,
   devexEntityHeader,
-  devexStarterPages,
 } from '@devex-kit/backstage-plugin-ui-kit';
 
 const home = homePlugin.withOverrides({
   extensions: [
-    homePlugin.getExtension('page:home').override({ params: devexPages.home }),
+    homePlugin.getExtension('page:home').override({ factory: devexPages.home }),
   ],
 });
 const catalog = catalogPlugin.withOverrides({
@@ -41,10 +40,10 @@ const catalog = catalogPlugin.withOverrides({
       .override({ params: { noHeader: true } }),
     catalogPlugin
       .getExtension('page:catalog')
-      .override({ params: devexPages.catalog }),
+      .override({ factory: devexPages.catalog }),
     catalogPlugin
       .getExtension('entity-content:catalog/overview')
-      .override({ params: devexPages.overview }),
+      .override({ factory: devexPages.overview }),
   ],
 });
 
@@ -55,13 +54,12 @@ const app = createApp({
     catalog,
     devexNavigation,
     devexEntityHeader,
-    devexStarterPages,
     // Keep your other plugins and authentication features here.
   ],
 });
 ```
 
-The sample assumes standard `/catalog` and `/catalog/:namespace/:kind/:name` paths and an existing catalog backend. It replaces the content of `page:home` and `page:catalog` and preserves the catalog route refs, tabs and native YAML inspector. The supplied Home renders its own panels, including the pipelines summary. Use the original Home extension if your host needs its configurable widget layout. The integrated sample also registers Platform Bots and Theme Customizer for the shortcuts on Home.
+Set `page:home.config.path` to `/` and `page:catalog.config.path` to `/catalog` under `app.extensions`. Keep the host’s Scaffolder, catalog backend, authentication and permission policies. **My widgets** mounts the original Home extension. **Advanced filters** opens the original Catalog page. To enable native CSV and JSON exports as in the demo, set `exportSettings.enabled: true` in the catalog extension config. Existing entity tabs, contributed cards and the YAML inspector stay available.
 
 `devexStarterPages` adds `/home` as an alias of `/` and a local generator at `/create`. Omit this module when Scaffolder or another plugin already owns those paths. The generator produces draft files only. It never submits a task.
 
@@ -89,7 +87,7 @@ const login = createDevexSignInPage({
 
 Register `login` once in `createApp({ features: [...] })`. Keep public help accessible before sign-in. Set `--login-paper`, `--login-ink` and `--login-accent` on `.dx-login.company-login` to override the default colors. The compact Guest stylesheet lives in the demo host only. If your existing provider renders an entire screen, pass its sign-in controls instead to avoid nesting two layouts.
 
-Keep `createDevexDemoPages` out of a production host with its own API Docs, Explore, Tech Radar, Visualizer and Settings pages. The demo host supplies its own notification preferences component. Search, TechDocs, Signals and Notifications are independent official plugins registered by the host.
+The integrated demo decorates Scaffolder, API Docs, Explore, Tech Radar and Settings with `portalFrame`. It registers the host plugins and preserves their sub-pages. `createDevexDemoPages()` adds the comparison, visualizer, draft and Home alias for local development only.
 
 ## Build another status view
 

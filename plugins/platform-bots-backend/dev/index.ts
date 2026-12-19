@@ -1,3 +1,4 @@
+import { localRadar } from './localRadar';
 import { testNotifications } from './testNotifications';
 import { createBackend } from '@backstage/backend-defaults';
 import { provideStaticCatalogModel } from '@backstage/plugin-catalog-node/alpha';
@@ -7,6 +8,14 @@ const backend = createBackend();
 backend.add(import('@backstage/plugin-notifications-backend'));
 backend.add(import('@backstage/plugin-signals-backend'));
 backend.add(testNotifications);
+backend.add(import('@backstage/plugin-scaffolder-backend'));
+backend.add(import('@backstage/plugin-user-settings-backend'));
+backend.add(import('@backstage-community/plugin-explore-backend'));
+backend.add(
+  process.env.DEVEX_RADAR_URL
+    ? import('@backstage-community/plugin-tech-radar-backend')
+    : localRadar,
+);
 backend.add(import('@backstage/plugin-auth-backend'));
 backend.add(import('@backstage/plugin-auth-backend-module-guest-provider'));
 

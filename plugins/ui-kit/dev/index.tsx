@@ -16,7 +16,7 @@ import '@backstage/ui/css/styles.css';
 
 const home = homePlugin.withOverrides({
   extensions: [
-    homePlugin.getExtension('page:home').override({ params: devexPages.home }),
+    homePlugin.getExtension('page:home').override({ factory: devexPages.home }),
   ],
 });
 const catalog = catalogPlugin.withOverrides({
@@ -26,10 +26,10 @@ const catalog = catalogPlugin.withOverrides({
       .override({ params: { noHeader: true } }),
     catalogPlugin
       .getExtension('page:catalog')
-      .override({ params: devexPages.catalog }),
+      .override({ factory: devexPages.catalog }),
     catalogPlugin
       .getExtension('entity-content:catalog/overview')
-      .override({ params: devexPages.overview }),
+      .override({ factory: devexPages.overview }),
   ],
 });
 

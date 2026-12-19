@@ -1,9 +1,8 @@
-export const guestGroup = '/catalog/default/group/team-payments';
 export const comparisons = [
   ['Search', '/search', undefined, 'search'],
   ['Home', '/home', undefined, 'grid'],
   ['Catalog', '/catalog', undefined, 'layers'],
-  ['My Group', guestGroup, '/catalog/default/Group/team-a', 'users'],
+  ['My Group', '/catalog?kind=Group', '/catalog/default/Group/team-a', 'users'],
   ['APIs', '/api-docs', undefined, 'code'],
   ['Docs', '/docs', undefined, 'book'],
   ['Create', '/create', undefined, 'plus'],

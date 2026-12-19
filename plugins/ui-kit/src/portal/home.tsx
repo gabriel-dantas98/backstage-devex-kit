@@ -243,7 +243,7 @@ function Components() {
   );
 }
 
-export function PortalHome() {
+export function PortalHome({ children }: { children?: React.ReactNode }) {
   const flags = useApi(coreApis.featureFlags);
   const navigate = useAppNavigate();
   const [params] = useSearchParams();
@@ -330,6 +330,12 @@ export function PortalHome() {
             </nav>
           </div>
         </div>
+        {children && (
+          <details className="dx-widget-area">
+            <summary>My widgets</summary>
+            {children}
+          </details>
+        )}
       </div>
     </div>
   );

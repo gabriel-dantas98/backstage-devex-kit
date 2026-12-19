@@ -11,7 +11,7 @@ import {
   PlatformIcon,
   type PlatformIconName,
 } from '@devex-kit/backstage-plugin-ui-kit-react';
-import { guestGroup } from './demo/destinations';
+import { useMyGroups } from './useMyGroups';
 import { SearchDialog } from './demo/search';
 import './navigation.css';
 
@@ -20,7 +20,10 @@ interface Destination {
   icon?: PlatformIconName;
 }
 
-function organize(navItems: NavContentComponentProps['navItems']) {
+function organize(
+  navItems: NavContentComponentProps['navItems'],
+  groups: ReturnType<typeof useMyGroups>,
+) {
   // Keep translated labels and resolved hrefs, even if the host remounts a page.
   const available = navItems.clone();
   function route(id: string, path: string, icon: PlatformIconName) {
@@ -40,16 +43,16 @@ function organize(navItems: NavContentComponentProps['navItems']) {
     search,
     route('page:home', '/', 'grid'),
     route('page:catalog', '/catalog', 'layers'),
-    demo
-      ? {
-          item: {
-            title: 'My Group',
-            href: guestGroup,
-            icon: <PlatformIcon name="users" />,
-          },
-          icon: 'users',
-        }
-      : undefined,
+    ...groups.map(
+      ({ href, title }): Destination => ({
+        item: {
+          title: groups.length === 1 ? 'My Group' : `My Group · ${title}`,
+          href,
+          icon: <PlatformIcon name="users" />,
+        },
+        icon: 'users',
+      }),
+    ),
     route('page:api-docs', '/api-docs', 'code'),
     route('page:techdocs', '/docs', 'book'),
     route('page:scaffolder', '/create', 'plus'),
@@ -99,7 +102,8 @@ function Brand() {
 }
 
 function Navigation({ navItems }: NavContentComponentProps) {
-  const sections = organize(navItems);
+  const groups = useMyGroups();
+  const sections = organize(navItems, groups);
   const [searching, setSearching] = useState(false);
   const demo = navItems
     .clone()
@@ -159,7 +163,8 @@ function Navigation({ navItems }: NavContentComponentProps) {
                 to={item.href}
                 end={
                   item.href === '/' ||
-                  (item.href === '/catalog' && pathname === guestGroup)
+                  (item.href === '/catalog' &&
+                    groups.some(g => pathname === g.href))
                 }
                 onClick={close}
                 title={item.title}
