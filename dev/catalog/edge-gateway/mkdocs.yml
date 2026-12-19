@@ -1,0 +1,6 @@
+site_name: Gateway access
+nav:
+  - Overview: index.md
+  - Session validation: sessions.md
+plugins:
+  - techdocs-core

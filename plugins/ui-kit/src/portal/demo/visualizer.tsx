@@ -1,30 +1,39 @@
 import { useState } from 'react';
 import { coreApis, useApi, type AppNode } from '@backstage/frontend-plugin-api';
+import { extensionForest } from './extensionTree';
+import { ExtensionGraph } from './ExtensionGraph';
 import { Page, SearchBox, Sections, useSection } from './shared';
 
+function ExtensionList({
+  items,
+}: {
+  items: ReturnType<typeof extensionForest>['forest'];
+}) {
+  return (
+    <ul className="demo-extension-list">
+      {items.map(({ key, label, extension, children }) => (
+        <li key={key}>
+          <div className="demo-choice">
+            <span>
+              <strong>{label}</strong>
+              <small>
+                {extension?.input ?? 'Root'} · {extension?.plugin}
+              </small>
+              {extension?.refs?.map(ref => (
+                <code key={ref}>{ref}</code>
+              ))}
+            </span>
+            <span>{extension?.state}</span>
+          </div>
+          {children.length > 0 && <ExtensionList items={children} />}
+        </li>
+      ))}
+    </ul>
+  );
+}
 function inactiveState(node: AppNode) {
   return node.spec.disabled ? 'Disabled' : 'Inactive';
 }
-function Branch({ node, level = 0 }: { node: AppNode; level?: number }) {
-  const children = [...node.edges.attachments.values()].flat();
-  const label = <code>{node.spec.id}</code>;
-  if (!children.length) return <li>{label}</li>;
-  return (
-    <li>
-      <details open={level < 2}>
-        <summary>
-          {label} <small>{children.length}</small>
-        </summary>
-        <ul>
-          {children.map(child => (
-            <Branch key={child.spec.id} node={child} level={level + 1} />
-          ))}
-        </ul>
-      </details>
-    </li>
-  );
-}
-
 export function Visualizer() {
   const { tree } = useApi(coreApis.appTree).getTree();
   const view = useSection('tree');
@@ -35,11 +44,10 @@ export function Visualizer() {
     plugin: node.spec.plugin.pluginId,
     parent: node.edges.attachedTo?.node.spec.id,
     input: node.edges.attachedTo?.input,
+    refs: Array.from(node.instance?.getDataRefs() ?? [], ref => ref.id),
     state: node.instance ? 'Active' : inactiveState(node),
   }));
-  const filtered = nodes.filter(n =>
-    n.id.toLowerCase().includes(query.toLowerCase()),
-  );
+  const { forest } = extensionForest(nodes, tree.root.spec.id, query);
   const json = JSON.stringify(nodes, null, 2);
   return (
     <Page
@@ -67,28 +75,14 @@ export function Visualizer() {
         items={{ tree: 'Tree', details: 'Detailed', text: 'Text' }}
       />
       {view === 'tree' && (
-        <div className="demo-panel demo-tree">
-          <ul>
-            <Branch node={tree.root} />
-          </ul>
-        </div>
+        <ExtensionGraph nodes={nodes} root={tree.root.spec.id} />
       )}
       {view === 'details' && (
         <>
           <SearchBox label="Find extension" value={query} onChange={setQuery} />
           <div className="demo-panel">
-            {filtered.map(n => (
-              <div className="demo-choice" key={n.id}>
-                <span>
-                  <strong>{n.id}</strong>
-                  <small>
-                    {n.parent ?? 'Root'} · {n.input ?? n.plugin}
-                  </small>
-                </span>
-                <span>{n.state}</span>
-              </div>
-            ))}
-            {!filtered.length && <p>No matching extensions.</p>}
+            <ExtensionList items={forest} />
+            {!forest.length && <p>No matching extensions.</p>}
           </div>
         </>
       )}

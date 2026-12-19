@@ -1,157 +1,12 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
   coreApis,
   FeatureFlagState,
   useApi,
 } from '@backstage/frontend-plugin-api';
-import { Page, Sections, SearchBox, useSection } from './shared';
+import { Page, Sections, useSection } from './shared';
 import { guestGroup } from './destinations';
-
-const messages = [
-  {
-    id: 'build',
-    title: 'Payment pipeline failed',
-    detail: 'Investigate the failed run with Deploy.',
-    severity: 'High',
-    topic: 'Delivery',
-    to: '/ui-kit/pipelines',
-  },
-  {
-    id: 'latency',
-    title: 'Latency above baseline',
-    detail: 'Inspect the payments-api trace.',
-    severity: 'Normal',
-    topic: 'Operations',
-    to: '/ui-kit/service',
-  },
-  {
-    id: 'guide',
-    title: 'New runbook available',
-    detail: 'Review the gateway access guide.',
-    severity: 'Low',
-    topic: 'Documentation',
-    to: '/docs/default/component/edge-gateway',
-  },
-];
-function useInbox() {
-  const api = useApi(coreApis.storage);
-  const bucket = useMemo(() => api.forBucket('devex-demo-inbox'), [api]);
-  const [read, setRead] = useState<string[]>([]);
-  const [muted, setMuted] = useState<string[]>([]);
-  const [error, setError] = useState(false);
-  useEffect(() => {
-    const watch = (key: string, apply: (value: string[]) => void) =>
-      bucket.observe$(key).subscribe(({ value }) => {
-        apply(
-          Array.isArray(value)
-            ? value.filter((v): v is string => typeof v === 'string')
-            : [],
-        );
-      });
-    const a = watch('read', setRead);
-    const b = watch('muted', setMuted);
-    return () => {
-      a.unsubscribe();
-      b.unsubscribe();
-    };
-  }, [bucket]);
-  async function save(key: string, value: string[]) {
-    setError(false);
-    try {
-      await bucket.set(key, value);
-    } catch {
-      setError(true);
-    }
-  }
-  return { read, muted, save, error };
-}
-
-export function Notifications() {
-  const { read, muted, save, error } = useInbox();
-  const [filter, setFilter] = useState('Unread');
-  const [severity, setSeverity] = useState('');
-  const [query, setQuery] = useState('');
-  const items = messages.filter(
-    m =>
-      !muted.includes(m.topic) &&
-      (!severity || m.severity === severity) &&
-      (filter === 'All' || read.includes(m.id) === (filter === 'Read')) &&
-      [m.title, m.topic, m.detail]
-        .join(' ')
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
-  );
-  return (
-    <Page
-      title="Notifications"
-      subtitle="Sample alerts for this demo. Your read status is saved in this browser."
-      action={
-        <Link className="hub-button" to="/settings/notifications">
-          Manage topics
-        </Link>
-      }
-    >
-      <div className="demo-controls">
-        <SearchBox
-          label="Search notifications"
-          value={query}
-          onChange={setQuery}
-        />
-        <select
-          aria-label="View"
-          value={filter}
-          onChange={e => setFilter(e.target.value)}
-        >
-          {['Unread', 'Read', 'All'].map(v => (
-            <option key={v}>{v}</option>
-          ))}
-        </select>
-        <select
-          aria-label="Severity"
-          value={severity}
-          onChange={e => setSeverity(e.target.value)}
-        >
-          <option value="">All severities</option>
-          {messages.map(m => (
-            <option key={m.id}>{m.severity}</option>
-          ))}
-        </select>
-      </div>
-      <div className="demo-panel">
-        {items.map(m => (
-          <div key={m.id} className="demo-choice">
-            <span>
-              <small>
-                {m.severity} · {m.topic}
-              </small>
-              <Link className="hub-link" to={m.to}>
-                {m.title}
-              </Link>
-              <small>{m.detail}</small>
-            </span>
-            <button
-              type="button"
-              className="hub-button"
-              onClick={() =>
-                save(
-                  'read',
-                  read.includes(m.id)
-                    ? read.filter(id => id !== m.id)
-                    : [...read, m.id],
-                )
-              }
-            >
-              {read.includes(m.id) ? 'Mark unread' : 'Mark read'}
-            </button>
-          </div>
-        ))}
-        {!items.length && <p role="status">No notifications in this view.</p>}
-      </div>
-      {error && <p role="alert">Could not save read status.</p>}
-    </Page>
-  );
-}
 
 function Appearance() {
   const themes = useApi(coreApis.appTheme);
@@ -221,11 +76,15 @@ function Flags() {
   );
 }
 
-export function Settings() {
+export function Settings({
+  notificationSettings,
+}: {
+  notificationSettings: ReactNode;
+}) {
   const tab = useSection('general');
   const identity = useApi(coreApis.identity);
   const [user, setUser] = useState('');
-  const { muted, save, error } = useInbox();
+
   useEffect(() => {
     identity.getBackstageIdentity().then(
       u => setUser(u.userEntityRef),
@@ -274,26 +133,8 @@ export function Settings() {
           </div>
         )}
         {tab === 'feature-flags' && <Flags />}
-        {tab === 'notifications' &&
-          messages.map(({ topic }) => (
-            <label className="demo-choice" key={topic}>
-              <strong>{topic}</strong>
-              <input
-                type="checkbox"
-                checked={!muted.includes(topic)}
-                onChange={e =>
-                  save(
-                    'muted',
-                    e.target.checked
-                      ? muted.filter(t => t !== topic)
-                      : [...muted, topic],
-                  )
-                }
-              />
-            </label>
-          ))}
+        {tab === 'notifications' && notificationSettings}
       </div>
-      {error && <p role="alert">Could not save preferences.</p>}
     </Page>
   );
 }

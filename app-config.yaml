@@ -25,6 +25,33 @@ auth:
 catalog:
   locations:
     - type: file
+      target: ../../catalog-info.yaml
+      rules:
+        - allow: [Component]
+    - type: file
       target: ../../dev/catalog/entities.yaml
       rules:
-        - allow: [Component, Resource, System, API, Group, Domain]
+        - allow: [Component, Resource, System, API, Group, Domain, User]
+
+techdocs:
+  builder: external
+  publisher:
+    type: local
+    local:
+      publishDirectory: ../../.tools/techdocs
+
+search:
+  collators:
+    # Each dev server builds its own in-memory search index after startup.
+    catalog:
+      schedule:
+        scope: local
+        initialDelay: { seconds: 4 }
+        frequency: { minutes: 2 }
+        timeout: { minutes: 1 }
+    techdocs:
+      schedule:
+        scope: local
+        initialDelay: { seconds: 5 }
+        frequency: { minutes: 2 }
+        timeout: { minutes: 1 }

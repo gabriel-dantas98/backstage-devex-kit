@@ -1,0 +1,12 @@
+site_name: Backstage DevEx Kit
+repo_url: https://github.com/gabriel-dantas98/backstage-devex-kit
+edit_uri: edit/main/docs/
+nav:
+  - Overview: index.md
+  - Developer journeys: developer-jobs.md
+  - Arquitetura do portal: architecture/portal.md
+  - Plugin architecture: architecture/README.md
+  - Using the registry: registry.md
+  - GitHub Actions: github-actions.md
+plugins:
+  - techdocs-core

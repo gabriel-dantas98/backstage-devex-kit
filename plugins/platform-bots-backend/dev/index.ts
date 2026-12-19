@@ -1,12 +1,20 @@
+import { testNotifications } from './testNotifications';
 import { createBackend } from '@backstage/backend-defaults';
 import { provideStaticCatalogModel } from '@backstage/plugin-catalog-node/alpha';
 import { scaffolderCatalogModelLayer } from '@backstage/plugin-scaffolder-common/alpha';
 
 const backend = createBackend();
+backend.add(import('@backstage/plugin-notifications-backend'));
+backend.add(import('@backstage/plugin-signals-backend'));
+backend.add(testNotifications);
 backend.add(import('@backstage/plugin-auth-backend'));
 backend.add(import('@backstage/plugin-auth-backend-module-guest-provider'));
 
 backend.add(import('@backstage/plugin-catalog-backend'));
+backend.add(import('@backstage/plugin-techdocs-backend'));
+backend.add(import('@backstage/plugin-search-backend'));
+backend.add(import('@backstage/plugin-search-backend-module-catalog'));
+backend.add(import('@backstage/plugin-search-backend-module-techdocs'));
 backend.add(
   provideStaticCatalogModel({ layers: [scaffolderCatalogModelLayer] }),
 );

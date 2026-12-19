@@ -3,9 +3,13 @@
 catalog:
   locations:
     - type: file
+      target: ../../catalog-info.yaml
+      rules:
+        - allow: [Component]
+    - type: file
       target: ../../dev/catalog/entities.yaml
       rules:
-        - allow: [Component, Resource, System, API, Group]
+        - allow: [Component, Resource, System, API, Group, Domain, User]
     - type: file
       target: ${KAGENT_CATALOG_PATH}
       rules:

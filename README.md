@@ -8,7 +8,7 @@ A developer portal built on Backstage. Search the software catalog, find a servi
 
 ## Inside the portal
 
-The development app replaces the default navigation, Home, catalog index, entity header and overview. These pages use the Backstage catalog API and the signed-in user's favorites. The local [sample catalog](dev/catalog/entities.yaml) includes seven components, six teams, two systems, two APIs and four resources.
+The development app replaces the default navigation, Home, catalog index, entity header and overview. These pages use the Backstage catalog API and the signed-in user's favorites. The local catalog combines [sample entities](dev/catalog/entities.yaml) with the [repository component](catalog-info.yaml).
 
 | Find and understand a service                                                                                  | Start and operate a service                                                                                                     |
 | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
@@ -49,7 +49,7 @@ With the local demo running and Playwright Chromium installed, run `node scripts
 
 Run `yarn dev` and choose **Enter** to sign in as a guest. These examples use local fixtures. You can explore the complete workflow without cloud credentials or a cluster.
 
-- [Compare demos](http://localhost:3000/compare) pairs 12 destinations with [Backstage Demo](https://demo.backstage.io/). Select a destination, then open each portal in a separate window. Browser settings may open tabs instead. The local guest's **My Group** goes to Payments. The catalog, API definitions, domains and extension tree come from the running app. Guides, radar entries and notifications are demo examples. Create records local downloads in this tab. The launcher only sends the selected public path to Backstage.
+- [Compare demos](http://localhost:3000/compare) pairs 12 destinations with [Backstage Demo](https://demo.backstage.io/). Select a destination, then open each portal in a separate window. Browser settings may open tabs instead. The local guest's **My Group** goes to Payments. The catalog, API definitions, domains and extension tree come from the running app. Search, Notifications and TechDocs use their Backstage backends. Tech Radar shows sample data and Create records local downloads in this tab. The launcher only sends the selected public path to Backstage.
 - [Home](http://localhost:3000/) opens the developer workspace. Star a service or search for `payments-api`. Follow its owner to the team, open an API definition or use **Inspect YAML**. The [catalog](http://localhost:3000/catalog) supports grid and list views.
 - [Create component](http://localhost:3000/create) generates a catalog entry and an illustrative infrastructure request for an HTTP API, queue worker or scheduled job.
 - [Developer hub](http://localhost:3000/ui-kit/service) opens a latency incident for `payments-api`. Choose **Inspect logs**, search for `504`, expand the timeout and choose **Open trace**. Compare the rollout, PR and test results before drafting a handoff.
@@ -99,6 +99,12 @@ Requires Node 24.15+ (Backstage create-app requirement as of 1.57) and Yarn 4 (v
 `yarn test` does not enter watch mode; use `yarn test:watch` locally if you want that.
 Releases use changesets: `yarn changeset`. Publishing is manual (`.github/workflows/release.yml`) and needs an owner OK.
 Cloud agents: see `AGENTS.md`.
+
+## Explore the portal architecture
+
+[Portal architecture and route comparison (PT-BR)](docs/architecture/portal.md) maps the 12 destinations, the source packages, native Backstage APIs and demo limitations. [Customize sign-in](plugins/ui-kit/README.md#customize-sign-in) without changing the authentication provider.
+
+To read the documentation inside the portal, install `mkdocs-techdocs-core==1.7.0` in a Python 3.12 virtual environment and activate it before `yarn dev`. The development backend builds three sites with MkDocs. Run `yarn docs:build` after editing the guides. Open [TechDocs](http://localhost:3000/docs), select **All** and choose **backstage-devex-kit**. The [route comparison](http://localhost:3000/docs/default/component/backstage-devex-kit/architecture/portal/) is available directly. On a cold start, search needs a few seconds to build both local indexes. With no MkDocs installation the reader can only serve previously built sites.
 
 ## Try the investigation demo
 

@@ -26,13 +26,24 @@ test('pairs the official navigation with local catalog journeys', async ({
   await expect(
     page.getByRole('dialog').getByRole('link', { name: /payments-api/ }),
   ).toBeVisible();
+  // The dev search engine rebuilds both indices after a cold start.
   await field.press('Enter');
   await expect(page).toHaveURL(/\/search\?query=payments-api$/);
-  await expect(
-    page
-      .getByRole('list', { name: 'Catalog entities' })
-      .getByText('payments-api'),
-  ).toBeVisible();
+  let retry = false;
+  await expect(async () => {
+    if (retry) await page.reload();
+    retry = true;
+    await expect(
+      page.getByRole('link', { name: 'payments-api', exact: true }),
+    ).toHaveAttribute('href', '/catalog/default/component/payments-api');
+    await expect(
+      page
+        .getByRole('link', {
+          name: /Payment authorization .*payments-api docs/,
+        })
+        .first(),
+    ).toBeVisible();
+  }).toPass({ timeout: 18000, intervals: [500, 1000] });
   await go('My Group');
   await expect(
     page.getByRole('heading', { name: 'Payments', exact: true }),
@@ -41,11 +52,6 @@ test('pairs the official navigation with local catalog journeys', async ({
   await page.getByText('payment-authorization', { exact: true }).click();
   await expect(
     page.getByText('definition.yaml', { exact: true }).first(),
-  ).toBeVisible();
-  await go('Docs');
-  await page.getByRole('link', { name: /Gateway access/ }).click();
-  await expect(
-    page.getByRole('link', { name: 'Read API definition' }),
   ).toBeVisible();
   await go('Explore');
   await expect(
@@ -72,7 +78,26 @@ test('inspects the radar, real extension tree and local preferences', async ({
     .getByRole('searchbox', { name: 'Search technologies' })
     .fill('AG-UI');
   await expect(page.getByRole('heading', { name: 'AG-UI' })).toBeVisible();
+  await page
+    .getByRole('combobox', { name: 'Filter by quadrant' })
+    .selectOption('Platforms');
+  await expect(page.getByText('No matching technologies.')).toBeVisible();
   await go('Visualizer');
+  const graph = page.getByRole('region', { name: 'Extension graph' });
+  await expect(graph.locator('svg path[data-active]').first()).toBeAttached();
+  await page.getByRole('button', { name: 'Expand all' }).click();
+  await expect(
+    graph.getByRole('button', { name: 'page:ui-kit/compare' }),
+  ).toBeAttached();
+  await page.getByRole('button', { name: 'Collapse groups' }).click();
+  await page
+    .getByRole('searchbox', { name: 'Find extension' })
+    .fill('page:ui-kit/compare');
+  const target = graph.getByRole('button', { name: 'page:ui-kit/compare' });
+  await target.click();
+  await expect(target).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText('Plugin · ui-kit')).toBeVisible();
+  await page.getByRole('button', { name: 'Fit graph' }).click();
   await page.getByRole('link', { name: 'Detailed' }).click();
   await page.getByPlaceholder('Find extension').fill('page:ui-kit/compare');
   await expect(
@@ -80,18 +105,6 @@ test('inspects the radar, real extension tree and local preferences', async ({
   ).toBeVisible();
   await page.getByRole('link', { name: 'Text', exact: true }).click();
   await expect(page.locator('pre')).toContainText('page:ui-kit/compare');
-  await go('Notifications');
-  await page
-    .getByRole('searchbox', { name: 'Search notifications' })
-    .fill('Payment pipeline');
-  await page.getByRole('button', { name: 'Mark read' }).click();
-  await expect(
-    page.getByRole('link', { name: 'Payment pipeline failed' }),
-  ).toHaveCount(0);
-  await page.getByRole('combobox', { name: 'View' }).selectOption('Read');
-  await expect(
-    page.getByRole('link', { name: 'Payment pipeline failed' }),
-  ).toBeVisible();
   await go('Settings');
   await expect(page.getByRole('link', { name: 'Edit theme' })).toBeVisible();
   await page.getByRole('link', { name: 'Feature Flags' }).click();
@@ -186,4 +199,78 @@ test('keeps all comparison targets accessible in a half-width window', async ({
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
     .toBeLessThanOrEqual(640);
+});
+
+test('stars real TechDocs, searches another chapter and reloads its deep link', async ({
+  page,
+}) => {
+  await page
+    .getByRole('navigation', { name: 'Main navigation' })
+    .getByRole('link', { name: 'Docs', exact: true })
+    .click();
+  await expect(page.getByRole('menuitem', { name: 'Owned 1' })).toBeVisible();
+  await page.getByRole('menuitem', { name: /^All [0-9]+/ }).click();
+  const gateway = page.getByRole('row', { name: /edge-gateway/ });
+  await gateway.getByRole('button', { name: 'Add to favorites' }).click();
+  await page.getByRole('menuitem', { name: 'Starred 1' }).click();
+  await gateway.getByRole('link', { name: 'edge-gateway' }).click();
+  await expect(
+    page.getByRole('navigation', { name: 'Table of contents' }),
+  ).toBeVisible();
+  await page.getByRole('searchbox', { name: 'Search docs' }).fill('rejection');
+  // The previous suggestions stay visible until the new search completes.
+  const result = page.getByRole('option').first();
+  await expect(result).toHaveAccessibleName(/^Troubleshoot a rejection/);
+  await result.click();
+  await expect(page).toHaveURL(
+    /\/docs\/default\/component\/edge-gateway\/sessions\/#troubleshoot-a-rejection$/,
+  );
+  await page.reload();
+  await expect(
+    page.getByRole('heading', { name: /Troubleshoot a rejection/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'edge-gateway', exact: true }),
+  ).toHaveAttribute('href', '/catalog/default/component/edge-gateway');
+});
+
+test('delivers a test notification via Backstage and persists the read status', async ({
+  page,
+}) => {
+  await page.goto('/settings/notifications');
+  await page.getByRole('button', { name: 'Send test notification' }).click();
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Test notification sent' }),
+  ).toBeVisible();
+  await page.getByRole('link', { name: 'Open inbox' }).click();
+  const rows = page.getByRole('row', { name: /DevEx Kit test notification/ });
+  await expect(rows.first()).toBeVisible();
+  const count = await rows.count();
+  await rows
+    .first()
+    .getByRole('button', { name: 'Mark selected as read', exact: true })
+    .click();
+  await expect(rows).toHaveCount(count - 1);
+  await page.reload();
+  await expect(
+    page.getByRole('heading', { name: /Unread notifications/ }),
+  ).toBeVisible();
+  await expect(rows).toHaveCount(count - 1);
+});
+
+test('serves both metadata and content for the repository guide', async ({
+  page,
+}) => {
+  await page.goto(
+    '/docs/default/component/backstage-devex-kit/architecture/portal/',
+  );
+  await expect(
+    page.getByRole('heading', { name: /DevEx Kit e Backstage/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'backstage-devex-kit', exact: true }),
+  ).toHaveAttribute('href', '/catalog/default/component/backstage-devex-kit');
+  await expect(
+    page.getByRole('heading', { name: /De-para das 12 rotas/ }),
+  ).toBeAttached();
 });

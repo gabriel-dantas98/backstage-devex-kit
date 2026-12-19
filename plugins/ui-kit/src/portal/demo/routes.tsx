@@ -29,36 +29,31 @@ function page(
 }
 
 // Only the integrated demo opts in. Installed plugins keep their own pages.
-export const devexDemoPages = createFrontendModule({
-  pluginId: 'ui-kit',
-  featureFlags: [{ name: 'devex-reports' }],
-  extensions: [
-    page('search', 'Search', 'search', () =>
-      import('../catalog').then(m => <m.CatalogIndex section="search" />),
-    ),
-    page('api-docs', 'APIs', 'code', () =>
-      import('../catalog').then(m => <m.CatalogIndex section="apis" />),
-    ),
-    page('docs', 'Docs', 'book', () =>
-      import('./discover').then(m => <m.Docs />),
-    ),
-    page('explore', 'Explore', 'globe', () =>
-      import('./discover').then(m => <m.Explore />),
-    ),
-    page('tech-radar', 'Tech Radar', 'activity', () =>
-      import('./radar').then(m => <m.Radar />),
-    ),
-    page('visualizer', 'Visualizer', 'network', () =>
-      import('./visualizer').then(m => <m.Visualizer />),
-    ),
-    page('notifications', 'Notifications', 'bell', () =>
-      import('./preferences').then(m => <m.Notifications />),
-    ),
-    page('settings', 'Settings', 'settings', () =>
-      import('./preferences').then(m => <m.Settings />),
-    ),
-    page('compare', 'Compare', 'columns', () =>
-      import('./compare').then(m => <m.Compare />),
-    ),
-  ],
-});
+export function createDevexDemoPages(notificationSettings: ReactElement) {
+  return createFrontendModule({
+    pluginId: 'ui-kit',
+    featureFlags: [{ name: 'devex-reports' }],
+    extensions: [
+      page('api-docs', 'APIs', 'code', () =>
+        import('../catalog').then(m => <m.CatalogIndex section="apis" />),
+      ),
+      page('explore', 'Explore', 'globe', () =>
+        import('./discover').then(m => <m.Explore />),
+      ),
+      page('tech-radar', 'Tech Radar', 'activity', () =>
+        import('./radar').then(m => <m.Radar />),
+      ),
+      page('visualizer', 'Visualizer', 'network', () =>
+        import('./visualizer').then(m => <m.Visualizer />),
+      ),
+      page('settings', 'Settings', 'settings', () =>
+        import('./preferences').then(m => (
+          <m.Settings notificationSettings={notificationSettings} />
+        )),
+      ),
+      page('compare', 'Compare', 'columns', () =>
+        import('./compare').then(m => <m.Compare />),
+      ),
+    ],
+  });
+}

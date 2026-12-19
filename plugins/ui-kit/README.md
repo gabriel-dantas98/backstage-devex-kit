@@ -67,6 +67,30 @@ The sample assumes standard `/catalog` and `/catalog/:namespace/:kind/:name` pat
 
 Register the [UI Kit backend](../ui-kit-backend/README.md) to display connected service panels. Annotate the catalog entity with `devex-kit.io/service-id` matching a configured service ID. The backend must also grant the current user access. The `payments-api` demo uses an explicit `devex-kit.io/demo` annotation for the sample chart.
 
+## Customize sign-in
+
+Add one sign-in module to the host's features. Pass a component that accepts Backstage's `SignInPageProps` and completes the normal authentication flow. Keep your existing identity providers and resolvers. The demo selects Guest explicitly in its dev app. The exported layout does not select a provider.
+
+```tsx
+import { createDevexSignInPage } from '@devex-kit/backstage-plugin-ui-kit';
+import { CompanySignIn } from './CompanySignIn';
+
+const login = createDevexSignInPage({
+  brand: 'Engineering',
+  logo: <img src="/logo.svg" alt="" width="32" height="32" />,
+  heading: 'Sign in to your workspace',
+  description: 'Use your company account.',
+  signIn: CompanySignIn,
+  help: <a href="https://example.org/access">First access guide</a>,
+  footer: 'Engineering support',
+  className: 'company-login',
+});
+```
+
+Register `login` once in `createApp({ features: [...] })`. Keep public help accessible before sign-in. Set `--login-paper`, `--login-ink` and `--login-accent` on `.dx-login.company-login` to override the default colors. The compact Guest stylesheet lives in the demo host only. If your existing provider renders an entire screen, pass its sign-in controls instead to avoid nesting two layouts.
+
+Keep `createDevexDemoPages` out of a production host with its own API Docs, Explore, Tech Radar, Visualizer and Settings pages. The demo host supplies its own notification preferences component. Search, TechDocs, Signals and Notifications are independent official plugins registered by the host.
+
 ## Build another status view
 
 The status engine is pure TypeScript. Define the domain once, then use its

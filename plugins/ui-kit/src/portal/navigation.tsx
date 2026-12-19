@@ -1,3 +1,4 @@
+import { DevexMark } from './DevexMark';
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { createFrontendModule } from '@backstage/frontend-plugin-api';
@@ -31,8 +32,10 @@ function organize(navItems: NavContentComponentProps['navItems']) {
     available.take(target.node.spec.id);
     return { item: target, icon };
   }
-  const search = route('page:ui-kit/search', '/search', 'search');
-  const demo = search?.item.node.spec.id === 'page:ui-kit/search';
+  const search = route('page:search', '/search', 'search');
+  const demo = available
+    .rest()
+    .some(item => item.node.spec.id === 'page:ui-kit/compare');
   const workspace: (Destination | undefined)[] = [
     search,
     route('page:home', '/', 'grid'),
@@ -90,19 +93,7 @@ function organize(navItems: NavContentComponentProps['navItems']) {
 function Brand() {
   return (
     <div className="dx-nav-brand">
-      <svg
-        aria-hidden="true"
-        width="30"
-        height="30"
-        viewBox="0 0 32 32"
-        fill="none"
-      >
-        <path d="m16 1 14 8-14 8-14-8Z" fill="#b6a7ff" />
-        <path d="m2 12 12.5 7.2V31L2 23.8Z" fill="#947dfe" />
-        <path d="M17.5 19.2 30 12v11.8L17.5 31Z" fill="#7451e1" />
-        <path d="m8.8 9 7.2-4.1L23.2 9 16 13.1Z" fill="#35276a" />
-      </svg>
-      <span>DevEx Kit</span>
+      <DevexMark /> <span>DevEx Kit</span>
     </div>
   );
 }
@@ -113,7 +104,7 @@ function Navigation({ navItems }: NavContentComponentProps) {
   const demo = navItems
     .clone()
     .rest()
-    .some(item => item.node.spec.id === 'page:ui-kit/search');
+    .some(item => item.node.spec.id === 'page:ui-kit/compare');
   const [compact, setCompact] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const { pathname } = useLocation();

@@ -157,10 +157,8 @@ function Filter({
 
 export function CatalogIndex({
   section = 'catalog',
-}: { section?: 'catalog' | 'apis' | 'search' } = {}) {
+}: { section?: 'catalog' | 'apis' } = {}) {
   const apis = section === 'apis';
-  const search = section === 'search';
-  const queryKey = search ? 'query' : 'q';
   const api = useApi(catalogApiRef);
   const [params, setParams] = useSearchParams();
   const [refresh, reload] = useState(0);
@@ -169,11 +167,11 @@ export function CatalogIndex({
   const [result, setResult] = useState<Result>();
   const [failed, setFailed] = useState(false);
   const [pending, setPending] = useState(true);
-  const term = params.get(queryKey) ?? '';
+  const term = params.get('q') ?? '';
   const { starredEntities, isStarredEntity, toggleStarredEntity } =
     useStarredEntities();
   const selected = (
-    apis ? 'api' : params.get('kind') || (term || search ? 'all' : 'component')
+    apis ? 'api' : params.get('kind') || (term ? 'all' : 'component')
   ).toLowerCase();
   const stars = selected === 'starred' ? starredEntities : undefined;
   const kind = selected === 'all' || stars ? '' : selected;
@@ -191,9 +189,8 @@ export function CatalogIndex({
     const next = new URLSearchParams(params);
     if (!('view' in changes)) next.delete('page');
     for (const [name, value] of Object.entries(changes)) {
-      const key = name === 'q' ? queryKey : name;
-      if (value) next.set(key, value);
-      else next.delete(key);
+      if (value) next.set(name, value);
+      else next.delete(name);
     }
     setParams(next, { replace: 'q' in changes });
   }
@@ -299,13 +296,7 @@ export function CatalogIndex({
     <div className="hub-shell dx-portal-page dx-cat">
       <div className="hub-body">
         <div className="hub-heading">
-          <h1>
-            {
-              { apis: 'APIs', search: 'Search', catalog: 'Software catalog' }[
-                section
-              ]
-            }
-          </h1>
+          <h1>{apis ? 'APIs' : 'Software catalog'}</h1>
           <Link className="hub-button primary" to="/create">
             <PlatformIcon name="plus" size={16} />
             Create

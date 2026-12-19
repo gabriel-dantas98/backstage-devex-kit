@@ -1,5 +1,5 @@
 # Sample ownership and dependencies for the local Backstage catalog.
-# The repository link on backstage-devex-kit points to the actual project.
+# The repository component lives beside mkdocs.yml in catalog-info.yaml.
 apiVersion: backstage.io/v1alpha1
 kind: Group
 metadata:
@@ -99,6 +99,7 @@ metadata:
   description: Authorizes cards and routes payment retries.
   tags: [java, spring-boot, kubernetes, tier-1]
   annotations:
+    backstage.io/techdocs-ref: dir:./payments-api
     devex-kit.io/demo: payments-api
 spec:
   type: service
@@ -115,6 +116,8 @@ apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
   name: edge-gateway
+  annotations:
+    backstage.io/techdocs-ref: dir:./edge-gateway
   description: Routes traffic to regional clusters.
   tags: [go, envoy, kubernetes, tier-1]
 spec:
@@ -184,28 +187,6 @@ spec:
   system: storefront
   dependsOn:
     - resource:product-search-index
----
-apiVersion: backstage.io/v1alpha1
-kind: Component
-metadata:
-  name: backstage-devex-kit
-  description: Supplies Backstage plugins, reusable UI blocks and read-only service integrations.
-  tags: [typescript, react, backstage, tier-2]
-  annotations:
-    devex-kit.io/service-id: devex-kit
-    github.com/project-slug: gabriel-dantas98/backstage-devex-kit
-  links:
-    - title: Source code
-      url: https://github.com/gabriel-dantas98/backstage-devex-kit
-      icon: github
-    - title: Developer journeys
-      url: https://github.com/gabriel-dantas98/backstage-devex-kit/blob/main/docs/developer-jobs.md
-      icon: docs
-spec:
-  type: library
-  owner: team-platform
-  lifecycle: experimental
-  system: developer-experience
 ---
 apiVersion: backstage.io/v1alpha1
 kind: API
@@ -343,3 +324,11 @@ metadata:
   description: Developer productivity, delivery and platform operations.
 spec:
   owner: team-platform
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: guest
+  namespace: development
+spec:
+  memberOf: [group:default/team-payments]

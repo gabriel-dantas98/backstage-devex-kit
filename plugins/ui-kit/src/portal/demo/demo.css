@@ -198,30 +198,6 @@
 .demo-article li {
   padding: 8px;
 }
-.demo-tree {
-  overflow: auto;
-  padding: 18px 24px;
-}
-.demo-tree ul {
-  list-style: none;
-  padding-left: 18px;
-  margin: 0;
-}
-.demo-tree ul ul {
-  border-left: 1px solid var(--hub-line);
-  margin-left: 6px;
-}
-.demo-tree li {
-  padding: 4px 0;
-}
-.demo-tree summary {
-  color: var(--hub-accent);
-  cursor: pointer;
-  font-weight: 600;
-}
-.demo-tree small {
-  display: inline;
-}
 .demo-dialog {
   background: transparent;
   max-width: min(94vw, 670px);
@@ -349,10 +325,31 @@
   .demo-plot {
     font-size: 11px;
   }
-  .demo-tree {
-    padding: 10px;
-  }
-  .demo-tree ul {
-    padding-left: 8px;
-  }
+}
+
+.demo-radar-container:fullscreen {
+  background: var(--hub-paper);
+  color: var(--hub-ink);
+  padding: 24px;
+  overflow: auto;
+}
+.demo-extension-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.demo-extension-list ul {
+  list-style: none;
+  margin: 0 0 0 18px;
+  padding-left: 8px;
+  border-left: 1px solid var(--hub-line);
+}
+.demo-extension-list code {
+  display: inline-block;
+  font-size: 12px;
+  background: var(--hub-soft);
+  color: var(--hub-ink);
+  margin: 3px 6px 0 0;
+  padding: 2px 5px;
+  border-radius: 5px;
 }

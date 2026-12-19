@@ -22,6 +22,11 @@ if [[ -f "$ENV_FILE" ]]; then
 fi
 
 if [[ "$PWD" == "$ROOT/plugins/platform-bots-backend" ]]; then
+  if command -v mkdocs >/dev/null; then
+    bash "$ROOT/scripts/build-techdocs.sh"
+  else
+    echo "TechDocs requires mkdocs-techdocs-core. Serving only previously built documentation." >&2
+  fi
   if [[ "${DEVEX_PUBLIC_GITHUB:-}" == "1" ]]; then
     args+=(--config "$ROOT/app-config.github.yaml")
   elif [[ -f "$ROOT/app-config.local.yaml" ]]; then
