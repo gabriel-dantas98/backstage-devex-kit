@@ -155,7 +155,12 @@ function Filter({
   );
 }
 
-export function CatalogIndex() {
+export function CatalogIndex({
+  section = 'catalog',
+}: { section?: 'catalog' | 'apis' | 'search' } = {}) {
+  const apis = section === 'apis';
+  const search = section === 'search';
+  const queryKey = search ? 'query' : 'q';
   const api = useApi(catalogApiRef);
   const [params, setParams] = useSearchParams();
   const [refresh, reload] = useState(0);
@@ -164,11 +169,11 @@ export function CatalogIndex() {
   const [result, setResult] = useState<Result>();
   const [failed, setFailed] = useState(false);
   const [pending, setPending] = useState(true);
-  const term = params.get('q') ?? '';
+  const term = params.get(queryKey) ?? '';
   const { starredEntities, isStarredEntity, toggleStarredEntity } =
     useStarredEntities();
   const selected = (
-    params.get('kind') || (term ? 'all' : 'component')
+    apis ? 'api' : params.get('kind') || (term || search ? 'all' : 'component')
   ).toLowerCase();
   const stars = selected === 'starred' ? starredEntities : undefined;
   const kind = selected === 'all' || stars ? '' : selected;
@@ -186,8 +191,9 @@ export function CatalogIndex() {
     const next = new URLSearchParams(params);
     if (!('view' in changes)) next.delete('page');
     for (const [name, value] of Object.entries(changes)) {
-      if (value) next.set(name, value);
-      else next.delete(name);
+      const key = name === 'q' ? queryKey : name;
+      if (value) next.set(key, value);
+      else next.delete(key);
     }
     setParams(next, { replace: 'q' in changes });
   }
@@ -293,48 +299,58 @@ export function CatalogIndex() {
     <div className="hub-shell dx-portal-page dx-cat">
       <div className="hub-body">
         <div className="hub-heading">
-          <h1>Software catalog</h1>
+          <h1>
+            {
+              { apis: 'APIs', search: 'Search', catalog: 'Software catalog' }[
+                section
+              ]
+            }
+          </h1>
           <Link className="hub-button primary" to="/create">
             <PlatformIcon name="plus" size={16} />
             Create
           </Link>
         </div>
-        <nav className="hub-tabs" aria-label="Entity kinds">
-          <button
-            type="button"
-            aria-current={selected === 'all' ? 'page' : undefined}
-            onClick={() => update({ kind: 'all' })}
-          >
-            <PlatformIcon name="grid" size={15} />
-            All
-            {allKinds.length > 0 && (
-              <span>{allKinds.reduce((sum, item) => sum + item.count, 0)}</span>
-            )}
-          </button>
-          <button
-            type="button"
-            aria-current={stars ? 'page' : undefined}
-            onClick={() => update({ kind: 'starred' })}
-          >
-            <Star filled={Boolean(stars)} /> Starred{' '}
-            <span>{starredEntities.size}</span>
-          </button>
-          {allKinds.map(({ value, count }) => {
-            const key = value.toLowerCase();
-            const [label, icon] = kinds.get(key) ?? [value, 'box'];
-            return (
-              <button
-                type="button"
-                key={key}
-                aria-current={kind.toLowerCase() === key ? 'page' : undefined}
-                onClick={() => update({ kind: value })}
-              >
-                <PlatformIcon name={icon} size={15} />
-                {label} <span>{count}</span>
-              </button>
-            );
-          })}
-        </nav>
+        {!apis && (
+          <nav className="hub-tabs" aria-label="Entity kinds">
+            <button
+              type="button"
+              aria-current={selected === 'all' ? 'page' : undefined}
+              onClick={() => update({ kind: 'all' })}
+            >
+              <PlatformIcon name="grid" size={15} />
+              All
+              {allKinds.length > 0 && (
+                <span>
+                  {allKinds.reduce((sum, item) => sum + item.count, 0)}
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
+              aria-current={stars ? 'page' : undefined}
+              onClick={() => update({ kind: 'starred' })}
+            >
+              <Star filled={Boolean(stars)} /> Starred{' '}
+              <span>{starredEntities.size}</span>
+            </button>
+            {allKinds.map(({ value, count }) => {
+              const key = value.toLowerCase();
+              const [label, icon] = kinds.get(key) ?? [value, 'box'];
+              return (
+                <button
+                  type="button"
+                  key={key}
+                  aria-current={kind.toLowerCase() === key ? 'page' : undefined}
+                  onClick={() => update({ kind: value })}
+                >
+                  <PlatformIcon name={icon} size={15} />
+                  {label} <span>{count}</span>
+                </button>
+              );
+            })}
+          </nav>
+        )}
         <div className="dx-cat-toolbar">
           <label className="hub-search">
             <PlatformIcon name="search" size={16} />
@@ -342,7 +358,7 @@ export function CatalogIndex() {
               type="search"
               value={term}
               onChange={event => update({ q: event.target.value })}
-              aria-label="Search catalog"
+              aria-label={apis ? 'Search APIs' : 'Search catalog'}
               placeholder="Search by name, owner or system"
             />
           </label>

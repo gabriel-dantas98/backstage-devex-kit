@@ -5,6 +5,7 @@ import homePlugin from '@backstage/plugin-home/alpha';
 import authPlugin from '@backstage/plugin-auth';
 import catalogPlugin from '@backstage/plugin-catalog/alpha';
 import uiKitPlugin, {
+  devexDemoPages,
   devexNavigation,
   devexPages,
   devexEntityHeader,
@@ -40,6 +41,7 @@ const app = createApp({
     uiKitPlugin,
     home,
     catalog,
+    devexDemoPages,
     devexNavigation,
     devexEntityHeader,
     devexStarterPages,

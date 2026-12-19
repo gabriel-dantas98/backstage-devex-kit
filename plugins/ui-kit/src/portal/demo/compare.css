@@ -1,0 +1,106 @@
+.demo-pair,
+.demo-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0 0 var(--portal-gap);
+}
+.demo-pair .demo-panel {
+  overflow: hidden;
+  margin: 0;
+}
+.demo-window {
+  display: block;
+  width: 100%;
+  color: #008570;
+  background: color-mix(in srgb, currentColor 10%, var(--hub-paper));
+}
+.demo-pair .demo-panel:last-child .demo-window {
+  color: var(--hub-accent);
+}
+.demo-launch {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 18px 22px;
+}
+.demo-launch h2 {
+  margin: 0;
+}
+.demo-launch code {
+  color: var(--hub-muted);
+  font-size: 13px;
+  grid-column: 1/-1;
+}
+.demo-launch .hub-button {
+  min-height: 42px;
+}
+.demo-options {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+.demo-options button {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--hub-line);
+  border-radius: var(--devex-control-radius, 9px);
+  font: inherit;
+  font-weight: 500;
+  color: var(--hub-ink);
+  background: var(--hub-paper);
+  text-align: left;
+}
+.demo-options button svg {
+  color: var(--hub-muted);
+  flex: none;
+}
+.demo-options button[aria-pressed='true'],
+.demo-options button:hover {
+  border-color: var(--hub-accent);
+  background: var(--hub-soft);
+  color: var(--hub-accent);
+}
+.demo-options button[aria-pressed='true'] svg {
+  color: inherit;
+}
+.demo-options button svg:nth-child(2) {
+  margin-left: auto;
+}
+@container (max-width:835px) {
+  .demo-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container (max-width:620px) {
+  .demo-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .demo-pair {
+    gap: 8px;
+  }
+  .demo-launch {
+    display: flex;
+    align-items: stretch;
+    flex-direction: column;
+    padding: 12px;
+  }
+  .demo-launch h2 {
+    font-size: 16px;
+  }
+  .demo-options button {
+    font-size: 13px;
+    padding: 11px 8px;
+    gap: 6px;
+  }
+  .demo-options button svg:nth-child(2) {
+    display: none;
+  }
+  .demo-launch code {
+    font-size: 11px;
+  }
+}

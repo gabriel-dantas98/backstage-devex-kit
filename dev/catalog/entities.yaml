@@ -80,6 +80,7 @@ metadata:
   description: Handles product discovery, authenticated checkout and order history.
 spec:
   owner: team-commerce
+  domain: commerce
 ---
 apiVersion: backstage.io/v1alpha1
 kind: System
@@ -89,6 +90,7 @@ metadata:
   description: Helps engineers find service owners, investigate incidents and review changes.
 spec:
   owner: team-platform
+  domain: engineering
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component
@@ -323,3 +325,21 @@ spec:
   type: search-index
   owner: team-search
   system: storefront
+---
+apiVersion: backstage.io/v1alpha1
+kind: Domain
+metadata:
+  name: commerce
+  title: Commerce
+  description: Product discovery, checkout and payment processing.
+spec:
+  owner: team-commerce
+---
+apiVersion: backstage.io/v1alpha1
+kind: Domain
+metadata:
+  name: engineering
+  title: Engineering
+  description: Developer productivity, delivery and platform operations.
+spec:
+  owner: team-platform

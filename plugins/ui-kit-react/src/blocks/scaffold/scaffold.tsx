@@ -11,6 +11,7 @@ import {
 import './scaffold.css';
 
 export interface ServiceScaffoldProps {
+  onDownload?: (filename: string, service: string) => void;
   defaultName?: string;
   defaultTeam?: string;
   defaultTemplate?: ServiceDefinition['template'];
@@ -49,6 +50,7 @@ const templateKeys = Object.keys(templates) as Array<keyof typeof templates>;
 const files = Object.keys(fileLabels) as Array<keyof typeof fileLabels>;
 
 export const ServiceScaffold = ({
+  onDownload,
   defaultName = 'payments-api',
   defaultTeam = 'team-payments',
   defaultTemplate = 'http-api',
@@ -140,6 +142,7 @@ export const ServiceScaffold = ({
               href={`data:application/yaml;charset=utf-8,${encodeURIComponent(
                 drafts[filename],
               )}`}
+              onClick={() => onDownload?.(filename, name)}
               download={filename}
             >
               <Icon name="download" /> Download YAML

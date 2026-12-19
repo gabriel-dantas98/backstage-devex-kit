@@ -9,6 +9,7 @@ import { PlatformIcon } from '@devex-kit/backstage-plugin-ui-kit-react';
 
 import './portal.css';
 
+export { devexDemoPages } from './demo/routes';
 export { devexNavigation } from './navigation';
 
 // Keep the host plugins' route refs, extension IDs and API implementations.
