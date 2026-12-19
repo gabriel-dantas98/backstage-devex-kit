@@ -334,7 +334,9 @@ export function PortalHome({ children }: { children?: React.ReactNode }) {
         {children && (
           <details
             className="dx-widget-area"
-            onToggle={event => setWidgets(event.currentTarget.open)}
+            onToggle={event => {
+              if (event.currentTarget.open) setWidgets(true);
+            }}
           >
             <summary>My widgets</summary>
             {widgets && children}

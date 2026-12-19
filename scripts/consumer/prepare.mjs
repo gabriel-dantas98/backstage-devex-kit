@@ -119,7 +119,7 @@ backend:
     origin: http://localhost:3016
 `,
 );
-run(app, 'yarn', 'install');
+run(app, 'yarn', 'install', '--no-immutable');
 run(app, 'yarn', 'install', '--immutable');
 run(app, 'yarn', 'tsc', '--noEmit', '--incremental', 'false');
 console.log('Start this app with yarn start in', app);

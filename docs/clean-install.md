@@ -15,7 +15,7 @@ node scripts/consumer/prepare.mjs
 
 The script creates a unique temporary directory, runs `@backstage/create-app@0.9.4`, packs all eight workspaces and installs the tarballs using Yarn file resolutions in the new app. It generates the first lockfile, checks an immutable reinstall and typechecks the consumer. Only the temporary app gets these resolutions. The generated CLI range can select 0.36.8 with newer modules and fail during startup at `cmd.path.join`. The script pins CLI 0.37.0 and the Yarn module 0.1.5 used by this kit.
 
-Run `yarn start` in the printed directory. Once the app and backend listen on localhost ports 3016 and 7016, run `node scripts/consumer/check.mjs` from the kit checkout. It signs in as Guest and visits Home, Catalog, Create, Docs, Pipelines, Theme and Platform Bots. It intercepts only the scaffold's external joke service to prove the original widget still mounts. Stop the temporary server before removing its directory.
+Run `yarn start` in the printed directory. Once the app and backend listen on localhost ports 3016 and 7016, run `node scripts/consumer/check.mjs` from the kit checkout. It signs in as Guest and visits Home, Catalog, Create, Docs, Pipelines, Theme and Platform Bots. It checks responsive navigation, the authenticated services API, the unsent investigation draft and packaged media. It intercepts only the scaffold's external joke service to verify that the widget loads on first expansion and survives closing and reopening the panel. Stop the temporary server before removing its directory.
 
 ## Apply the same wiring in your app
 
@@ -46,13 +46,15 @@ import homePlugin from '@backstage/plugin-home/alpha';
 import catalogPlugin from '@backstage/plugin-catalog/alpha';
 import uiKitPlugin, {
   devexNavigation,
-  devexPages,
+  devexPageFactories,
   devexEntityHeader,
 } from '@devex-kit/backstage-plugin-ui-kit';
 
 const home = homePlugin.withOverrides({
   extensions: [
-    homePlugin.getExtension('page:home').override({ factory: devexPages.home }),
+    homePlugin
+      .getExtension('page:home')
+      .override({ factory: devexPageFactories.home }),
   ],
 });
 const catalog = catalogPlugin.withOverrides({
@@ -62,10 +64,10 @@ const catalog = catalogPlugin.withOverrides({
       .override({ params: { noHeader: true } }),
     catalogPlugin
       .getExtension('page:catalog')
-      .override({ factory: devexPages.catalog }),
+      .override({ factory: devexPageFactories.catalog }),
     catalogPlugin
       .getExtension('entity-content:catalog/overview')
-      .override({ factory: devexPages.overview }),
+      .override({ factory: devexPageFactories.overview }),
   ],
 });
 
