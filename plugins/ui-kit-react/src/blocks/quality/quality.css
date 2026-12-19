@@ -1,5 +1,5 @@
 .dx-qa {
-  --qa-accent: #5546bb;
+  --qa-accent: var(--devex-accent, #5546bb);
   --qa-pass: #107246;
   --qa-retry: #935000;
   --qa-fail: #af283a;
@@ -24,7 +24,7 @@
   overflow-wrap: anywhere;
 }
 [data-theme-mode='dark'] .dx-qa {
-  --qa-accent: #c8beff;
+  --qa-accent: var(--devex-accent, #c8beff);
   --qa-pass: #80e7b6;
   --qa-retry: #ffce85;
   --qa-fail: #ffc1c7;

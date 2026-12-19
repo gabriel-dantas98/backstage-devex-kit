@@ -4,7 +4,7 @@
   --trace-border: color-mix(in srgb, var(--trace-fg) 13%, var(--trace-bg));
   --trace-muted: color-mix(in srgb, var(--trace-fg) 72%, var(--trace-bg));
   --trace-hover: color-mix(in srgb, var(--trace-fg) 4%, var(--trace-bg));
-  --trace-accent: #5d57cf;
+  --trace-accent: var(--devex-accent, #5d57cf);
   --trace-red: #b32240;
   --trace-green: #02755d;
   --trace-grid: minmax(210px, 32%) minmax(0, 1fr) 96px;
@@ -19,7 +19,7 @@
   font-variant-numeric: tabular-nums;
 }
 [data-theme-mode='dark'] .dx-trace {
-  --trace-accent: #b9b5ff;
+  --trace-accent: var(--devex-accent, #b9b5ff);
   --trace-red: #ffa1b4;
   --trace-green: #73edcf;
 }

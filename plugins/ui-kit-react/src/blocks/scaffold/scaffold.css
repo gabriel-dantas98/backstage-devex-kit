@@ -1,5 +1,5 @@
 .dk-scaffold {
-  --scaffold-accent: #5346be;
+  --scaffold-accent: var(--devex-accent, #5346be);
   --scaffold-tint: color-mix(
     in srgb,
     var(--scaffold-accent) 8%,
@@ -24,7 +24,7 @@
   min-width: 0;
 }
 [data-theme-mode='dark'] .dk-scaffold {
-  --scaffold-accent: #beb7ff;
+  --scaffold-accent: var(--devex-accent, #beb7ff);
 }
 .dk-scaffold-fields {
   flex: 1 1 315px;

@@ -15,7 +15,7 @@
   --dx-nav-accent: color-mix(
     in srgb,
     var(--devex-sidebar-fg, #f3f4fe) 48%,
-    #9775ff
+    var(--devex-accent, #9775ff)
   );
   position: fixed;
   inset: 0 auto 0 0;
@@ -102,10 +102,15 @@
   text-decoration: none;
 }
 .dx-nav-links a[aria-current] {
-  background: color-mix(in srgb, #9676ff 19%, var(--dx-nav-bg));
+  background: color-mix(
+    in srgb,
+    var(--devex-accent, #9676ff) 19%,
+    var(--dx-nav-bg)
+  );
   color: var(--dx-nav-fg);
   font-weight: 600;
-  box-shadow: inset 0 0 0 1px #aa95ff26;
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--devex-accent, #aa95ff) 15%, transparent);
 }
 .dx-nav-icon {
   width: 18px;

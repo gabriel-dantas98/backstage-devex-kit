@@ -186,9 +186,70 @@ test.describe('theme customizer', () => {
         ),
       )
       .toBe('dark');
+    await expect(
+      page.getByRole('radio', { name: 'Dark', exact: true }),
+    ).toBeChecked();
     await expectAccessible(page);
     await page.goto('/ui-kit/pipelines');
     await expect(page.getByText('api / build-and-test')).toBeVisible();
     await shot(page, 'app-custom-theme-dark');
   });
+});
+
+test('theme editor fits the mobile viewport and expands the swatches', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openCustomizer(page);
+  await expect(page.getByTestId('theme-preview')).toContainText('payments-api');
+  await page.getByRole('button', { name: 'Show all colors' }).click();
+  await page.getByRole('button', { name: 'Accent #0b3a5b' }).click();
+  await expect(page.getByLabel('Accent custom color')).toHaveValue('#0b3a5b');
+  expect(
+    await page.evaluate(() => document.body.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+  await page.getByRole('button', { name: 'Show fewer colors' }).click();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expectAccessible(page);
+});
+
+test('applies custom styles to the rendered home and catalog after save and reload', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await openCustomizer(page);
+  await page.getByText('GitHub', { exact: true }).click();
+  await page.getByRole('button', { name: 'Accent #007a5a' }).click();
+  await page.getByText('Atkinson Hyperlegible', { exact: true }).click();
+  await page.getByText('Compact', { exact: true }).click();
+  await page.getByText('Square', { exact: true }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByTestId('theme-save-status')).toHaveText('Saved');
+  await page.getByRole('link', { name: 'Home', exact: true }).click();
+  const checkPortal = async () => {
+    const action = page.locator('.hub-heading a[href="/create"]');
+    await expect(action).toHaveCSS('background-color', 'rgb(0, 122, 90)');
+    await expect(action).toHaveCSS('border-radius', '0px');
+    await expect(action).toHaveCSS('font-family', /Atkinson Hyperlegible/i);
+    await expect(page.locator('.dx-portal-page')).toHaveCSS(
+      'background-color',
+      'rgb(255, 255, 255)',
+    );
+  };
+  await expect(
+    page.getByRole('heading', { name: 'Developer home' }),
+  ).toBeVisible();
+  await checkPortal();
+  await expect(
+    page.getByRole('region', { name: 'Software catalog' }),
+  ).toHaveCSS('border-radius', '0px');
+  await page.reload();
+  await checkPortal();
+  await page.goto('/catalog');
+  await checkPortal();
+  await page.goto('/ui-kit/service');
+  await expect(page.locator('.hub-button.primary').first()).toHaveCSS(
+    'background-color',
+    'rgb(0, 122, 90)',
+  );
 });

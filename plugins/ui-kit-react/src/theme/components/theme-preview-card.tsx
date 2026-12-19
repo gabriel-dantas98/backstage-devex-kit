@@ -1,6 +1,5 @@
-import { useEffect } from 'react';
 import { bestForeground } from '../contrast';
-import { ensureFont, fontById, MONO_STACK } from '../fonts';
+import { fontById } from '../fonts';
 import type { Palette, RadiusScale, ThemePreferences } from '../types';
 import '../theme-controls.css';
 
@@ -26,9 +25,6 @@ export const ThemePreviewCard = ({
 }: ThemePreviewCardProps) => {
   const font = fontById(fontId).stack;
   const corner = PREVIEW_RADIUS[radius];
-  useEffect(() => {
-    ensureFont('jetbrains-mono');
-  }, []);
   return (
     <div
       className="devex-preview"
@@ -44,17 +40,25 @@ export const ThemePreviewCard = ({
         className="devex-preview-side"
         style={{ background: palette.sidebar, color: palette.sidebarText }}
       >
-        <span
-          className="devex-preview-dot"
-          style={{ background: palette.accent }}
-        />
-        <span>devex-kit</span>
-        <span>#design</span>
-        <span>#alerts</span>
+        <strong>DevEx Kit</strong>
+        <span className="devex-preview-active">Home</span>
+        <span>Catalog</span>
+        <span>Pipelines</span>
       </div>
       <div className="devex-preview-main">
-        <strong>{title}</strong>
-        <span>The quick brown fox jumps over the lazy dog.</span>
+        <div className="devex-preview-heading">
+          <strong>{title}</strong>
+          <span
+            className="devex-preview-accent"
+            style={{
+              background: palette.accent,
+              color: bestForeground(palette.accent),
+              borderRadius: corner,
+            }}
+          >
+            + Create
+          </span>
+        </div>
         <div
           className="devex-preview-surface"
           style={{
@@ -63,21 +67,16 @@ export const ThemePreviewCard = ({
             borderRadius: corner,
           }}
         >
-          Surface card
+          <strong>Software catalog</strong>
+          {['payments-api', 'edge-gateway', 'catalog-index'].map(name => (
+            <span className="devex-preview-service" key={name}>
+              <span aria-hidden="true" style={{ color: palette.accent }}>
+                ◇
+              </span>
+              {name}
+            </span>
+          ))}
         </div>
-        <button
-          type="button"
-          className="devex-preview-accent"
-          tabIndex={-1}
-          style={{
-            background: palette.accent,
-            color: bestForeground(palette.accent),
-            borderRadius: corner,
-          }}
-        >
-          Accent
-        </button>
-        <code style={{ fontFamily: MONO_STACK }}>const theme = true;</code>
       </div>
     </div>
   );

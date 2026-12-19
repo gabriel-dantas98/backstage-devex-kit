@@ -1,7 +1,7 @@
 .dx-topology {
   --dx-map-fg: var(--bui-fg-primary, #24273b);
   --dx-map-bg: var(--bui-bg-neutral-1, #fff);
-  --dx-map-accent: #5955cc;
+  --dx-map-accent: var(--devex-accent, #5955cc);
   --dx-map-stroke: color-mix(in srgb, var(--dx-map-fg) 16%, var(--dx-map-bg));
   --dx-map-sub: color-mix(in srgb, var(--dx-map-fg) 74%, var(--dx-map-bg));
   --dx-map-green: #14744a;
@@ -20,7 +20,7 @@
   line-height: 1.45;
 }
 [data-theme-mode='dark'] .dx-topology {
-  --dx-map-accent: #bebdff;
+  --dx-map-accent: var(--devex-accent, #bebdff);
   --dx-map-green: #7de2bb;
   --dx-map-orange: #ffd084;
   --dx-map-red: #ff9caa;

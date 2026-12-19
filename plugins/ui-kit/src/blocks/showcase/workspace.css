@@ -4,19 +4,19 @@
   --hub-muted: color-mix(in srgb, var(--hub-ink) 68%, var(--hub-paper));
   --hub-line: color-mix(in srgb, var(--hub-ink) 14%, var(--hub-paper));
   --hub-tint: color-mix(in srgb, var(--hub-ink) 3%, var(--hub-paper));
-  --hub-accent: #5742bf;
+  --hub-accent: var(--devex-accent, #5742bf);
   --hub-warn: #92440c;
   --hub-soft: color-mix(in srgb, var(--hub-accent) 8%, var(--hub-paper));
   color: var(--hub-ink);
-  background: var(--hub-paper);
-  font: 14px/1.5 Inter, var(--bui-font-regular, system-ui);
+  background: var(--devex-canvas, var(--hub-paper));
+  font: var(--devex-body-size, 14px) / 1.5
+    var(--devex-font, Inter, system-ui, sans-serif);
   font-variant-numeric: tabular-nums;
   min-height: 100vh;
   container-type: inline-size;
-  --bui-font-regular: Inter, system-ui, sans-serif;
 }
 [data-theme-mode='dark'] .hub-shell {
-  --hub-accent: #c0b5ff;
+  --hub-accent: var(--devex-accent, #c0b5ff);
   --hub-warn: #ffcb8b;
 }
 .hub-shell * {
@@ -96,7 +96,7 @@
 .hub-button {
   border: 1px solid var(--hub-line);
   color: var(--hub-ink);
-  border-radius: 8px;
+  border-radius: var(--devex-control-radius, 8px);
   min-height: 34px;
   padding: 6px 12px;
   background: var(--hub-paper);
@@ -118,14 +118,14 @@
   border-color: var(--hub-muted);
 }
 .hub-button.primary {
-  background: #5741bd;
-  border-color: #503daf;
-  color: white;
+  background: var(--devex-accent, #5741bd);
+  border-color: var(--devex-accent, #503daf);
+  color: var(--devex-accent-fg, white);
   box-shadow: inset 0 1px #ffffff28, 0 1px 3px #38288622;
   padding: 8px 14px;
 }
 .hub-button.primary:hover {
-  background: #4834a8;
+  background: var(--devex-accent-hover, #4834a8);
 }
 .hub-link {
   color: var(--hub-accent);
@@ -147,7 +147,7 @@
   color: var(--hub-accent);
   display: grid;
   place-items: center;
-  border-radius: 13px;
+  border-radius: var(--devex-panel-radius, 13px);
   margin-right: 4px;
 }
 .hub-heading h1,
@@ -188,7 +188,7 @@
 }
 .hub-alert {
   border: 1px solid color-mix(in srgb, var(--hub-warn) 24%, var(--hub-paper));
-  border-radius: 10px;
+  border-radius: var(--devex-panel-radius, 10px);
   color: var(--hub-warn);
   background: color-mix(in srgb, #faad2f 9%, var(--hub-paper));
   padding: 13px 16px;
@@ -263,7 +263,7 @@
 }
 .hub-actions button {
   border: 1px solid var(--hub-line);
-  border-radius: 10px;
+  border-radius: var(--devex-panel-radius, 10px);
   text-align: left;
   padding: 16px 14px;
   gap: 11px;
@@ -314,7 +314,7 @@
   margin-bottom: 2px;
   font-weight: 400;
   gap: 10px;
-  border-radius: 7px;
+  border-radius: var(--devex-control-radius, 7px);
 }
 .hub-nav button[aria-current] {
   background: var(--hub-soft);
@@ -322,7 +322,7 @@
   font-weight: 600;
 }
 .hub-search {
-  border-radius: 8px;
+  border-radius: var(--devex-control-radius, 8px);
   border: 1px solid var(--hub-line);
   padding: 7px 10px;
   color: var(--hub-muted);
@@ -348,7 +348,7 @@
 }
 .hub-switch {
   border: 1px solid var(--hub-line);
-  border-radius: 8px;
+  border-radius: var(--devex-control-radius, 8px);
   display: inline-flex;
   background: var(--hub-tint);
   padding: 2px;
@@ -357,7 +357,7 @@
   align-self: start;
 }
 .hub-switch button {
-  border-radius: 6px;
+  border-radius: var(--devex-control-radius, 6px);
   padding: 5px 11px;
   font-size: 12px;
   color: var(--hub-muted);
@@ -372,7 +372,7 @@
   background: #111725;
   color: #ddedff;
   padding: 24px;
-  border-radius: 10px;
+  border-radius: var(--devex-panel-radius, 10px);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font-size: 13px;
@@ -388,7 +388,7 @@
   justify-items: center;
   gap: 10px;
   border: 1px solid var(--hub-line);
-  border-radius: 10px;
+  border-radius: var(--devex-panel-radius, 10px);
   padding: 20px 6px;
   font-size: 12px;
 }

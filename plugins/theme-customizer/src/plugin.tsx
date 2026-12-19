@@ -27,6 +27,7 @@ const themeIcon = (
 const themePage = PageBlueprint.make({
   params: {
     path: '/theme-customizer',
+    noHeader: true,
     title: 'Theme',
     icon: themeIcon,
     routeRef: themeRouteRef,

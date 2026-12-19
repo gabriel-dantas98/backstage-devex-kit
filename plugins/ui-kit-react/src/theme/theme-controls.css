@@ -86,7 +86,9 @@
 
 .devex-preview {
   display: grid;
-  grid-template-columns: 7.5rem 1fr;
+  grid-template-columns: min(30%, 6.8rem) minmax(0, 1fr);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
   min-height: 11rem;
   overflow: hidden;
   border: 1px solid rgb(0 0 0 / 16%);
@@ -107,12 +109,34 @@
   white-space: nowrap;
 }
 
-.devex-preview-dot {
-  width: 0.7rem;
-  height: 0.7rem;
-  border-radius: 999px;
+.devex-preview-side strong {
+  margin-bottom: 10px;
 }
-
+.devex-preview-active {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  border-radius: 4px;
+  margin-inline: -4px;
+  padding: 4px;
+}
+.devex-preview-heading,
+.devex-preview-service {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.devex-preview-heading {
+  justify-content: space-between;
+}
+.devex-preview-service {
+  margin-top: 7px;
+  border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  padding-top: 6px;
+  font-size: 0.75rem;
+}
+.devex-preview-service span {
+  font-weight: 700;
+}
 .devex-preview-main {
   display: flex;
   flex-direction: column;
@@ -126,11 +150,10 @@
 }
 
 .devex-preview-accent {
-  align-self: flex-start;
+  font-weight: 600;
   border: 0;
   padding: 0.35rem 0.7rem;
-  font: inherit;
-  cursor: default;
+  font-size: 0.72rem;
 }
 
 .devex-preview code {
