@@ -73,8 +73,8 @@ export function reportsRouter(config: Config, httpAuth: HttpAuthService) {
               },
             },
             // Keep the completion budget available for the small JSON plan.
-          reasoning: { effort: 'none' },
-          max_tokens: 1000,
+            reasoning: { effort: 'none' },
+            max_tokens: 1000,
           }),
         },
       );
