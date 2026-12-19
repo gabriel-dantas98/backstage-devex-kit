@@ -11,6 +11,6 @@ Start at the repository root with the launch and doctor steps in [the skill](../
 | [Developer portal](ui-kit.md)       | Home, sidebar, catalog, entity pages or creation              | Guest finds a service, checks ownership, runs a task and downloads a draft    |
 | [Connected services](ui-kit.md)     | UI Kit API, contracts, provider adapters or service selection | Authorized user sees configured data and failures stay separate from the demo |
 | [Pipeline investigation](ui-kit.md) | CI/CD filters, bot route binding or investigation             | Failed run opens a draft and the guest requests a report                      |
-| [Platform Bots](platform-bots.md)   | Chat, avatars, bot backend, shared types or accessibility     | Guest sends a message and inspects the result                                 |
+| [Platform Bots](platform-bots.md)   | Chat, avatars, bot backend, shared types or accessibility     | Check demo chat and cluster isolation, inspect metrics and chart artifacts    |
 
 For shared changes, check all affected consumers. Run browser suites sequentially. Each recipe keeps its HTML report and traces in a separate proof directory.

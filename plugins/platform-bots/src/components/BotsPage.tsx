@@ -2,16 +2,15 @@ import { readBotDraft } from '@devex-kit/backstage-plugin-platform-bots-common';
 
 import { useEffect, useMemo, useState } from 'react';
 import {
+  storageApiRef,
+  identityApiRef,
   discoveryApiRef,
   fetchApiRef,
   useApi,
   useAppLocation,
   useAppNavigate,
 } from '@backstage/frontend-plugin-api';
-import {
-  PLATFORM_BOTS_PLUGIN_ID,
-  type KagentClusterStatus,
-} from '@devex-kit/backstage-plugin-platform-bots-common';
+
 import { PlatformBotsClient } from '../api/PlatformBotsClient';
 import { BotsWorkspace } from './BotsWorkspace';
 
@@ -35,33 +34,51 @@ export const BotsPage = () => {
     }
   }, [draft, location, navigate]);
 
-  const [kagent, setKagent] = useState<KagentClusterStatus>();
-
+  const api = useApi(storageApiRef);
+  const identity = useApi(identityApiRef);
+  const prefs = useMemo(() => api.forBucket('platform-bots'), [api]);
+  const [key, setKey] = useState<string>();
+  const [showMetrics, setShowMetrics] = useState(true);
+  const [warning, setWarning] = useState(false);
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const base = await discoveryApi.getBaseUrl(PLATFORM_BOTS_PLUGIN_ID);
-      const res = await fetchApi.fetch(`${base}/kagent`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const body = (await res.json()) as KagentClusterStatus;
-      if (!cancelled) setKagent(body);
-    })().catch(() => {
-      if (!cancelled) {
-        setKagent({
-          configured: false,
-          reachable: false,
-          clusterName: 'dev',
-          pods: [],
-          agents: [],
-          harnesses: [],
-          error: 'sem resposta do backend',
-        });
-      }
-    });
+    let active = true;
+    identity
+      .getBackstageIdentity()
+      .then(({ userEntityRef }) => {
+        if (active) setKey(`metrics:${userEntityRef}`);
+      })
+      .catch(() => {
+        if (active) setWarning(true);
+      });
     return () => {
-      cancelled = true;
+      active = false;
     };
-  }, [discoveryApi, fetchApi]);
-
-  return <BotsWorkspace client={client} initialDraft={draft} kagent={kagent} />;
+  }, [identity]);
+  useEffect(() => {
+    if (!key) return undefined;
+    const apply = (state: ReturnType<typeof prefs.snapshot>) => {
+      if (typeof state.value === 'boolean') setShowMetrics(state.value);
+    };
+    apply(prefs.snapshot(key));
+    const subscription = prefs.observe$(key).subscribe(apply);
+    return () => subscription.unsubscribe();
+  }, [key, prefs]);
+  const change = (next: boolean) => {
+    setShowMetrics(next);
+    setWarning(!key);
+    if (key) prefs.set(key, next).catch(() => setWarning(true));
+  };
+  return (
+    <>
+      {warning && (
+        <p role="status">Preferência disponível apenas nesta sessão.</p>
+      )}
+      <BotsWorkspace
+        client={client}
+        initialDraft={draft}
+        showMetrics={showMetrics}
+        onMetricsChange={change}
+      />
+    </>
+  );
 };

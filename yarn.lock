@@ -5512,6 +5512,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@devex-kit/backstage-plugin-platform-bots-backend@workspace:plugins/platform-bots-backend"
   dependencies:
+    "@ag-ui/core": "npm:1.0.5"
     "@backstage-community/plugin-explore-backend": "npm:0.18.0"
     "@backstage-community/plugin-tech-radar-backend": "npm:1.24.1"
     "@backstage-community/plugin-tech-radar-common": "npm:1.24.1"
@@ -5541,8 +5542,10 @@ __metadata:
     "@devex-kit/backstage-plugin-ui-kit-backend": "workspace:^"
     "@types/express": "npm:^4.17.21"
     "@types/supertest": "npm:^7.2.1"
+    eventsource-parser: "npm:^3.0.6"
     express: "npm:^4.22.3"
     supertest: "npm:^7.3.2"
+    zod: "npm:^4.6.7"
   languageName: unknown
   linkType: soft
 
@@ -18926,6 +18929,13 @@ __metadata:
   version: 3.3.0
   resolution: "events@npm:3.3.0"
   checksum: 10c0/d6b6f2adbccbcda74ddbab52ed07db727ef52e31a61ed26db9feb7dc62af7fc8e060defa65e5f8af9449b86b52cc1a1f6a79f2eafcf4e62add2b7a1fa4a432f6
+  languageName: node
+  linkType: hard
+
+"eventsource-parser@npm:^3.0.6":
+  version: 3.1.1
+  resolution: "eventsource-parser@npm:3.1.1"
+  checksum: 10c0/dd3236c61140587253dcaaf947de528ac0e7371caffdc53c77afaeee36a17661f00e251a6ea16af56c99be5ac138303e67b5d750630e7c41b02e3564e8ad8c44
   languageName: node
   linkType: hard
 

@@ -23,6 +23,7 @@ const activityLabel = (state: BotAvatarState): string => {
   }
 };
 
+const runtimeLabel = { discovery: 'Inventário', 'ag-ui': 'AG-UI' };
 export const BotSidebar = ({
   groups,
   bots,
@@ -30,6 +31,7 @@ export const BotSidebar = ({
   busyId,
   avatarState = 'idle',
   onSelect,
+  cluster,
   onCreate,
 }: {
   groups: BotGroup[];
@@ -38,6 +40,7 @@ export const BotSidebar = ({
   busyId?: string;
   avatarState?: BotAvatarState;
   onSelect: (botId: string) => void;
+  cluster?: string;
   onCreate: () => void;
 }) => {
   const [query, setQuery] = useState('');
@@ -51,12 +54,14 @@ export const BotSidebar = ({
             Platform Bots
           </Text>
           <Text as="p" variant="body-small" color="secondary">
-            Ambiente de demonstração
+            {cluster ? `Cluster ${cluster}` : 'Ambiente de demonstração'}
           </Text>
         </div>
-        <Button variant="secondary" size="small" onPress={onCreate}>
-          Novo bot
-        </Button>
+        {!cluster && (
+          <Button variant="secondary" size="small" onPress={onCreate}>
+            Novo bot
+          </Button>
+        )}
       </div>
       <SearchField
         aria-label="Buscar bots"
@@ -125,7 +130,9 @@ export const BotSidebar = ({
                             {bot.role}
                           </Text>
                           <span className="pb-sr">
-                            {statusLabel(bot.status)}
+                            {bot.runtime
+                              ? runtimeLabel[bot.runtime]
+                              : statusLabel(bot.status)}
                             {activity ? `, ${activity}` : ''}
                             {bot.unreadCount > 0
                               ? `, ${bot.unreadCount} não lidas`

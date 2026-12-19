@@ -1,3 +1,4 @@
+import { TurnDetails } from './TurnDetails';
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { ButtonIcon, Text } from '@backstage/ui';
@@ -16,6 +17,11 @@ import { BotAvatar, botAvatarState } from './BotAvatar';
 import { IconArrowUp, IconChevron, IconFile, IconPlus } from './icons';
 import { MessageParts } from './parts/MessageParts';
 
+const welcome = {
+  discovery:
+    'Agente descoberto no cluster. Conversa indisponível sem o servidor AG-UI.',
+  'ag-ui': 'Cada envio inicia uma execução independente.',
+};
 const MessageBody = ({
   message,
   streaming,
@@ -66,6 +72,8 @@ const messageClass = (author: MessageAuthor): string => {
 export const ChatThread = ({
   bot,
   messages,
+  showMetrics = true,
+  onMetricsChange,
   streamingMessageId,
   initialText,
   onDraftChange,
@@ -81,6 +89,8 @@ export const ChatThread = ({
 }: {
   bot: PlatformBot;
   messages: ChatMessage[];
+  showMetrics?: boolean;
+  onMetricsChange?: (next: boolean) => void;
   streamingMessageId?: string;
   initialText?: string;
   onDraftChange?: (text: string) => void;
@@ -184,6 +194,17 @@ export const ChatThread = ({
             {bot.role}
           </Text>
         </div>
+        {onMetricsChange &&
+          (bot.runtime === 'ag-ui' || messages.some(m => m.metrics)) && (
+            <button
+              className="pb-metrics-toggle"
+              type="button"
+              aria-pressed={showMetrics}
+              onClick={() => onMetricsChange(!showMetrics)}
+            >
+              Métricas
+            </button>
+          )}
       </header>
       <div
         className="pb-log"
@@ -210,11 +231,14 @@ export const ChatThread = ({
               size="medium"
             />
             <Text as="h2" variant="title-small" weight="bold">
-              Pronto para falar com {bot.name}
+              {bot.runtime === 'discovery'
+                ? bot.name
+                : `Pronto para falar com ${bot.name}`}
             </Text>
             <Text as="p" variant="body-medium" color="secondary">
-              Manda uma tarefa. A atividade volta em linguagem clara, com
-              detalhes se você quiser olhar por baixo.
+              {bot.runtime
+                ? welcome[bot.runtime]
+                : 'Manda uma tarefa. A atividade volta em linguagem clara, com detalhes se você quiser olhar por baixo.'}
             </Text>
           </div>
         ) : null}
@@ -241,6 +265,9 @@ export const ChatThread = ({
                   onOpenArtifact={onOpenArtifact}
                   onSend={onSend}
                 />
+                {message.metrics && showMetrics && (
+                  <TurnDetails metrics={message.metrics} />
+                )}
                 {message.artifacts.length > 0 ? (
                   <div className="pb-artifacts">
                     {message.artifacts.map(artifact => (
@@ -256,7 +283,7 @@ export const ChatThread = ({
                     ))}
                   </div>
                 ) : null}
-                {message.author === 'bot' ? (
+                {message.author === 'bot' && !bot.runtime ? (
                   <div
                     className="pb-reacts"
                     data-used={
@@ -299,96 +326,102 @@ export const ChatThread = ({
           : null}
         <div ref={endRef} />
       </div>
-      <form
-        className="pb-composer"
-        onSubmit={event => {
-          event.preventDefault();
-          void submit();
-        }}
-      >
-        {notice ? (
-          <Text as="p" variant="body-small" color="danger">
-            {notice}
+      {bot.runtime === 'discovery' ? (
+        <p className="pb-composer">Somente leitura</p>
+      ) : (
+        <form
+          className="pb-composer"
+          onSubmit={event => {
+            event.preventDefault();
+            void submit();
+          }}
+        >
+          {notice ? (
+            <Text as="p" variant="body-small" color="danger">
+              {notice}
+            </Text>
+          ) : null}
+          {files.length > 0 ? (
+            <ul className="pb-draft-files">
+              {files.map(file => (
+                <li key={file.id}>
+                  <span>{file.name}</span>
+                  <button
+                    type="button"
+                    aria-label={`Remover ${file.name}`}
+                    onClick={() =>
+                      setFiles(current =>
+                        current.filter(item => item.id !== file.id),
+                      )
+                    }
+                  >
+                    ×
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {initialText && draft && (
+            <Text as="p" variant="body-small" color="secondary">
+              Revise o pedido antes de enviar.
+            </Text>
+          )}
+          <div className="pb-composer-box">
+            {!bot.runtime && (
+              <ButtonIcon
+                variant="tertiary"
+                icon={<IconPlus />}
+                aria-label="Anexar arquivo"
+                isDisabled={files.length >= 4 || pending}
+                onPress={() => fileRef.current?.click()}
+              />
+            )}
+            <textarea
+              aria-label="Mensagem"
+              placeholder={`Mensagem para ${bot.name}…`}
+              rows={Math.min(6, Math.max(1, draft.split('\n').length))}
+              value={draft}
+              maxLength={4000}
+              disabled={pending}
+              onChange={event => {
+                setDraft(event.target.value);
+                onDraftChange?.(event.target.value);
+              }}
+              onKeyDown={(event: ReactKeyboardEvent<HTMLTextAreaElement>) => {
+                if (
+                  event.key === 'Enter' &&
+                  !event.shiftKey &&
+                  !event.nativeEvent.isComposing
+                ) {
+                  event.preventDefault();
+                  void submit();
+                }
+              }}
+            />
+            <ButtonIcon
+              variant="primary"
+              icon={<IconArrowUp />}
+              aria-label="Enviar"
+              type="submit"
+              isDisabled={pending || (!draft.trim() && files.length === 0)}
+            />
+            <input
+              ref={fileRef}
+              type="file"
+              hidden
+              multiple
+              accept="image/*,.pdf,.txt,.md,.json,.yaml,.yml,.csv"
+              onChange={event => {
+                addFiles(event.target.files);
+                event.target.value = '';
+              }}
+            />
+          </div>
+          <Text as="p" variant="body-x-small" color="secondary">
+            Enter envia · Shift+Enter quebra a linha
           </Text>
-        ) : null}
-        {files.length > 0 ? (
-          <ul className="pb-draft-files">
-            {files.map(file => (
-              <li key={file.id}>
-                <span>{file.name}</span>
-                <button
-                  type="button"
-                  aria-label={`Remover ${file.name}`}
-                  onClick={() =>
-                    setFiles(current =>
-                      current.filter(item => item.id !== file.id),
-                    )
-                  }
-                >
-                  ×
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        {initialText && draft && (
-          <Text as="p" variant="body-small" color="secondary">
-            Revise o pedido antes de enviar.
-          </Text>
-        )}
-        <div className="pb-composer-box">
-          <ButtonIcon
-            variant="tertiary"
-            icon={<IconPlus />}
-            aria-label="Anexar arquivo"
-            isDisabled={files.length >= 4 || pending}
-            onPress={() => fileRef.current?.click()}
-          />
-          <textarea
-            aria-label="Mensagem"
-            placeholder={`Mensagem para ${bot.name}…`}
-            rows={Math.min(6, Math.max(1, draft.split('\n').length))}
-            value={draft}
-            maxLength={4000}
-            disabled={pending}
-            onChange={event => {
-              setDraft(event.target.value);
-              onDraftChange?.(event.target.value);
-            }}
-            onKeyDown={(event: ReactKeyboardEvent<HTMLTextAreaElement>) => {
-              if (
-                event.key === 'Enter' &&
-                !event.shiftKey &&
-                !event.nativeEvent.isComposing
-              ) {
-                event.preventDefault();
-                void submit();
-              }
-            }}
-          />
-          <ButtonIcon
-            variant="primary"
-            icon={<IconArrowUp />}
-            aria-label="Enviar"
-            type="submit"
-            isDisabled={pending || (!draft.trim() && files.length === 0)}
-          />
-          <input
-            ref={fileRef}
-            type="file"
-            hidden
-            multiple
-            accept="image/*,.pdf,.txt,.md,.json,.yaml,.yml,.csv"
-            onChange={event => {
-              addFiles(event.target.files);
-              event.target.value = '';
-            }}
-          />
-        </div>
-        <Text as="p" variant="body-x-small" color="secondary">
-          Enter envia · Shift+Enter quebra a linha
-        </Text>
-      </form>
+        </form>
+      )}
     </section>
   );
 };

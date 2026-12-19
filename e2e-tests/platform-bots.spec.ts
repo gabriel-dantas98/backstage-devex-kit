@@ -271,3 +271,112 @@ test('create dialog picks an avatar from the keyboard', async ({ page }) => {
     'farol',
   );
 });
+
+test('renders a cluster-only AG-UI response, chart and per-user metrics preference (HTTP fixture)', async ({
+  page,
+}) => {
+  const bot = {
+    id: 'kagent:inspector',
+    name: 'Inspector',
+    runtime: 'ag-ui',
+    status: 'active',
+    role: 'dev / kagent',
+    placement: { cluster: 'dev', namespace: 'kagent' },
+    groupId: 'kagent',
+    tools: [],
+    unreadCount: 0,
+  };
+  const cluster = {
+    clusterName: 'dev',
+    configured: true,
+    reachable: true,
+    pods: [],
+    agents: [{ name: 'inspector', namespace: 'kagent', kind: 'Agent' }],
+    harnesses: [],
+  };
+  const response = {
+    id: 'answer',
+    botId: bot.id,
+    author: 'bot',
+    text: 'Os pedidos estão estáveis.',
+    createdAt: '2026-12-19T00:00:00Z',
+    attachments: [],
+    reactions: [],
+    activity: [],
+    metrics: {
+      firstTextMs: 125,
+      elapsedMs: 2000,
+      totalTokens: 120,
+      inputTokens: 100,
+      outputTokens: 20,
+      calls: [
+        { id: 'lookup', name: 'list_pods', status: 'returned', durationMs: 86 },
+      ],
+    },
+    artifacts: [
+      {
+        id: 'plot',
+        title: 'Pedidos por região',
+        kind: 'chart',
+        body: 'Pedidos',
+        chart: {
+          kind: 'bar',
+          summary: 'Pedidos no último minuto',
+          rows: [
+            { label: 'Sul', value: 18 },
+            { label: 'Norte', value: 12 },
+          ],
+        },
+      },
+    ],
+  };
+  let empty = false;
+  await page.route('**/api/platform-bots/bots**', route =>
+    route.fulfill({
+      json: {
+        items: empty ? [] : [bot],
+        groups: [{ id: 'kagent', name: 'kagent' }],
+        cluster: { ...cluster, agents: empty ? [] : cluster.agents },
+      },
+    }),
+  );
+  await page.route('**/api/platform-bots/bots/*/read', route =>
+    route.fulfill({ json: bot }),
+  );
+  await page.route('**/api/platform-bots/bots/*/messages', route =>
+    route.fulfill({ json: { items: [response] } }),
+  );
+  await page.goto('/platform-bots');
+  await loginAsGuest(page);
+  const metrics = page.getByRole('region', { name: 'Execução da resposta' });
+  await expect(metrics).toContainText('125 ms');
+  await expect(metrics.locator('dd')).toHaveText([
+    '120',
+    '100 / 20',
+    '10',
+    '125 ms',
+    '2 s',
+  ]);
+  await expect(page.getByTestId('bot-deploy-bot')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Novo bot' })).toHaveCount(0);
+  await page.getByText(/1 chamada de função/).click();
+  await expect(metrics.getByText('list_pods')).toBeVisible();
+  await page.getByRole('button', { name: 'Pedidos por região' }).click();
+  await expect(page.getByRole('row', { name: 'Sul 18' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  const toggle = page.getByRole('button', { name: 'Métricas' });
+  await toggle.click();
+  await expect(metrics).toHaveCount(0);
+  await page.reload();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await toggle.click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(metrics).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+    .toBeLessThanOrEqual(390);
+  empty = true;
+  await page.reload();
+  await expect(page.getByText('Nenhum agente no cluster')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Novo bot' })).toHaveCount(0);
+});

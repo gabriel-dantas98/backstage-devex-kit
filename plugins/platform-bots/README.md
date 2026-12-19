@@ -2,8 +2,10 @@
 
 Platform Bots workspace inside Backstage: a team of platform bots, one chat at a time.
 
-- Sidebar with groups, role, presence, a pixel-art avatar and unread. The selected bot idles, thinks while a send is in flight, and responds while the reply streams. Animations honor `prefers-reduced-motion`.
-- Chat with a simulated stream, attachments and reactions.
+[Cluster inventory and AG-UI configuration](../platform-bots-backend/README.md) covers discovery, chat, tool calls and chart snapshots. A configured cluster has a read-only inventory until an AG-UI gateway is configured. Use **Métricas** to show or hide per-reply usage, timings and tool calls. Click a chart to open its graph and data table.
+
+The standalone demo includes the following examples.
+
 - Sidebar with groups, role, presence and unread.
 - Chat with a simulated stream, attachments, reactions, and rich A2A parts (markdown, media, declarative UI).
 - Activity in plain language (`Pesquisando`, `Criou o relatório`) with expandable details.

@@ -80,7 +80,7 @@ Código em `plugins/ui-kit/src/portal/reports.tsx`, `reportAgent.ts` e `plugins/
 
 O backend deriva o destinatário da credencial. O navegador não escolhe um usuário ou a mensagem. A demonstração só usa a conta autenticada. O estado de leitura pertence ao backend de notificações.
 
-Para investigação, o UI Kit abre a rota ligada a Platform Bots. `PlatformBotsClient` usa Discovery e Fetch para acessar `/bots` e as mensagens. A conversa da demo é mantida em memória e pode ser perdida quando o servidor reinicia.
+Para investigação, o UI Kit abre a rota ligada a Platform Bots. `PlatformBotsClient` usa Discovery e Fetch para acessar `/bots` e as mensagens. Sem cluster, a demo usa uma conversa simulada em memória. Quando configurado, `clusterProvider` lista os recursos Agent e valida o destino antes de enviar. O gateway AG-UI opcional recebe texto. `agUi.ts` lê o fluxo no backend e transmite uma resposta completa com métricas, chamadas de função e gráficos validados para `Chart` do UI Kit. Cada envio inicia uma execução independente. O histórico do cluster dura até recarregar a página.
 
 Código em `plugins/theme-customizer/dev/NotificationPreferences.tsx`, `plugins/platform-bots-backend/dev/testNotifications.ts` e `plugins/platform-bots/src/api/PlatformBotsClient.ts`.
 

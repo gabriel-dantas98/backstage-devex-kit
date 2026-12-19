@@ -17,7 +17,13 @@ export type ActivityStatus = (typeof ACTIVITY_STATUSES)[number];
 export const MESSAGE_AUTHORS = ['user', 'bot'] as const;
 export type MessageAuthor = (typeof MESSAGE_AUTHORS)[number];
 
-export const ARTIFACT_KINDS = ['markdown', 'code', 'image', 'video'] as const;
+export const ARTIFACT_KINDS = [
+  'markdown',
+  'code',
+  'image',
+  'video',
+  'chart',
+] as const;
 export type ArtifactKind = (typeof ARTIFACT_KINDS)[number];
 
 /**
@@ -180,6 +186,8 @@ export interface BotToolSource {
 }
 
 export interface PlatformBot {
+  runtime?: 'discovery' | 'ag-ui';
+
   id: string;
   name: string;
   role: string;
@@ -212,6 +220,8 @@ export interface BotGroup {
 }
 
 export interface ListBotsResponse {
+  cluster?: KagentClusterStatus;
+
   items: PlatformBot[];
   groups: BotGroup[];
 }
@@ -244,7 +254,26 @@ export interface ActivityEvent {
   technical?: string;
 }
 
+export interface BotTurnMetrics {
+  inputTokens?: number;
+  outputTokens?: number;
+  totalTokens?: number;
+  firstTextMs?: number;
+  elapsedMs: number;
+  calls: {
+    id: string;
+    name: string;
+    status: 'pending' | 'returned' | 'failed';
+    durationMs?: number;
+  }[];
+}
+
 export interface ChatArtifact {
+  chart?: {
+    kind: 'line' | 'bar';
+    summary: string;
+    rows: { label: string; value: number }[];
+  };
   id: string;
   title: string;
   kind: ArtifactKind;
@@ -256,6 +285,7 @@ export interface ChatArtifact {
 }
 
 export interface ChatMessage {
+  metrics?: BotTurnMetrics;
   id: string;
   botId: string;
   author: MessageAuthor;
