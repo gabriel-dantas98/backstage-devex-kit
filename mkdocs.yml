@@ -3,6 +3,7 @@ repo_url: https://github.com/gabriel-dantas98/backstage-devex-kit
 edit_uri: edit/main/docs/
 nav:
   - Overview: index.md
+  - Clean installation: clean-install.md
   - Developer journeys: developer-jobs.md
   - Arquitetura do portal: architecture/portal.md
   - Plugin architecture: architecture/README.md

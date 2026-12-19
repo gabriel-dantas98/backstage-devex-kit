@@ -16,6 +16,8 @@ The in-browser agent accepts components or services, an optional production filt
 
 ## Replace Backstage pages
 
+[Start with the tested clean installation](../../docs/clean-install.md) for full frontend and backend wiring.
+
 The [integrated app](../theme-customizer/dev/index.tsx) uses the new frontend system. Start with the host's Home and Catalog plugins and register the overridden versions once. This follows the [Backstage reference app](https://github.com/backstage/backstage/blob/master/packages/app/src/App.tsx) pattern for extension overrides.
 
 ```tsx

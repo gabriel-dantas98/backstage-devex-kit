@@ -244,6 +244,7 @@ function Components() {
 }
 
 export function PortalHome({ children }: { children?: React.ReactNode }) {
+  const [widgets, setWidgets] = useState(false);
   const flags = useApi(coreApis.featureFlags);
   const navigate = useAppNavigate();
   const [params] = useSearchParams();
@@ -331,9 +332,12 @@ export function PortalHome({ children }: { children?: React.ReactNode }) {
           </div>
         </div>
         {children && (
-          <details className="dx-widget-area">
+          <details
+            className="dx-widget-area"
+            onToggle={event => setWidgets(event.currentTarget.open)}
+          >
             <summary>My widgets</summary>
-            {children}
+            {widgets && children}
           </details>
         )}
       </div>
