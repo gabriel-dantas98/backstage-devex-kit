@@ -43,6 +43,12 @@ The root Yarn resolutions apply to this checkout. Consuming Backstage apps resol
 
 Backstage's build and backend tools and node-gyp now use `tar` 8 directly. Forcing it into a caller that expects the version 7 stream API can break extraction. The repository's Yarn CLI stays pinned independently.
 
+### TypeScript toolchain
+
+The root compiler and registry consumer use TypeScript 7. The Home widget import check reads the native compiler's project snapshot through `typescript/unstable/sync`. Check this API on compiler updates.
+
+Yarn's `packageExtensions` in `.yarnrc.yml` supply the TypeScript 5.9 JavaScript API to Backstage's ESLint, maintenance and build modules. Their parsers and bundler checkers still consume that API. Revisit each extension when those modules upgrade. Check `yarn tsc --version`, lint, architecture, the registry consumer and both dev apps before removing one.
+
 ## Verification
 
 Run `yarn architecture` before review. The two GitHub Actions check runs are available on pull requests and merge groups.
@@ -51,6 +57,8 @@ Run `yarn architecture` before review. The two GitHub Actions check runs are ava
 - **Backstage ESLint policy** inspects the effective ESLint config and lints every JS/TS source in `plugins/*/src`. The Backstage rules for mixed plugins, cross-package relative imports, self-imports, private subpaths and undeclared imports must be errors without exclusions. ESLint ignores and inline directives cannot exempt source files. Dev app setup remains outside this stricter policy.
 
 Keep the package ESLint config wired to `scripts/architecture/eslint.cjs`. Extend the positive and negative tests alongside policy changes. The checks cover mechanical constraints. Reviewers still decide whether an API belongs in a library and whether an extension works in a consuming app.
+
+`yarn lint:all` and the architecture check use ESLint 10. The root `eslint.config.cjs` converts each workspace's `.eslintrc.js` to flat config with `FlatCompat` and adapts legacy plugin APIs. The CLI still runs its own ESLint 8 for `yarn lint` (changed packages) and package-level lint commands. Both paths share the Backstage factory and role-specific restrictions. Remove the adapters when the CLI provides a native flat config.
 
 ## Agent verification
 
