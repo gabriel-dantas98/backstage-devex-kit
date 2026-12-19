@@ -21,7 +21,8 @@
     ]
   },
   "sideEffects": [
-    "**/*.css"
+    "**/*.css",
+    "**/*.css.esm.js"
   ],
   "scripts": {
     "build": "backstage-cli package build",

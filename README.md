@@ -68,6 +68,8 @@ How much of the kit could we reuse to find a failed CI step from a service page?
 
 ## Packages
 
+[Install and verify in a clean Backstage app](docs/clean-install.md)
+
 | package                                                                          | role                                                                                            |
 | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | `@devex-kit/backstage-plugin-ui-kit`                                             | Home and catalog overrides, navigation, Developer hub, UI Showcase and pipelines                |

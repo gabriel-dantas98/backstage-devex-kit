@@ -1,0 +1,46 @@
+import { homeModule } from './modules/home';
+import bots from '@devex-kit/backstage-plugin-platform-bots';
+import theme from '@devex-kit/backstage-plugin-theme-customizer';
+import { createApp } from '@backstage/frontend-defaults';
+import homePlugin from '@backstage/plugin-home/alpha';
+import catalogPlugin from '@backstage/plugin-catalog/alpha';
+import uiKitPlugin, {
+  devexNavigation,
+  devexPageFactories,
+  devexEntityHeader,
+} from '@devex-kit/backstage-plugin-ui-kit';
+
+const home = homePlugin.withOverrides({
+  extensions: [
+    homePlugin.getExtension('page:home').override({ factory: devexPageFactories.home }),
+  ],
+});
+const catalog = catalogPlugin.withOverrides({
+  extensions: [
+    catalogPlugin
+      .getExtension('page:catalog/entity')
+      .override({ params: { noHeader: true } }),
+    catalogPlugin
+      .getExtension('page:catalog')
+      .override({ factory: devexPageFactories.catalog }),
+    catalogPlugin
+      .getExtension('entity-content:catalog/overview')
+      .override({ factory: devexPageFactories.overview }),
+  ],
+});
+
+export default createApp({
+  features: [
+    uiKitPlugin,
+    home,
+    catalog,
+    devexNavigation,
+    devexEntityHeader,
+    homeModule,
+    bots,
+    theme,
+  ],
+  bindRoutes({ bind }) {
+    bind(uiKitPlugin.externalRoutes, { bots: bots.routes.root });
+  },
+});

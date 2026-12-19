@@ -20,7 +20,8 @@
     ]
   },
   "sideEffects": [
-    "**/*.css"
+    "**/*.css",
+    "**/*.css.esm.js"
   ],
   "scripts": {
     "start": "bash ../../scripts/backstage-dev.sh",
