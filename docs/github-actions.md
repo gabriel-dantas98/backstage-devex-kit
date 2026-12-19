@@ -16,7 +16,7 @@ A developer sees that CI failed and needs to identify the failing step without l
 | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Catalog entity, route and tab visibility                            | Backstage and the [community GitHub Actions plugin](https://github.com/backstage/community-plugins/tree/main/workspaces/github-actions/plugins/github-actions) v1.7.1 |
 | Workflow requests, run details, jobs and steps                      | Community plugin client and detail router                                                                                                                             |
-| Search, filters, sorting, pagination and responsive layout          | The kit's [CicdTable](../plugins/ui-kit-react/src/blocks/cicd-table/cicd-table.tsx)                                                                                   |
+| Search, filters, sorting, pagination and responsive layout          | The kit's [CicdTable](https://github.com/gabriel-dantas98/backstage-devex-kit/blob/main/plugins/ui-kit-react/src/blocks/cicd-table/cicd-table.tsx)                    |
 | Status mapping, history, failure shortcut, refresh and error states | Prototype-specific work                                                                                                                                               |
 
 The prototype read the following metadata from the existing component descriptor.

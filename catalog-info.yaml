@@ -1,0 +1,22 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: backstage-devex-kit
+  description: Supplies Backstage plugins, reusable UI blocks and read-only service integrations.
+  tags: [typescript, react, backstage, tier-2]
+  annotations:
+    backstage.io/techdocs-ref: dir:.
+    devex-kit.io/service-id: devex-kit
+    github.com/project-slug: gabriel-dantas98/backstage-devex-kit
+  links:
+    - title: Source code
+      url: https://github.com/gabriel-dantas98/backstage-devex-kit
+      icon: github
+    - title: Developer journeys
+      url: https://github.com/gabriel-dantas98/backstage-devex-kit/blob/main/docs/developer-jobs.md
+      icon: docs
+spec:
+  type: library
+  owner: team-platform
+  lifecycle: experimental
+  system: developer-experience

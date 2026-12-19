@@ -1,0 +1,6 @@
+site_name: Payment authorization
+nav:
+  - Overview: index.md
+  - Investigating failed payments: investigation.md
+plugins:
+  - techdocs-core

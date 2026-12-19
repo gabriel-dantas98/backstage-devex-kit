@@ -4,7 +4,7 @@ A developer sees a checkout timeout. Who owns `payments-api`? Did a release chan
 
 Run `yarn dev`, then choose **Enter** for guest access. Start with [the service page](http://localhost:3000/ui-kit/service) for the workflow or [the showcase](http://localhost:3000/ui-kit/showcase) to try individual components.
 
-**These are examples.** The local Backstage catalog loads [sample entities](../dev/catalog/entities.yaml). The showcase and the payments investigation use fixtures. [Connected services](../plugins/ui-kit-backend/README.md) read configured sources in separate panels. They can represent different snapshots. An open pull request and a failing request in separate examples do not establish a cause. Editing YAML or previewing a scaffold changes no infrastructure. Bot messages use a shared in-memory backend, so use sample data only.
+**These are examples.** The local Backstage catalog loads [sample entities](https://github.com/gabriel-dantas98/backstage-devex-kit/blob/main/dev/catalog/entities.yaml). The showcase and the payments investigation use fixtures. [Connected services](https://github.com/gabriel-dantas98/backstage-devex-kit/blob/main/plugins/ui-kit-backend/README.md) read configured sources in separate panels. They can represent different snapshots. An open pull request and a failing request in separate examples do not establish a cause. Editing YAML or previewing a scaffold changes no infrastructure. Bot messages use a shared in-memory backend, so use sample data only.
 
 ## Find an owner before debugging
 
@@ -30,14 +30,14 @@ The flow draws on Gabriel Dantas’s [catalog walkthrough at 22:58](https://gdan
 
 ## Try two decisions
 
-1. **Would you expand the rollout?** In the [sample PR](../plugins/ui-kit-react/src/blocks/changes/sample.ts), compare the retry code with `config/production.yaml`. The flag covers 10% of traffic. Check the [deployment graph](../plugins/ui-kit-react/src/blocks/topology/examples.ts) for the pending step. Before promoting, a developer still needs proof that the canary runs the reviewed revision and that its error rate is acceptable.
+1. **Would you expand the rollout?** In the [sample PR](https://github.com/gabriel-dantas98/backstage-devex-kit/blob/main/plugins/ui-kit-react/src/blocks/changes/sample.ts), compare the retry code with `config/production.yaml`. The flag covers 10% of traffic. Check the [deployment graph](https://github.com/gabriel-dantas98/backstage-devex-kit/blob/main/plugins/ui-kit-react/src/blocks/topology/examples.ts) for the pending step. Before promoting, a developer still needs proof that the canary runs the reviewed revision and that its error rate is acceptable.
 2. **What should the bot investigate?** Open [Pipelines](http://localhost:3000/ui-kit/pipelines), choose **Failed** then **Investigate**. Review the branch and commit in the Deploy draft before choosing **Enviar**. Open `investigacao.md` and check the commit against the original run. The reply is simulated. A production adapter would need to identify the artifacts used and respect the caller's access.
 
 ## Building the next component
 
 Start with a decision a developer cannot make yet. For example, a rollout comparison needs the service reference, environment, desired and running revisions, source URL and observation time. Show when a revision is unknown or stale so the developer can tell whether a comparison is possible.
 
-Keep the comparison logic independent of the provider. Put the reusable view in [UI Kit React](../plugins/ui-kit-react), provide a fixture in [UI Kit](../plugins/ui-kit), and let the host integration handle authentication and fetching. Test matching, mismatched, missing and inaccessible revisions. See [package boundaries](architecture/README.md) and [registry distribution](registry.md).
+Keep the comparison logic independent of the provider. Put the reusable view in [UI Kit React](https://github.com/gabriel-dantas98/backstage-devex-kit/blob/main/plugins/ui-kit-react), provide a fixture in [UI Kit](https://github.com/gabriel-dantas98/backstage-devex-kit/blob/main/plugins/ui-kit), and let the host integration handle authentication and fetching. Test matching, mismatched, missing and inaccessible revisions. See [package boundaries](architecture/README.md) and [registry distribution](registry.md).
 
 ## Field references
 

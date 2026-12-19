@@ -35,8 +35,8 @@ export function CreateComponent() {
           </Link>
         </div>
         <p className="hub-sub">
-          Choose a template and an existing team. Download each YAML file
-          separately before leaving this page.
+          Prepare a local draft without starting a Scaffolder task. Download
+          each YAML file separately before leaving this page.
         </p>
         <ServiceScaffold
           defaultName="refunds-api"

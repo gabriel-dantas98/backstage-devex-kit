@@ -65,7 +65,7 @@ developerHub:
 
 Sign in as an authorized user and open `/ui-kit/service?service=orders-prod`. The sample user requires an identity provider that issues `user:default/alex`. The repository's local guest identity will have no access to this example.
 
-To associate a catalog component with the service, set the matching annotation on its entity. See [the repository component](../../dev/catalog/entities.yaml) for a working example with `devex-kit`.
+To associate a catalog component with the service, set the matching annotation on its entity. See [the repository component](../../catalog-info.yaml) for a working example with `devex-kit`.
 
 ```yaml
 metadata:

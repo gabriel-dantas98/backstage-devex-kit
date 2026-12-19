@@ -11,6 +11,7 @@
     "start": "yarn workspace @devex-kit/backstage-plugin-theme-customizer start",
     "start:bots": "yarn workspace @devex-kit/backstage-plugin-platform-bots start",
     "start-backend": "yarn workspace @devex-kit/backstage-plugin-platform-bots-backend start",
+    "docs:build": "bash scripts/build-techdocs.sh",
     "dev:cluster": "bash scripts/dev-cluster.sh",
     "build": "backstage-cli repo build --all",
     "tsc": "tsc",

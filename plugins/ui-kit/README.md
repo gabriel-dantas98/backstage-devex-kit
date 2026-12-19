@@ -24,14 +24,15 @@ import homePlugin from '@backstage/plugin-home/alpha';
 import catalogPlugin from '@backstage/plugin-catalog/alpha';
 import uiKitPlugin, {
   devexNavigation,
-  devexPages,
+  devexPageFactories,
   devexEntityHeader,
-  devexStarterPages,
 } from '@devex-kit/backstage-plugin-ui-kit';
 
 const home = homePlugin.withOverrides({
   extensions: [
-    homePlugin.getExtension('page:home').override({ params: devexPages.home }),
+    homePlugin
+      .getExtension('page:home')
+      .override({ factory: devexPageFactories.home }),
   ],
 });
 const catalog = catalogPlugin.withOverrides({
@@ -41,10 +42,10 @@ const catalog = catalogPlugin.withOverrides({
       .override({ params: { noHeader: true } }),
     catalogPlugin
       .getExtension('page:catalog')
-      .override({ params: devexPages.catalog }),
+      .override({ factory: devexPageFactories.catalog }),
     catalogPlugin
       .getExtension('entity-content:catalog/overview')
-      .override({ params: devexPages.overview }),
+      .override({ factory: devexPageFactories.overview }),
   ],
 });
 
@@ -55,17 +56,40 @@ const app = createApp({
     catalog,
     devexNavigation,
     devexEntityHeader,
-    devexStarterPages,
     // Keep your other plugins and authentication features here.
   ],
 });
 ```
 
-The sample assumes standard `/catalog` and `/catalog/:namespace/:kind/:name` paths and an existing catalog backend. It replaces the content of `page:home` and `page:catalog` and preserves the catalog route refs, tabs and native YAML inspector. The supplied Home renders its own panels, including the pipelines summary. Use the original Home extension if your host needs its configurable widget layout. The integrated sample also registers Platform Bots and Theme Customizer for the shortcuts on Home.
+Set `page:home.config.path` to `/` and `page:catalog.config.path` to `/catalog` under `app.extensions`. Keep the host’s Scaffolder, catalog backend, authentication and permission policies. **My widgets** mounts the original Home extension. **Advanced filters** opens the original Catalog page. To enable native CSV and JSON exports as in the demo, set `exportSettings.enabled: true` in the catalog extension config. Existing entity tabs, contributed cards and the YAML inspector stay available.
 
 `devexStarterPages` adds `/home` as an alias of `/` and a local generator at `/create`. Omit this module when Scaffolder or another plugin already owns those paths. The generator produces draft files only. It never submits a task.
 
 Register the [UI Kit backend](../ui-kit-backend/README.md) to display connected service panels. Annotate the catalog entity with `devex-kit.io/service-id` matching a configured service ID. The backend must also grant the current user access. The `payments-api` demo uses an explicit `devex-kit.io/demo` annotation for the sample chart.
+
+## Customize sign-in
+
+Add one sign-in module to the host's features. Pass a component that accepts Backstage's `SignInPageProps` and completes the normal authentication flow. Keep your existing identity providers and resolvers. The demo selects Guest explicitly in its dev app. The exported layout does not select a provider.
+
+```tsx
+import { createDevexSignInPage } from '@devex-kit/backstage-plugin-ui-kit';
+import { CompanySignIn } from './CompanySignIn';
+
+const login = createDevexSignInPage({
+  brand: 'Engineering',
+  logo: <img src="/logo.svg" alt="" width="32" height="32" />,
+  heading: 'Sign in to your workspace',
+  description: 'Use your company account.',
+  signIn: CompanySignIn,
+  help: <a href="https://example.org/access">First access guide</a>,
+  footer: 'Engineering support',
+  className: 'company-login',
+});
+```
+
+Register `login` once in `createApp({ features: [...] })`. Keep public help accessible before sign-in. Set `--login-paper`, `--login-ink` and `--login-accent` on `.dx-login.company-login` to override the default colors. The compact Guest stylesheet lives in the demo host only. If your existing provider renders an entire screen, pass its sign-in controls instead to avoid nesting two layouts.
+
+The integrated demo decorates Scaffolder, API Docs, Explore, Tech Radar and Settings with `portalFrame`. It registers the host plugins and preserves their sub-pages. `createDevexDemoPages()` adds the comparison, visualizer, draft and Home alias for local development only.
 
 ## Build another status view
 

@@ -18,10 +18,11 @@ test('CI/CD table renders, paginates and filters', async ({ page }) => {
 
   await page.getByText('api / build-and-test').hover();
   await expectNoSeriousA11yViolations(page);
-  await page.evaluate(() => {
-    document.body.setAttribute('data-theme-mode', 'dark');
-    document.documentElement.setAttribute('data-theme-mode', 'dark');
-  });
+  await page.getByRole('link', { name: 'Settings', exact: true }).click();
+  await page.getByRole('button', { name: 'Dark', exact: true }).click();
+  await page.getByRole('link', { name: 'Pipelines', exact: true }).click();
+  await expect(page.locator('body')).toHaveAttribute('data-theme-mode', 'dark');
+  await page.getByText('api / build-and-test').hover();
   await expectNoSeriousA11yViolations(page);
 
   await page.getByRole('searchbox').fill('infra');

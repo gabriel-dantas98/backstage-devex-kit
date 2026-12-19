@@ -1,0 +1,36 @@
+/* Only the single guest provider in the demo uses this compact layout. */
+.dx-demo-guest [data-backstage-core-page],
+.dx-demo-guest article,
+.dx-demo-guest ul,
+.dx-demo-guest li,
+.dx-demo-guest li > div,
+.dx-demo-guest li > div > div:last-child {
+  display: block;
+  height: auto;
+  width: 100%;
+  max-width: none;
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.dx-demo-guest [data-backstage-core-header],
+.dx-demo-guest li > div > :not(:last-child) {
+  display: none;
+}
+.dx-demo-guest button[type='button'] {
+  width: 100%;
+  height: 46px;
+  background: var(--login-accent);
+  color: var(--devex-accent-fg, white);
+  border: none;
+  border-radius: var(--devex-control-radius, 10px);
+  font: inherit;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.dx-demo-guest button[type='button']:hover {
+  background: color-mix(in srgb, var(--login-accent) 86%, black);
+}

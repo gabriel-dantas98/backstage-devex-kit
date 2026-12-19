@@ -9,9 +9,13 @@ import { PlatformIcon } from '@devex-kit/backstage-plugin-ui-kit-react';
 
 import './portal.css';
 
+export { createDevexSignInPage, type DevexSignInOptions } from './signIn';
+export { createDevexDemoPages } from './demo/routes';
 export { devexNavigation } from './navigation';
 
-// Keep the host plugins' route refs, extension IDs and API implementations.
+export { devexPageFactories, portalFrame, decoratePage } from './native';
+
+// Preserve the existing params-based API for hosts that replace page content.
 export const devexPages = {
   home: {
     path: '/',

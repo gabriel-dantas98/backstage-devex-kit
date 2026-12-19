@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { useApi, useAppNavigate } from '@backstage/frontend-plugin-api';
+import {
+  coreApis,
+  useApi,
+  useAppNavigate,
+} from '@backstage/frontend-plugin-api';
 import {
   DEFAULT_NAMESPACE,
   stringifyEntityRef,
@@ -239,7 +243,8 @@ function Components() {
   );
 }
 
-export function PortalHome() {
+export function PortalHome({ children }: { children?: React.ReactNode }) {
+  const flags = useApi(coreApis.featureFlags);
   const navigate = useAppNavigate();
   const [params] = useSearchParams();
   useEffect(() => ensureFont('inter'), []);
@@ -277,7 +282,9 @@ export function PortalHome() {
             Search
           </button>
         </form>
-        {params.get('reports') === '1' && <Reports />}
+        {(params.get('reports') === '1' || flags.isActive('devex-reports')) && (
+          <Reports />
+        )}
         <div className="home-grid">
           <Components />
           <div className="home-rail">
@@ -323,6 +330,12 @@ export function PortalHome() {
             </nav>
           </div>
         </div>
+        {children && (
+          <details className="dx-widget-area">
+            <summary>My widgets</summary>
+            {children}
+          </details>
+        )}
       </div>
     </div>
   );

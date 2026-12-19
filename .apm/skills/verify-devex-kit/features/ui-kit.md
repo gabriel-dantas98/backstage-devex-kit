@@ -4,7 +4,7 @@ The integrated portal starts on Developer home. Guests can find a service owner 
 
 ## Sub-features
 
-- `portal` covers home, catalog search, native entity details and the local service scaffold.
+- `portal` covers home, catalog search, native entity details, Scaffolder tasks and local YAML drafts.
 - `service` connects the payments service to logs, traces, code review, test results and deployment configuration.
 - `connected services` uses contracts from `plugins/ui-kit-common` to display read-only data authorized by `plugins/ui-kit-backend`.
 - `showcase` pairs interactive examples from `plugins/ui-kit-react` with their usage snippets.
@@ -26,9 +26,11 @@ Run `yarn dev` for a manual session. Open `http://localhost:3000/` and choose **
 
 Preconditions include installed Chromium, free ports 3000 and 7007, and the evidence directory from the skill.
 
-- **Run the integrated suite once.** Run `record ui env CI=true PLAYWRIGHT_HTML_OPEN=never PLAYWRIGHT_HTML_OUTPUT_DIR="$proof/ui-report" yarn playwright test --trace on --output "$proof/ui"`. Review `e2e-tests/portal.spec.ts`, `e2e-tests/connected.spec.ts` and `e2e-tests/showcase.spec.ts` alongside the theme and pipeline traces. Exercise changed examples manually if the suite does not cover them.
+- **Run the integrated suite once.** Run `record ui env CI=true PLAYWRIGHT_HTML_OPEN=never PLAYWRIGHT_HTML_OUTPUT_DIR="$proof/ui-report" yarn playwright test --trace on --output "$proof/ui"`. Review `e2e-tests/demo.spec.ts`, `e2e-tests/portal.spec.ts`, `e2e-tests/connected.spec.ts` and `e2e-tests/showcase.spec.ts` alongside the theme and pipeline traces. Exercise changed examples manually if the suite does not cover them.
 - **Navigate the portal.** At `/` and `/home`, check the **Developer home** heading. The theme editor appears at `/theme-customizer` only. Search for `payments-api`, check the query reaches `/catalog`, switch between list and grid, and open the component. Compare the entity header and overview with `dev/catalog/entities.yaml` for the owner, lifecycle and system. The development catalog should work without the local Kubernetes cluster.
-- **Create a draft.** Choose **Create component** on the home page. On `/create`, change the service name and verify the catalog and infrastructure YAML downloads contain the new name. Confirm no live infrastructure changes.
+- **Run a template.** Open **Create component**, choose the descriptor template and use `refunds-api` and `team-payments`. Check **Verified team**, then find the same ID in **Tasks** after reload. Open **Template Editor**.
+- **Check native pages.** Verify My Group against the Guest membership, API Definition, Explore tools and Settings tabs. Simulate a failed radar response and confirm no example data replaces the error.
+- **Create a draft.** From Create choose **Download YAML**. On `/draft`, change the service name and verify the catalog and infrastructure YAML downloads contain the new name. Confirm no live infrastructure changes.
 - **Test isolated failures.** The connected suite intercepts the UI Kit API. Verify the simulated Argo CD error clears on refresh while other data remains available. Follow the log into its trace and check that an inaccessible service URL shows an error without the demo. These checks use fixtures even if a live service is configured.
 - **Investigate latency.** On `/ui-kit/service`, choose **Inspect logs**, search for `504`, select the upstream timeout and choose **Open trace**. Check the timeout in trace `ea1d0c44`. Choose **Draft investigation** and confirm **Mensagem** contains `payments-api`, `production` and the trace ID. The bot URL must omit the trace ID.
 - **Review on mobile.** At 390 × 844, open `/ui-kit/service?view=changes` and choose **Files changed** then **Split**. Check **Review tests** shows checkout retries. In **YAML**, enter `replicas: 4`. Switch to **Delivery** then **Deployment YAML** and verify the edit survives.

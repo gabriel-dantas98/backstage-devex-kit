@@ -22,13 +22,13 @@ Applications compose plugin implementations. A plugin's dev app can depend on ad
 
 Use `ui-kit-react` for reusable blocks. Keep the page, Home widget registration and development app in `ui-kit`. Existing app imports from `ui-kit` continue to work. Other plugins depend directly on `ui-kit-react`. Theme persistence and bot runtime adapters belong in the consuming plugins.
 
-The [registry](../../registry.json) copies the same block sources. For the Home widget the registry places the summary implementation next to the extension, in place of the package's relative re-export. This keeps the copied files independent of DevEx Kit packages.
+The [registry](https://github.com/gabriel-dantas98/backstage-devex-kit/blob/main/registry.json) copies the same block sources. For the Home widget the registry places the summary implementation next to the extension, in place of the package's relative re-export. This keeps the copied files independent of DevEx Kit packages.
 
 ## 003 · Portal composition and service data
 
-The [integrated app](../../plugins/theme-customizer/dev/index.tsx) registers navigation, Home and Catalog overrides. The host owns the plugin instances. The UI Kit consumes Catalog React APIs and retains the entity route, tabs, inspection dialog and favorites. Hosts can keep their existing Scaffolder at `/create` by omitting the starter pages.
+The [integrated app](https://github.com/gabriel-dantas98/backstage-devex-kit/blob/main/plugins/theme-customizer/dev/index.tsx) registers navigation, Home and Catalog overrides. The host owns the plugin instances. The UI Kit consumes Catalog React APIs and retains the entity route, tabs, inspection dialog and favorites. Hosts can keep their existing Scaffolder at `/create` by omitting the starter pages.
 
-The [UI Kit backend](../../plugins/ui-kit-backend/README.md) authenticates users and restricts reads to configured resources. The frontend consumes typed responses defined in `ui-kit-common` via Backstage discovery and fetch APIs. A catalog annotation associates an entity with a configuration ID. The backend checks access independently for every request. Credentials and provider queries stay on the server.
+The [UI Kit backend](https://github.com/gabriel-dantas98/backstage-devex-kit/blob/main/plugins/ui-kit-backend/README.md) authenticates users and restricts reads to configured resources. The frontend consumes typed responses defined in `ui-kit-common` via Backstage discovery and fetch APIs. A catalog annotation associates an entity with a configuration ID. The backend checks access independently for every request. Credentials and provider queries stay on the server.
 
 ## 004 · Dependency resolutions
 
@@ -62,6 +62,6 @@ Keep the package ESLint config wired to `scripts/architecture/eslint.cjs`. Exten
 
 ## Agent verification
 
-The [verify-devex-kit skill](../../.apm/skills/verify-devex-kit/SKILL.md) pairs the automated checks with a review of the actual consumers and a [feature map](../../.apm/skills/verify-devex-kit/features/README.md). Start there before handing off a change. The map covers package ownership, agent instructions, registry delivery and both development apps.
+The [verify-devex-kit skill](https://github.com/gabriel-dantas98/backstage-devex-kit/blob/main/.apm/skills/verify-devex-kit/SKILL.md) pairs the automated checks with a review of the actual consumers and a [feature map](https://github.com/gabriel-dantas98/backstage-devex-kit/blob/main/.apm/skills/verify-devex-kit/features/README.md). Start there before handing off a change. The map covers package ownership, agent instructions, registry delivery and both development apps.
 
 Edit the source under `.apm/skills/verify-devex-kit`. APM deploys it to `.agents/skills` and `.claude/skills`. Cursor's project skill links to the same source. After installing and compiling, run `./scripts/architecture/verify-agents.sh` to verify the three entry points. The APM workflow runs this check on every pull request to main. Use pstack's `/maintain-verification-skill` when behavior or entry points change.

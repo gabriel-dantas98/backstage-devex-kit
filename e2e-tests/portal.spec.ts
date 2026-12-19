@@ -69,7 +69,7 @@ test('stars a service on home, finds it in Starred and opens component creation'
   await page
     .getByRole('link', { name: 'Create component', exact: true })
     .click();
-  await expect(page).toHaveURL(/\/create$/);
+  await expect(page).toHaveURL(/\/create\/templates/);
   await expect(
     page.getByRole('heading', { name: 'Create component', level: 1 }),
   ).toBeVisible();
@@ -154,4 +154,41 @@ test('shares catalog favorites with Home and filters them before pagination', as
   await page.getByRole('link', { name: 'Home', exact: true }).click();
   await page.getByRole('button', { name: 'Starred', exact: true }).click();
   await expect(star).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('preserves native Home widgets, Catalog filters and export controls', async ({
+  page,
+}) => {
+  await page.getByText('My widgets', { exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Add widget' })).toBeVisible();
+  await page.getByRole('link', { name: 'View catalog' }).click();
+  await page.getByRole('button', { name: 'Advanced filters' }).click();
+  await page.getByRole('button', { name: 'Export selection' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('button', { name: 'Confirm' })).toBeEnabled();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Back to catalog' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Software catalog', level: 1 }),
+  ).toBeVisible();
+});
+
+test('restores the exact catalog search after visiting native filters', async ({
+  page,
+}) => {
+  const query =
+    'q=payments-api&owner=team-payments&lifecycle=production&kind=Component&view=list';
+  await page.goto(`/catalog?${query}`);
+  await page.getByRole('button', { name: 'Advanced filters' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Payments', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('textbox', { name: 'Search', exact: true }),
+  ).toHaveValue('payments-api');
+  await expect(
+    page.getByRole('link', { name: 'payments-api', exact: true }).first(),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Back to catalog' }).click();
+  await expect.poll(() => new URL(page.url()).search.slice(1)).toBe(query);
 });

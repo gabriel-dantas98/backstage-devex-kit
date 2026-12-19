@@ -60,6 +60,8 @@ const paths = {
   link: 'M9 8l4-4a5 5 0 0 1 7 7l-4 4 M15 16l-4 4a5 5 0 0 1-7-7l4-4 M8 16l8-8',
   play: 'M6 3l15 9-15 9z',
   pause: 'M6 4h4v16H6z M14 4h4v16h-4z',
+  bell: 'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4',
+  columns: 'M3 4h18v16H3z M12 4v16',
   folder: 'M3 4h6l3 3h9q1 0 1 1v11q0 1-1 1H3q-1 0-1-1V5q0-1 1-1z',
 };
 export type PlatformIconName = keyof typeof paths;

@@ -21,7 +21,8 @@ it('gives icons a name only when explicitly labelled', () => {
   expect(screen.getAllByRole('img')).toHaveLength(1);
   expect(screen.getByLabelText('Source files')).toBeVisible();
   expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
-  expect(iconNames).toHaveLength(48);
+  expect(iconNames).toHaveLength(50);
+  expect(iconNames).toEqual(expect.arrayContaining(['bell', 'columns']));
 });
 it('filters icons by multiple words and copies the selected size as JSX', async () => {
   const user = userEvent.setup();
