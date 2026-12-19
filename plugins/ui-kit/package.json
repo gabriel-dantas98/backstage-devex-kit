@@ -33,6 +33,7 @@
     "postpack": "backstage-cli package postpack"
   },
   "dependencies": {
+    "@ag-ui/core": "1.0.5",
     "@backstage/catalog-model": "^1.10.3",
     "@backstage/frontend-plugin-api": "^1.0.0",
     "@backstage/plugin-app-react": "^0.3.0",
@@ -41,7 +42,8 @@
     "@backstage/ui": "^0.20.0",
     "@devex-kit/backstage-plugin-platform-bots-common": "workspace:^",
     "@devex-kit/backstage-plugin-ui-kit-common": "workspace:^",
-    "@devex-kit/backstage-plugin-ui-kit-react": "workspace:^"
+    "@devex-kit/backstage-plugin-ui-kit-react": "workspace:^",
+    "zod": "^4.6.7"
   },
   "peerDependencies": {
     "react": "^18.0.2",

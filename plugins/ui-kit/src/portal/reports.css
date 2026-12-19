@@ -1,0 +1,111 @@
+.home-reports {
+  margin-bottom: var(--portal-gap);
+}
+.report-body {
+  padding: 18px 22px;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.report-body p,
+.report-card h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.report-body p,
+.report-foot {
+  color: var(--hub-muted);
+  font-size: 14px;
+}
+.report-body form,
+.report-examples,
+.report-heading,
+.report-foot {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.report-body input,
+.report-examples button,
+.report-card {
+  border: 1px solid var(--hub-line);
+  background: var(--hub-paper);
+  color: inherit;
+  border-radius: 10px;
+}
+.report-body input {
+  min-width: 0;
+  flex: 1 1 235px;
+  padding: 12px;
+  font: inherit;
+}
+.report-examples button {
+  padding: 7px 11px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.report-examples button:hover {
+  border-color: var(--hub-accent);
+}
+.report-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 14px;
+}
+.report-grid:empty {
+  display: none;
+}
+.report-card {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.report-heading,
+.report-foot {
+  justify-content: space-between;
+}
+.report-heading h3 {
+  font-size: 16px;
+}
+.report-card ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 240px;
+  overflow: auto;
+}
+.report-card li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40% 3ch;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+  padding: 5px 0;
+  overflow-wrap: anywhere;
+}
+.report-card strong {
+  text-align: right;
+}
+.report-track,
+.report-track span {
+  display: block;
+  height: 8px;
+  border-radius: 6px;
+  background: var(--hub-tint);
+}
+.report-track span {
+  background: var(--hub-accent);
+}
+.report-foot {
+  margin-top: auto;
+  font-size: 13px;
+}
+.report-body .hub-link {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  padding: 6px 0;
+  justify-self: start;
+}

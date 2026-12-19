@@ -8,6 +8,12 @@ Start the dev app with `yarn dev` at the repository root, sign in as a guest and
 
 Dev app: `yarn start` at the repo root (frontend :3000; `yarn start-backend` provides guest auth on :7007).
 
+## Personal catalog reports (experiment)
+
+Run `yarn dev`, open [Developer home with reports](http://localhost:3000/?reports=1) and sign in. The regular home stays unchanged. Select a suggestion or enter `Serviços em produção por equipe`, then choose **Generate report** and **Pin to home**. Reopen the experimental URL to see saved reports. **Refresh** queries the catalog again. **Remove** deletes a saved definition.
+
+The in-browser agent accepts components or services, an optional production filter and a grouping by owner, type or lifecycle. It uses AG-UI run events and a validated state snapshot. It has no external model or arbitrary query execution. Counts cover the selected catalog facet visible to the current identity. StorageApi holds up to six definitions keyed by the Backstage user reference. The host determines synchronization across devices. Local guest sessions in one browser profile share a guest identity.
+
 ## Replace Backstage pages
 
 The [integrated app](../theme-customizer/dev/index.tsx) uses the new frontend system. Start with the host's Home and Catalog plugins and register the overridden versions once. This follows the [Backstage reference app](https://github.com/backstage/backstage/blob/master/packages/app/src/App.tsx) pattern for extension overrides.
