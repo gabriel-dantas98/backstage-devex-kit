@@ -1,22 +1,28 @@
 import { useEffect, useState } from 'react';
-import { coreApis, useApi, useRouteRef } from '@backstage/frontend-plugin-api';
+import {
+  coreApis,
+  useApi,
+  useApiHolder,
+  useRouteRef,
+} from '@backstage/frontend-plugin-api';
 import { catalogApiRef, entityRouteRef } from '@backstage/plugin-catalog-react';
 import { getCompoundEntityRef } from '@backstage/catalog-model';
 
 export function useMyGroups() {
   const identity = useApi(coreApis.identity);
-  const catalog = useApi(catalogApiRef);
+  const catalog = useApiHolder().get(catalogApiRef);
   const entity = useRouteRef(entityRouteRef);
   const [groups, setGroups] = useState<{ href: string; title: string }[]>([]);
   useEffect(() => {
     let active = true;
     async function resolve() {
+      if (!catalog || !entity) return;
       const { userEntityRef } = await identity.getBackstageIdentity();
       const { items } = await catalog.getEntities({
         filter: { kind: 'Group', 'relations.hasMember': userEntityRef },
         fields: ['kind', 'metadata'],
       });
-      if (active && entity)
+      if (active)
         setGroups(
           items
             .map(item => ({

@@ -23,7 +23,14 @@ fi
 
 if [[ "$PWD" == "$ROOT/plugins/platform-bots-backend" ]]; then
   if command -v mkdocs >/dev/null; then
-    bash "$ROOT/scripts/build-techdocs.sh"
+    if output=$(bash "$ROOT/scripts/build-techdocs.sh" 2>&1); then
+      printf '%s\n' "$output"
+    elif [[ "$output" == *'The "techdocs-core" plugin is not installed'* && -z "${CI:-}" ]]; then
+      echo 'Install mkdocs-techdocs-core to rebuild TechDocs. Serving existing documents.' >&2
+    else
+      printf '%s\n' "$output" >&2
+      exit 1
+    fi
   else
     echo "TechDocs requires mkdocs-techdocs-core. Serving only previously built documentation." >&2
   fi

@@ -1,6 +1,7 @@
 import {
   isValidElement,
   lazy,
+  useRef,
   Suspense,
   type ReactElement,
   type ReactNode,
@@ -41,6 +42,23 @@ export function decoratePage(render: (element: ReactElement) => ReactElement) {
 
 function CatalogView({ children }: { children: ReactNode }) {
   const [params, setParams] = useSearchParams();
+  const previous = useRef('');
+  function showAdvanced() {
+    previous.current = params.toString();
+    const kind = params.get('kind')?.toLowerCase();
+    const filters = new URLSearchParams({
+      view: 'filters',
+      'filters[user]': kind === 'starred' ? 'starred' : 'all',
+    });
+    if (kind && kind !== 'starred' && kind !== 'all')
+      filters.set('filters[kind]', kind);
+    const mapping = { q: 'text', owner: 'owners', lifecycle: 'lifecycles' };
+    for (const [source, target] of Object.entries(mapping)) {
+      const value = params.get(source);
+      if (value) filters.set(`filters[${target}]`, value);
+    }
+    setParams(filters);
+  }
   const native =
     params.get('view') === 'filters' ||
     Array.from(params.keys()).some(key => key.startsWith('filters['));
@@ -49,7 +67,7 @@ function CatalogView({ children }: { children: ReactNode }) {
       <div className="dx-mode">
         <button
           type="button"
-          onClick={() => setParams(native ? {} : { view: 'filters' })}
+          onClick={native ? () => setParams(previous.current) : showAdvanced}
         >
           <PlatformIcon name="layers" size={15} />
           {native ? 'Back to catalog' : 'Advanced filters'}
@@ -66,7 +84,7 @@ function CatalogView({ children }: { children: ReactNode }) {
   );
 }
 
-export const devexPages = {
+export const devexPageFactories = {
   home: decoratePage(content => (
     <Suspense fallback={null}>
       <Home>{content}</Home>

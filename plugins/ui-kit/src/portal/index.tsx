@@ -13,7 +13,23 @@ export { createDevexSignInPage, type DevexSignInOptions } from './signIn';
 export { createDevexDemoPages } from './demo/routes';
 export { devexNavigation } from './navigation';
 
-export { devexPages, portalFrame, decoratePage } from './native';
+export { devexPageFactories, portalFrame, decoratePage } from './native';
+
+// Preserve the existing params-based API for hosts that replace page content.
+export const devexPages = {
+  home: {
+    path: '/',
+    noHeader: true,
+    loader: () => import('./home').then(m => <m.PortalHome />),
+  },
+  catalog: {
+    noHeader: true,
+    loader: () => import('./catalog').then(m => <m.CatalogIndex />),
+  },
+  overview: {
+    loader: () => import('./entity').then(m => <m.CatalogOverview />),
+  },
+};
 
 export const devexEntityHeader = createFrontendModule({
   pluginId: 'catalog',

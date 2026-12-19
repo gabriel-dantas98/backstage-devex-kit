@@ -24,13 +24,15 @@ import homePlugin from '@backstage/plugin-home/alpha';
 import catalogPlugin from '@backstage/plugin-catalog/alpha';
 import uiKitPlugin, {
   devexNavigation,
-  devexPages,
+  devexPageFactories,
   devexEntityHeader,
 } from '@devex-kit/backstage-plugin-ui-kit';
 
 const home = homePlugin.withOverrides({
   extensions: [
-    homePlugin.getExtension('page:home').override({ factory: devexPages.home }),
+    homePlugin
+      .getExtension('page:home')
+      .override({ factory: devexPageFactories.home }),
   ],
 });
 const catalog = catalogPlugin.withOverrides({
@@ -40,10 +42,10 @@ const catalog = catalogPlugin.withOverrides({
       .override({ params: { noHeader: true } }),
     catalogPlugin
       .getExtension('page:catalog')
-      .override({ factory: devexPages.catalog }),
+      .override({ factory: devexPageFactories.catalog }),
     catalogPlugin
       .getExtension('entity-content:catalog/overview')
-      .override({ factory: devexPages.overview }),
+      .override({ factory: devexPageFactories.overview }),
   ],
 });
 

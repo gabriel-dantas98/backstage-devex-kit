@@ -172,3 +172,23 @@ test('preserves native Home widgets, Catalog filters and export controls', async
     page.getByRole('heading', { name: 'Software catalog', level: 1 }),
   ).toBeVisible();
 });
+
+test('restores the exact catalog search after visiting native filters', async ({
+  page,
+}) => {
+  const query =
+    'q=payments-api&owner=team-payments&lifecycle=production&kind=Component&view=list';
+  await page.goto(`/catalog?${query}`);
+  await page.getByRole('button', { name: 'Advanced filters' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Payments', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('textbox', { name: 'Search', exact: true }),
+  ).toHaveValue('payments-api');
+  await expect(
+    page.getByRole('link', { name: 'payments-api', exact: true }).first(),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Back to catalog' }).click();
+  await expect.poll(() => new URL(page.url()).search.slice(1)).toBe(query);
+});

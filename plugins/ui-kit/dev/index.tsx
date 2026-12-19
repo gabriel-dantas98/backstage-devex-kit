@@ -6,7 +6,7 @@ import authPlugin from '@backstage/plugin-auth';
 import catalogPlugin from '@backstage/plugin-catalog/alpha';
 import plugin, {
   devexNavigation,
-  devexPages,
+  devexPageFactories,
   devexEntityHeader,
   devexStarterPages,
 } from '../src';
@@ -16,7 +16,9 @@ import '@backstage/ui/css/styles.css';
 
 const home = homePlugin.withOverrides({
   extensions: [
-    homePlugin.getExtension('page:home').override({ factory: devexPages.home }),
+    homePlugin
+      .getExtension('page:home')
+      .override({ factory: devexPageFactories.home }),
   ],
 });
 const catalog = catalogPlugin.withOverrides({
@@ -26,10 +28,10 @@ const catalog = catalogPlugin.withOverrides({
       .override({ params: { noHeader: true } }),
     catalogPlugin
       .getExtension('page:catalog')
-      .override({ factory: devexPages.catalog }),
+      .override({ factory: devexPageFactories.catalog }),
     catalogPlugin
       .getExtension('entity-content:catalog/overview')
-      .override({ factory: devexPages.overview }),
+      .override({ factory: devexPageFactories.overview }),
   ],
 });
 
