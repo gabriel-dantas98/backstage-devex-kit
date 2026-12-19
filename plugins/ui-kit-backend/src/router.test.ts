@@ -271,6 +271,7 @@ describe('home report planning', () => {
     expect(url).toBe('https://openrouter.ai/api/v1/chat/completions');
     const body = JSON.parse(String(options?.body));
     expect(body.model).toBe('openrouter/free');
+    expect(body.reasoning).toEqual({ effort: 'none' });
     expect(body.messages[1]).toEqual({
       role: 'user',
       content: 'Serviços por equipe',
