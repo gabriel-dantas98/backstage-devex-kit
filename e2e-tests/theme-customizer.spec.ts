@@ -186,9 +186,29 @@ test.describe('theme customizer', () => {
         ),
       )
       .toBe('dark');
+    await expect(
+      page.getByRole('radio', { name: 'Dark', exact: true }),
+    ).toBeChecked();
     await expectAccessible(page);
     await page.goto('/ui-kit/pipelines');
     await expect(page.getByText('api / build-and-test')).toBeVisible();
     await shot(page, 'app-custom-theme-dark');
   });
+});
+
+test('theme editor fits the mobile viewport and expands the swatches', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openCustomizer(page);
+  await expect(page.getByTestId('theme-preview')).toContainText('payments-api');
+  await page.getByRole('button', { name: 'Show all colors' }).click();
+  await page.getByRole('button', { name: 'Accent #0b3a5b' }).click();
+  await expect(page.getByLabel('Accent custom color')).toHaveValue('#0b3a5b');
+  expect(
+    await page.evaluate(() => document.body.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+  await page.getByRole('button', { name: 'Show fewer colors' }).click();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expectAccessible(page);
 });
