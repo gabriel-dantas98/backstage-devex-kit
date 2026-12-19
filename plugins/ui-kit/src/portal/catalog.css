@@ -11,7 +11,7 @@
 .dx-cat .hub-tabs span {
   padding: 1px 6px;
   background: color-mix(in srgb, var(--hub-ink) 6%, var(--hub-paper));
-  border-radius: 6px;
+  border-radius: var(--devex-control-radius, 6px);
   font-size: 11px;
 }
 .dx-cat .hub-tabs button[aria-current] span {
@@ -48,7 +48,7 @@
   color: var(--hub-ink);
   background: var(--hub-paper);
   border: 1px solid var(--hub-line);
-  border-radius: 8px;
+  border-radius: var(--devex-control-radius, 8px);
   font: inherit;
   font-size: 13px;
   text-overflow: ellipsis;
@@ -95,7 +95,7 @@
   align-items: center;
   height: 100%;
   padding: 22px;
-  border-radius: 13px;
+  border-radius: var(--devex-panel-radius, 13px);
   border: 1px solid var(--hub-line);
   background: var(--hub-paper);
   color: var(--hub-ink);
@@ -135,7 +135,7 @@
   width: 38px;
   height: 38px;
   flex: none;
-  border-radius: 10px;
+  border-radius: var(--devex-panel-radius, 10px);
   background: var(--hub-soft);
   color: var(--hub-accent);
 }
@@ -173,7 +173,7 @@
   width: 36px;
   height: 36px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--devex-control-radius, 9px);
   background: transparent;
   color: var(--hub-muted);
   cursor: pointer;
@@ -253,7 +253,7 @@
   max-width: 100%;
   border: 1px solid var(--hub-line);
   padding: 2px 7px;
-  border-radius: 6px;
+  border-radius: var(--devex-control-radius, 6px);
   font-weight: 600;
   font-size: 11px;
   background: var(--hub-tint);
@@ -271,12 +271,12 @@
   color: var(--hub-muted);
   background: var(--hub-tint);
   border: 1px dashed var(--hub-line);
-  border-radius: 12px;
+  border-radius: var(--devex-panel-radius, 12px);
 }
 .dx-cat-list {
   grid-template-columns: minmax(0, 1fr);
   border: 1px solid var(--hub-line);
-  border-radius: 12px;
+  border-radius: var(--devex-panel-radius, 12px);
   gap: 0;
   background: var(--hub-paper);
 }
@@ -289,7 +289,7 @@
     15px;
   grid-template-rows: auto;
   border: none;
-  border-radius: 11px;
+  border-radius: var(--devex-panel-radius, 11px);
   padding: 18px 22px;
   box-shadow: none;
 }

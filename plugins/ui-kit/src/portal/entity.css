@@ -95,7 +95,7 @@
 .dx-entity-about,
 .dx-relations {
   border: 1px solid var(--hub-line);
-  border-radius: 14px;
+  border-radius: var(--devex-panel-radius, 14px);
   background: var(--hub-paper);
   padding: clamp(18px, 2cqw, 26px);
 }
@@ -114,7 +114,7 @@
   color: var(--hub-accent);
   padding: 3px 9px;
   background: var(--hub-soft);
-  border-radius: 6px;
+  border-radius: var(--devex-control-radius, 6px);
   font-weight: 550;
 }
 .dx-entity-content h2 {

@@ -6,7 +6,7 @@
   font-size: 14px;
   line-height: 1.45;
   font-variant-numeric: tabular-nums;
-  --dxp-accent: #5143c5;
+  --dxp-accent: var(--devex-accent, #5143c5);
   --dxp-muted: color-mix(
     in srgb,
     var(--bui-fg-primary) 76%,
@@ -19,7 +19,7 @@
   );
 }
 [data-theme-mode='dark'] :is(.dxp-root, .dxp-service, .dxp-elements) {
-  --dxp-accent: #bbb4ff;
+  --dxp-accent: var(--devex-accent, #bbb4ff);
 }
 .dxp-trigger {
   display: inline-flex;

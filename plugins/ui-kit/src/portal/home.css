@@ -8,7 +8,7 @@
   margin: 24px 0 var(--portal-gap);
   padding: 9px 10px 9px 20px;
   box-shadow: 0 2px 5px #14122606;
-  border-radius: 12px;
+  border-radius: var(--devex-panel-radius, 12px);
   background: var(--hub-paper);
   gap: 12px;
 }
@@ -29,7 +29,7 @@
 .home-panel {
   min-width: 0;
   border: 1px solid var(--hub-line);
-  border-radius: 14px;
+  border-radius: var(--devex-panel-radius, 14px);
   background: var(--hub-paper);
   box-shadow: 0 2px 4px #14122604;
 }
@@ -135,7 +135,7 @@
   place-items: center;
   width: 38px;
   height: 38px;
-  border-radius: 9px;
+  border-radius: var(--devex-control-radius, 9px);
   background: var(--hub-soft);
   color: var(--hub-accent);
 }
@@ -152,7 +152,7 @@
   font-weight: 600;
   border: 1px solid var(--hub-line);
   padding: 2px 7px;
-  border-radius: 6px;
+  border-radius: var(--devex-control-radius, 6px);
   line-height: 1.55;
   background: var(--hub-tint);
   color: var(--hub-muted);
@@ -181,7 +181,7 @@
   color: var(--hub-muted);
   background: none;
   cursor: pointer;
-  border-radius: 8px;
+  border-radius: var(--devex-control-radius, 8px);
 }
 .home-star:hover,
 .home-settings:hover {

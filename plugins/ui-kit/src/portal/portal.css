@@ -1,11 +1,17 @@
 /* Page rhythm is shared by the opt-in routes, independent of the demo blocks. */
 .hub-shell.dx-portal-page {
-  --hub-ink: color-mix(in srgb, var(--bui-fg-primary) 85%, #8493ba);
+  --hub-ink: var(
+    --devex-text,
+    color-mix(in srgb, var(--bui-fg-primary) 85%, #8493ba)
+  );
   --hub-muted: color-mix(in srgb, var(--hub-ink) 72%, var(--hub-paper));
   --hub-line: color-mix(in srgb, var(--hub-ink) 12%, var(--hub-paper));
-  --portal-gap: clamp(20px, 2.6cqw, 36px);
+  --portal-gap: var(--devex-page-gap, clamp(20px, 2.6cqw, 36px));
   --portal-inset: clamp(16px, 4.2cqw, 64px);
-  background: color-mix(in srgb, var(--hub-paper) 95%, #596eaa);
+  background: var(
+    --devex-canvas,
+    color-mix(in srgb, var(--hub-paper) 95%, #596eaa)
+  );
 }
 .dx-portal-page > .hub-body {
   padding: clamp(28px, 4cqw, 60px) var(--portal-inset) 72px;

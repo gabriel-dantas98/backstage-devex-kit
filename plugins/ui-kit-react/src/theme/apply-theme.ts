@@ -86,6 +86,12 @@ const paletteDeclarations = (palette: Palette): string => {
     `--bui-fg-secondary: ${secondary};`,
     `--bui-border-1: ${border};`,
     `--bui-ring: ${palette.accent};`,
+    // Opt-in aliases let standalone blocks keep their original visual defaults.
+    `--devex-accent: var(--bui-accent-bg);`,
+    `--devex-accent-fg: var(--bui-accent-fg);`,
+    `--devex-accent-hover: var(--bui-accent-bg-hover);`,
+    `--devex-canvas: var(--bui-bg-app);`,
+    `--devex-text: var(--bui-fg-primary);`,
     `--devex-sidebar-bg: ${palette.sidebar};`,
     `--devex-sidebar-fg: ${palette.sidebarText};`,
   ];
@@ -105,6 +111,11 @@ const sharedDeclarations = (theme: ThemePreferences): string => {
     `--bui-font-regular: ${fontById(theme.fontId).stack};`,
     `--bui-font-monospace: ${MONO_STACK};`,
     `--bui-space: ${DENSITY[theme.density]};`,
+    `--devex-font: var(--bui-font-regular);`,
+    `--devex-body-size: var(--bui-font-size-3);`,
+    `--devex-control-radius: var(--bui-radius-3);`,
+    `--devex-panel-radius: var(--bui-radius-4);`,
+    `--devex-page-gap: calc(7 * var(--bui-space));`,
     ...sizes,
     ...radii,
   ].join('\n  ');
