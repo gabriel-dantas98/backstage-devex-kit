@@ -10,5 +10,11 @@ export const kagentClusterLabel = (status: KagentClusterStatus): string => {
       : 'kagent inalcançável';
   }
   const ready = status.pods.filter(pod => pod.ready).length;
-  return `kagent no cluster ${status.clusterName}: ${status.agents.length} agents, ${status.harnesses.length} harnesses, ${ready}/${status.pods.length} pods prontos`;
+  const agents = status.agents.length;
+  const harnesses = status.harnesses.length;
+  return `Cluster ${status.clusterName} · ${agents} ${
+    agents === 1 ? 'agente' : 'agentes'
+  } · ${harnesses} ${harnesses === 1 ? 'harness' : 'harnesses'} · ${ready}/${
+    status.pods.length
+  } pods prontos`;
 };

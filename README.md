@@ -134,6 +134,8 @@ yarn start-backend   # loads app-config.cluster.yaml
 yarn start:bots      # /platform-bots shows the kagent status line
 ```
 
+[Platform Bots](plugins/platform-bots-backend/README.md) lists only discovered Agents when cluster settings are present. Configure an AG-UI gateway to enable chat with metrics, function calls and chart artifacts. Discovery alone is read-only.
+
 The Kubernetes plugin uses cluster `dev` (the same name as `PlatformBot.placement.cluster`) with a read-only service account. Catalog entity `component:default/kagent` is the kagent namespace. `GET /api/platform-bots/kagent` lists Agents and Harnesses in `kagent` and `platform-bots`. Port-forwards: controller [http://127.0.0.1:8083](http://127.0.0.1:8083), UI [http://127.0.0.1:8082](http://127.0.0.1:8082).
 
 `yarn verify` does not start the cluster. `.github/workflows/dev-cluster.yml` is a separate smoke test (`workflow_dispatch`, and pull requests that change the cluster files).

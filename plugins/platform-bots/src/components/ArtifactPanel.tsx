@@ -4,6 +4,7 @@ import type {
   ChatArtifact,
 } from '@devex-kit/backstage-plugin-platform-bots-common';
 import {
+  Chart,
   MarkdownView,
   MediaView,
 } from '@devex-kit/backstage-plugin-ui-kit-react';
@@ -20,6 +21,21 @@ const ArtifactBody = ({
 }) => {
   const kind: ArtifactKind = artifact.kind;
   switch (kind) {
+    case 'chart': {
+      const chart = artifact.chart;
+      if (!chart) return <p>Gráfico indisponível.</p>;
+      return (
+        <Chart
+          kind={chart.kind}
+          summary={chart.summary}
+          series={[{ key: 'value', label: artifact.title }]}
+          points={chart.rows.map(({ label, value }) => ({
+            label,
+            values: { value },
+          }))}
+        />
+      );
+    }
     case 'markdown':
       return <MarkdownView markdown={artifact.body} />;
     case 'code':

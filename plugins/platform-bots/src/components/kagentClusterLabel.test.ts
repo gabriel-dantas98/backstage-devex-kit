@@ -28,6 +28,6 @@ describe('kagentClusterLabel', () => {
           { namespace: 'kagent', name: 'kagent-default', kind: 'Harness' },
         ],
       }),
-    ).toBe('kagent no cluster dev: 0 agents, 1 harnesses, 1/2 pods prontos');
+    ).toBe('Cluster dev · 0 agentes · 1 harness · 1/2 pods prontos');
   });
 });

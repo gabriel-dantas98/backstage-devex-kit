@@ -40,13 +40,18 @@ const mergeMessages = (base: ChatMessage[], extra: ChatMessage[]) => {
 
 export const BotsWorkspace = ({
   client,
-  kagent,
+  kagent: initialCluster,
+  showMetrics,
+  onMetricsChange,
   initialDraft,
 }: {
   client: PlatformBotsApi;
   kagent?: KagentClusterStatus;
+  showMetrics?: boolean;
+  onMetricsChange?: (next: boolean) => void;
   initialDraft?: BotDraft;
 }) => {
+  const [kagent, setCluster] = useState(initialCluster);
   const [showBots, setShowBots] = useState(false);
   const [draft, setDraft] = useState(initialDraft);
 
@@ -79,8 +84,23 @@ export const BotsWorkspace = ({
   const pendingByBot = useRef(new Set<string>());
   const streamTimer = useRef<number>();
 
+  const loadThread = useCallback(
+    async (bot: PlatformBot) => {
+      // Cluster conversations live in this workspace. Reads would rediscover the
+      // same inventory without retrieving any history or changing unread state.
+      if (bot.runtime)
+        return [{ items: threads.current.get(bot.id) ?? [] }, bot] as const;
+      return Promise.all([
+        client.listMessages(bot.id),
+        client.markRead(bot.id),
+      ]);
+    },
+    [client],
+  );
+
   const openBot = useCallback(
-    async (botId: string) => {
+    async (selectedBot: PlatformBot) => {
+      const botId = selectedBot.id;
       const current = ++ticket.current;
       setSelectedId(botId);
       setPanel({ type: 'none' });
@@ -91,10 +111,7 @@ export const BotsWorkspace = ({
       setMemoryQuery('');
       setThreadLoading(true);
       try {
-        const [thread, read] = await Promise.all([
-          client.listMessages(botId),
-          client.markRead(botId),
-        ]);
+        const [thread, read] = await loadThread(selectedBot);
         if (current !== ticket.current) return;
         const merged = mergeMessages(
           thread.items,
@@ -111,7 +128,7 @@ export const BotsWorkspace = ({
         if (current === ticket.current) setThreadLoading(false);
       }
     },
-    [client],
+    [loadThread],
   );
 
   useEffect(() => {
@@ -135,6 +152,7 @@ export const BotsWorkspace = ({
       try {
         const workspace = await client.listWorkspace();
         if (cancelled) return;
+        setCluster(workspace.cluster ?? initialCluster);
         setBots(workspace.items);
         setGroups(workspace.groups);
         const target = workspace.items.find(
@@ -149,10 +167,7 @@ export const BotsWorkspace = ({
           setLoading(false);
           return;
         }
-        const [thread, read] = await Promise.all([
-          client.listMessages(first.id),
-          client.markRead(first.id),
-        ]);
+        const [thread, read] = await loadThread(first);
         if (cancelled) return;
         setSelectedId(first.id);
         threads.current.set(first.id, thread.items);
@@ -169,10 +184,11 @@ export const BotsWorkspace = ({
     return () => {
       cancelled = true;
     };
-  }, [client, reloadKey, initialDraft]);
+  }, [client, reloadKey, initialDraft, initialCluster, loadThread]);
 
   useEffect(() => {
-    if (panel.type !== 'info' || !selectedId) return undefined;
+    if (panel.type !== 'info' || !selectedId || kagent?.configured)
+      return undefined;
     let cancelled = false;
     setInfoLoading(true);
     (async () => {
@@ -196,7 +212,7 @@ export const BotsWorkspace = ({
     return () => {
       cancelled = true;
     };
-  }, [client, memoryQuery, panel.type, selectedId]);
+  }, [client, memoryQuery, panel.type, selectedId, kagent?.configured]);
 
   useEffect(
     () => () => {
@@ -241,6 +257,7 @@ export const BotsWorkspace = ({
       ]);
       showIfCurrent(botId, merged);
       if (selectedIdRef.current !== botId) return;
+      if (sent.botMessage.metrics) return;
       setStreamingId(sent.botMessage.id);
       if (streamTimer.current !== undefined) {
         window.clearTimeout(streamTimer.current);
@@ -325,7 +342,7 @@ export const BotsWorkspace = ({
       setGroups(workspace.groups);
       setCreateOpen(false);
       setShowBots(false);
-      await openBot(bot.id);
+      await openBot(bot);
     } catch (err) {
       setCreateError(messageOf(err));
     } finally {
@@ -401,8 +418,22 @@ export const BotsWorkspace = ({
     );
   }
 
+  if (kagent?.configured && !selected)
+    return (
+      <main className="pb-root pb-center">
+        <Text as="h1" variant="title-small" weight="bold">
+          Nenhum agente no cluster
+        </Text>
+        <Text as="p" variant="body-medium">
+          O cluster {kagent.clusterName} não tem agentes em kagent ou
+          platform-bots.
+        </Text>
+        {notice && <p role="alert">{notice}</p>}
+        <Button onPress={() => setReloadKey(key => key + 1)}>Atualizar</Button>
+      </main>
+    );
   return (
-    <main className="pb-root">
+    <main className="pb-root" data-cluster={kagent?.configured}>
       {kagent ? (
         <div className="pb-kagent" data-testid="kagent-cluster">
           <Text as="p" variant="body-small" color="secondary">
@@ -436,8 +467,10 @@ export const BotsWorkspace = ({
           avatarState={avatarState}
           onSelect={botId => {
             setShowBots(false);
-            void openBot(botId);
+            const bot = bots.find(item => item.id === botId);
+            if (bot) void openBot(bot);
           }}
+          cluster={kagent?.configured ? kagent.clusterName : undefined}
           onCreate={() => {
             setCreateError(undefined);
             setCreateOpen(true);
@@ -446,6 +479,8 @@ export const BotsWorkspace = ({
         {selected ? (
           <ChatThread
             key={selected.id}
+            showMetrics={showMetrics}
+            onMetricsChange={onMetricsChange}
             initialText={draft?.botId === selected.id ? draft.text : undefined}
             onDraftChange={text =>
               setDraft(current =>

@@ -20,11 +20,12 @@ import {
   type K8sGet,
 } from './kagentCluster';
 import type { BotsProvider } from './provider';
+import { clusterProvider } from './clusterProvider';
 import { PlatformBotsStore } from './store';
 
 export interface RouterOptions {
   logger: LoggerService;
-  /** Runtime. Defaults to the in-memory mock. Swap for a KagentProvider later. */
+  /** Explicit host runtime for custom integrations. */
   provider?: BotsProvider;
   /** @deprecated Pass `provider`. Still accepted so callers keep working. */
   store?: BotsProvider;
@@ -32,6 +33,7 @@ export interface RouterOptions {
   config?: ConfigSlice;
   /** Kubernetes GET. Tests inject this. Default uses the dev cluster token. */
   k8sGet?: K8sGet;
+  agentFetch?: typeof fetch;
 }
 
 const asRecord = (value: unknown): Record<string, unknown> => {
@@ -104,12 +106,35 @@ const settle =
     handle(req, res).catch(next);
   };
 
-/** Dev routes. The provider is the mock store until a KagentProvider exists. */
 export async function createRouter(
   options: RouterOptions,
 ): Promise<express.Router> {
   const { logger } = options;
-  const store = options.provider ?? options.store ?? new PlatformBotsStore();
+  const config = options.config;
+  const gateway = config?.getOptionalString('platformBots.agUi.baseUrl');
+  const configured = Boolean(
+    config?.has('kubernetes.clusterLocatorMethods') ||
+      config?.has('platformBots.clusterName') ||
+      gateway,
+  );
+  async function discover() {
+    const cluster = config ? readDevCluster(config) : undefined;
+    if (!cluster)
+      return configured
+        ? {
+            ...unconfiguredKagentStatus(),
+            configured: true,
+            error: 'Configuração de cluster incompleta',
+          }
+        : unconfiguredKagentStatus();
+    return loadKagentStatus(cluster, options.k8sGet ?? createK8sGet(cluster));
+  }
+  const store =
+    options.provider ??
+    options.store ??
+    (configured
+      ? clusterProvider(discover, gateway, options.agentFetch)
+      : new PlatformBotsStore());
   const router = express.Router();
   router.use(express.json());
 
@@ -127,15 +152,7 @@ export async function createRouter(
   router.get(
     '/kagent',
     settle(async (_req, res) => {
-      const cluster = options.config
-        ? readDevCluster(options.config)
-        : undefined;
-      if (!cluster) {
-        res.json(unconfiguredKagentStatus());
-        return;
-      }
-      const get = options.k8sGet ?? createK8sGet(cluster);
-      res.json(await loadKagentStatus(cluster, get));
+      res.json(await discover());
     }),
   );
 

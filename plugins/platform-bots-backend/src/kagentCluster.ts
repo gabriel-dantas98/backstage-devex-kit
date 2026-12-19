@@ -1,3 +1,4 @@
+import { isIP } from 'node:net';
 import https from 'node:https';
 import type { KagentClusterStatus } from '@devex-kit/backstage-plugin-platform-bots-common';
 
@@ -42,6 +43,8 @@ export const unconfiguredKagentStatus = (): KagentClusterStatus => ({
  */
 export const readDevCluster = (config: ConfigSlice): DevCluster | undefined => {
   if (!config.has('kubernetes.clusterLocatorMethods')) return undefined;
+  const selected =
+    config.getOptionalString('platformBots.clusterName') ?? DEV_CLUSTER_NAME;
   const methods = config.getConfigArray('kubernetes.clusterLocatorMethods');
   for (const method of methods) {
     if (method.getString('type') !== 'config' || !method.has('clusters')) {
@@ -49,14 +52,14 @@ export const readDevCluster = (config: ConfigSlice): DevCluster | undefined => {
     }
     const clusters = method.getConfigArray('clusters');
     const match = clusters.find(
-      cluster => cluster.getString('name') === DEV_CLUSTER_NAME,
+      cluster => cluster.getString('name') === selected,
     );
     if (!match) continue;
     const token = match.getOptionalString('serviceAccountToken');
     const url = match.getString('url');
     if (!token || !url) return undefined;
     return {
-      name: DEV_CLUSTER_NAME,
+      name: selected,
       url,
       token,
       caData: match.getOptionalString('caData'),
@@ -117,10 +120,20 @@ const parseNamed = (
   kind: 'Agent' | 'Harness',
 ): KagentClusterStatus['agents'] => {
   const items = parseJson(body)?.items;
-  if (!Array.isArray(items)) return [];
+  if (!Array.isArray(items)) throw new Error('Lista de recursos inválida.');
   return items.flatMap(item => {
-    const name = asRecord(asRecord(item)?.metadata)?.name;
-    if (typeof name !== 'string') return [];
+    const metadata = asRecord(asRecord(item)?.metadata);
+    if (
+      metadata?.deletionTimestamp ||
+      (metadata?.namespace && metadata.namespace !== namespace)
+    )
+      return [];
+    const name = metadata?.name;
+    if (
+      typeof name !== 'string' ||
+      !/^([a-z0-9][-a-z0-9]*)(\.[a-z0-9][-a-z0-9]*)*$/.test(name)
+    )
+      return [];
     return [{ namespace, name, kind }];
   });
 };
@@ -174,6 +187,7 @@ export const loadKagentStatus = async (
       };
     }
 
+    let hasAgentCollection = false;
     const agents: KagentClusterStatus['agents'] = [];
     const harnesses: KagentClusterStatus['harnesses'] = [];
     for (const namespace of NAMESPACES) {
@@ -181,6 +195,7 @@ export const loadKagentStatus = async (
         `/apis/api.kagent.dev/${version}/namespaces/${namespace}/agents`,
       );
       if (agentRes.status === 200) {
+        hasAgentCollection = true;
         agents.push(...parseNamed(agentRes.body, namespace, 'Agent'));
       } else if (agentRes.status !== 404) {
         return {
@@ -207,6 +222,14 @@ export const loadKagentStatus = async (
       }
     }
 
+    if (!hasAgentCollection) {
+      return {
+        ...empty,
+        pods,
+        harnesses,
+        error: 'agents: HTTP 404 in all namespaces',
+      };
+    }
     return {
       configured: true,
       reachable: true,
@@ -240,7 +263,7 @@ export const createK8sGet = (cluster: DevCluster): K8sGet => {
             Accept: 'application/json',
           },
           ca,
-          servername: url.hostname,
+          servername: isIP(url.hostname) ? undefined : url.hostname,
           timeout: 10_000,
         },
         res => {
