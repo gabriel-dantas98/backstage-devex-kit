@@ -41,5 +41,8 @@
     "type": "git",
     "url": "git+https://github.com/gabriel-dantas98/backstage-devex-kit.git",
     "directory": "plugins/ui-kit-common"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   }
 }

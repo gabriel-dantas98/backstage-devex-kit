@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useApi, useAppNavigate } from '@backstage/frontend-plugin-api';
 import {
   DEFAULT_NAMESPACE,
@@ -19,6 +19,7 @@ import {
 import '../blocks/showcase/workspace.css';
 import { Star } from './star';
 import './home.css';
+import { Reports } from './reports';
 
 const tools = [
   [
@@ -240,6 +241,7 @@ function Components() {
 
 export function PortalHome() {
   const navigate = useAppNavigate();
+  const [params] = useSearchParams();
   useEffect(() => ensureFont('inter'), []);
   return (
     <div className="hub-shell dx-portal-page">
@@ -275,6 +277,7 @@ export function PortalHome() {
             Search
           </button>
         </form>
+        {params.get('reports') === '1' && <Reports />}
         <div className="home-grid">
           <Components />
           <div className="home-rail">

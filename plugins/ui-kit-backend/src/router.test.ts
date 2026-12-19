@@ -228,3 +228,71 @@ describe('developer hub router', () => {
     expect(urls[1].searchParams.get('query')).toBe(selector);
   });
 });
+
+describe('home report planning', () => {
+  const app = appFor(
+    new ConfigReader({
+      homeReports: { openRouterApiKey: 'test-key', allowedUsers: [user] },
+    }),
+  );
+  const send = (prompt: string, as = user) =>
+    request(app)
+      .post('/reports/plan')
+      .set('Authorization', mockCredentials.user.header(as))
+      .send({ prompt });
+  afterEach(() => jest.restoreAllMocks());
+
+  it('requires explicit access before sending anything upstream', async () => {
+    const upstream = jest
+      .spyOn(globalThis, 'fetch')
+      .mockRejectedValue(new Error('not expected'));
+    await request(app)
+      .get('/reports/status')
+      .set('Authorization', mockCredentials.user.header(user))
+      .expect(200, { enabled: true });
+    await send('reports', 'user:default/another').expect(403);
+    await send(' ').expect(400);
+    await send('x'.repeat(601)).expect(400);
+    expect(upstream).not.toHaveBeenCalled();
+  });
+  it('sends a prompt to the free router and accepts a bounded plan', async () => {
+    const plan = {
+      reports: [
+        { view: 'table', group: 'owner', services: true, production: false },
+      ],
+    };
+    const upstream = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+      Response.json({
+        choices: [{ message: { content: JSON.stringify(plan) } }],
+      }),
+    );
+    await send('Serviços por equipe').expect(200, plan);
+    const [url, options] = upstream.mock.calls[0];
+    expect(url).toBe('https://openrouter.ai/api/v1/chat/completions');
+    const body = JSON.parse(String(options?.body));
+    expect(body.model).toBe('openrouter/free');
+    expect(body.reasoning).toEqual({ effort: 'none' });
+    expect(body.messages[1]).toEqual({
+      role: 'user',
+      content: 'Serviços por equipe',
+    });
+    expect(body.response_format.json_schema.strict).toBe(true);
+    expect(options?.body).not.toContain(user);
+    expect(options?.body).not.toContain('test-key');
+  });
+  it('rejects executable content and signals a provider limit', async () => {
+    jest
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        Response.json({
+          choices: [
+            { message: { content: '{"reports":[],"html":"untrusted"}' } },
+          ],
+        }),
+      )
+      .mockResolvedValueOnce(new Response(null, { status: 429 }));
+    const invalid = await send('test').expect(502);
+    expect(invalid.text).not.toContain('untrusted');
+    await send('test').expect(429);
+  });
+});

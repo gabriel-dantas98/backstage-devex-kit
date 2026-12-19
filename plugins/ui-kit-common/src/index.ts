@@ -78,3 +78,10 @@ export interface ConnectedService {
   environment: string;
   sources: Source[];
 }
+
+export {
+  catalogReport,
+  reportPlan,
+  reportPlanSchema,
+  type CatalogReport,
+} from './reportPlan';
