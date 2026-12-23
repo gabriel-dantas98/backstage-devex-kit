@@ -13,10 +13,11 @@ import {
   useRouteRef,
 } from '@backstage/frontend-plugin-api';
 import type { BotDraft } from '@devex-kit/backstage-plugin-platform-bots-common';
+import { pipelinesApi } from './extensions/pipelinesApi';
 import { pipelinesWidget } from './extensions/pipelinesWidget';
 import {
   CicdTable,
-  mockPipelineRuns,
+  usePipelineRuns,
   type PipelineRun,
 } from '@devex-kit/backstage-plugin-ui-kit-react';
 
@@ -75,6 +76,7 @@ const showcasePage = PageBlueprint.make({
 const PipelinesPage = () => {
   const route = useRouteRef(bots);
   const navigate = useAppNavigate();
+  const { runs, demo, state, retry } = usePipelineRuns();
   const investigate = (run: PipelineRun) => {
     if (!route) return;
     const botDraft: BotDraft = {
@@ -99,8 +101,10 @@ const PipelinesPage = () => {
       }}
     >
       <CicdTable
-        runs={mockPipelineRuns}
-        demo
+        runs={runs}
+        demo={demo}
+        state={state}
+        onRetry={retry}
         onInvestigate={route ? investigate : undefined}
       />
     </div>
@@ -156,6 +160,7 @@ export const uiKitPlugin = createFrontendPlugin({
   routes: { root, service, showcase },
   externalRoutes: { bots },
   extensions: [
+    pipelinesApi,
     servicePage,
     showcasePage,
     pipelinesPage,

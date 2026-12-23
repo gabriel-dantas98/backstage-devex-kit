@@ -4,6 +4,12 @@ export type {
   PipelineRun,
   PipelineStatus,
 } from './blocks/cicd-table/cicd-table';
+export { pipelinesApiRef, usePipelineRuns } from './api/pipelines';
+export type {
+  PipelineRunsResult,
+  PipelineRunsState,
+  PipelinesApi,
+} from './api/pipelines';
 export { mockPipelineRuns } from './blocks/cicd-table/mock-pipelines';
 export { PipelinesSummary } from './blocks/pipelines-widget/pipelines-widget';
 export type { PipelinesSummaryProps } from './blocks/pipelines-widget/pipelines-widget';

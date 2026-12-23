@@ -12,9 +12,9 @@ import {
 } from '@backstage/plugin-catalog-react';
 import {
   ensureFont,
-  mockPipelineRuns,
   PipelinesSummary,
   PlatformIcon,
+  usePipelineRuns,
   type PlatformIconName,
 } from '@devex-kit/backstage-plugin-ui-kit-react';
 import '../blocks/showcase/workspace.css';
@@ -243,6 +243,7 @@ function Components() {
 export function PortalHome() {
   const navigate = useAppNavigate();
   const [params] = useSearchParams();
+  const pipelines = usePipelineRuns();
   useEffect(() => ensureFont('inter'), []);
   return (
     <div className="hub-shell dx-portal-page">
@@ -285,10 +286,20 @@ export function PortalHome() {
             <section className="home-panel">
               <div className="home-title">
                 <h2>Pipeline activity</h2>
-                <span className="home-stage">Demo data</span>
+                {pipelines.demo && (
+                  <span className="home-stage">Demo data</span>
+                )}
               </div>
               <div className="home-runs">
-                <PipelinesSummary runs={mockPipelineRuns} limit={3} />
+                {pipelines.state === 'loading' && (
+                  <p role="status">Loading pipeline runs…</p>
+                )}
+                {pipelines.state === 'error' && (
+                  <p role="alert">Could not load pipeline runs.</p>
+                )}
+                {pipelines.state === 'ready' && (
+                  <PipelinesSummary runs={pipelines.runs} limit={3} />
+                )}
               </div>
               <footer>
                 <Link to="/ui-kit/pipelines" className="hub-link">
