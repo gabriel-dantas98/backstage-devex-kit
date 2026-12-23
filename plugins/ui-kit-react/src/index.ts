@@ -4,7 +4,9 @@ export type {
   PipelineRun,
   PipelineStatus,
 } from './blocks/cicd-table/cicd-table';
+export { mockPipelineRuns } from './blocks/cicd-table/mock-pipelines';
 export { PipelinesSummary } from './blocks/pipelines-widget/pipelines-widget';
+export type { PipelinesSummaryProps } from './blocks/pipelines-widget/pipelines-widget';
 export {
   createStatusEngine,
   type StatusDefinition,

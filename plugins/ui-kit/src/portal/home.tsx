@@ -12,6 +12,7 @@ import {
 } from '@backstage/plugin-catalog-react';
 import {
   ensureFont,
+  mockPipelineRuns,
   PipelinesSummary,
   PlatformIcon,
   type PlatformIconName,
@@ -287,7 +288,7 @@ export function PortalHome() {
                 <span className="home-stage">Demo data</span>
               </div>
               <div className="home-runs">
-                <PipelinesSummary limit={3} />
+                <PipelinesSummary runs={mockPipelineRuns} limit={3} />
               </div>
               <footer>
                 <Link to="/ui-kit/pipelines" className="hub-link">

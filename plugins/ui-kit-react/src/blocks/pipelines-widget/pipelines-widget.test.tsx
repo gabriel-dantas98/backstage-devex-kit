@@ -4,7 +4,7 @@ import { mockPipelineRuns } from '../cicd-table/mock-pipelines';
 
 describe('PipelinesSummary', () => {
   it('shows failed count and limited rows', () => {
-    render(<PipelinesSummary limit={2} />);
+    render(<PipelinesSummary runs={mockPipelineRuns} limit={2} />);
     expect(screen.getByText('1 failed')).toBeInTheDocument();
     expect(screen.getByText(mockPipelineRuns[0].pipeline)).toBeInTheDocument();
     expect(

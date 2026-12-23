@@ -1,0 +1,35 @@
+.dx-runs {
+  display: grid;
+  gap: 8px;
+  color: var(--devex-text);
+  font-size: 0.875rem;
+}
+.dx-runs p {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--devex-text-muted);
+}
+.dx-runs p[data-health='danger'] {
+  color: var(--devex-danger);
+}
+.dx-runs p[data-health='success'] {
+  color: var(--devex-success);
+}
+.dx-runs ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dx-runs li,
+.dx-runs li > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.dx-runs small {
+  font-size: 0.8125rem;
+  color: var(--devex-text-muted);
+}

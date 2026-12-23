@@ -39,3 +39,24 @@ test('the copied Home widget resolves its imports without workspace packages', t
     }
   }
 });
+
+// Add an item here once it reads only --devex-* tokens.
+const ownDesignSystem = ['status-filters', 'cicd-table', 'pipelines-widget'];
+
+for (const name of ownDesignSystem) {
+  test(`${name} installs without @backstage/ui and with its tokens`, () => {
+    const item = items.find(entry => entry.name === name);
+    assert.ok(!item.dependencies.includes('@backstage/ui'));
+    for (const { path } of item.files) {
+      const source = readFileSync(path, 'utf8');
+      assert.doesNotMatch(source, /@backstage\/ui['/]|--bui-|\.bui-/, path);
+    }
+    const bundled = [
+      item,
+      ...(item.registryDependencies ?? []).map(id =>
+        items.find(entry => `@devex-kit/${entry.name}` === id),
+      ),
+    ].flatMap(entry => entry.files.map(file => file.path));
+    assert.ok(bundled.some(path => path.endsWith('/tokens/tokens.css')));
+  });
+}

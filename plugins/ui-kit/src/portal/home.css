@@ -198,7 +198,6 @@
   margin: 0;
 }
 .home-runs {
-  --bui-fg-danger: color-mix(in srgb, #e03819 68%, var(--hub-ink));
   padding: 20px 22px;
   overflow-wrap: anywhere;
 }

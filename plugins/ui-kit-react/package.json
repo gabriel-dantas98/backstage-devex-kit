@@ -1,7 +1,7 @@
 {
   "name": "@devex-kit/backstage-plugin-ui-kit-react",
   "version": "0.0.0",
-  "description": "Reusable React blocks for Backstage built on @backstage/ui",
+  "description": "Reusable React blocks for Backstage with their own design tokens",
   "license": "Apache-2.0",
   "main": "src/index.ts",
   "types": "src/index.ts",

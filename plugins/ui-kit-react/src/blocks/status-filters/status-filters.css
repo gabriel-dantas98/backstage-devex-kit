@@ -10,7 +10,7 @@
   gap: 8px;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: var(--bui-radius-3);
+  border-radius: var(--devex-control-radius);
   font: inherit;
   font-size: 0.875rem;
   color: inherit;
@@ -19,11 +19,15 @@
   padding: 6px 12px;
 }
 .dx-filters button:hover {
-  background: var(--bui-bg-neutral-2);
+  background: var(--devex-surface-raised);
 }
 .dx-filters button[aria-pressed='true'] {
-  background: var(--bui-bg-neutral-1);
-  border-color: var(--bui-border-2);
+  background: var(--devex-surface);
+  border-color: var(--devex-border);
+}
+.dx-filters button:focus-visible {
+  outline: 2px solid var(--devex-focus);
+  outline-offset: 2px;
 }
 .dx-filters strong {
   font-weight: 600;
@@ -32,17 +36,17 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--bui-fg-secondary);
+  background: var(--devex-text-muted);
 }
 .dx-dot[data-tone='danger'] {
-  background: var(--bui-fg-danger);
+  background: var(--devex-danger);
 }
 .dx-dot[data-tone='success'] {
-  background: var(--bui-fg-success);
+  background: var(--devex-success);
 }
 .dx-dot[data-tone='info'] {
-  background: var(--bui-fg-info);
+  background: var(--devex-info);
 }
 .dx-dot[data-tone='warning'] {
-  background: var(--bui-fg-warning);
+  background: var(--devex-warning);
 }

@@ -16,6 +16,7 @@ import type { BotDraft } from '@devex-kit/backstage-plugin-platform-bots-common'
 import { pipelinesWidget } from './extensions/pipelinesWidget';
 import {
   CicdTable,
+  mockPipelineRuns,
   type PipelineRun,
 } from '@devex-kit/backstage-plugin-ui-kit-react';
 
@@ -97,7 +98,11 @@ const PipelinesPage = () => {
         marginInline: 'auto',
       }}
     >
-      <CicdTable onInvestigate={route ? investigate : undefined} />
+      <CicdTable
+        runs={mockPipelineRuns}
+        demo
+        onInvestigate={route ? investigate : undefined}
+      />
     </div>
   );
 };
