@@ -1,0 +1,403 @@
+diff --git a/plugins/ui-kit-react/src/api/feed.ts b/plugins/ui-kit-react/src/api/feed.ts
+new file mode 100644
+index 0000000..9614660
+--- /dev/null
++++ b/plugins/ui-kit-react/src/api/feed.ts
+@@ -0,0 +1,53 @@
++import {
++  createApiRef,
++  createExtensionBlueprint,
++  createExtensionDataRef,
++  type ApiHolder,
++} from '@backstage/frontend-plugin-api';
++import type { FeedItem } from '../blocks/feed/sections';
++
++export interface FeedContext {
++  /** Aborted when the page closes, the source times out or the feed reloads. */
++  signal: AbortSignal;
++  apis: ApiHolder;
++  /** Components owned by the signed-in user's teams. */
++  ownedEntityRefs: readonly string[];
++  /** Starred components when loading began. Later changes only move items. */
++  starredEntityRefs: readonly string[];
++}
++
++export interface FeedResult {
++  items: FeedItem[];
++  /** Set only by sample sources. Items then show "Demo data". */
++  demo?: boolean;
++}
++
++export interface FeedSource {
++  id: string;
++  title: string;
++  load(context: FeedContext): Promise<FeedResult>;
++}
++
++export interface FeedApi {
++  sources: readonly FeedSource[];
++}
++
++export const feedApiRef = createApiRef<FeedApi>().with({
++  id: 'plugin.ui-kit.feed',
++  pluginId: 'ui-kit',
++});
++
++const feedSourceDataRef = createExtensionDataRef<FeedSource>().with({
++  id: 'ui-kit.feed-source',
++});
++
++/** Adds a source to the feed on Developer home. */
++export const FeedSourceBlueprint = createExtensionBlueprint({
++  kind: 'feed-source',
++  attachTo: { id: 'api:ui-kit/feed', input: 'sources' },
++  output: [feedSourceDataRef],
++  dataRefs: { source: feedSourceDataRef },
++  *factory(params: { source: FeedSource }) {
++    yield feedSourceDataRef(params.source);
++  },
++});
+diff --git a/plugins/ui-kit-react/src/blocks/cicd-table/pipelines.ts b/plugins/ui-kit-react/src/blocks/cicd-table/pipelines.ts
+index f100266..97c33ff 100644
+--- a/plugins/ui-kit-react/src/blocks/cicd-table/pipelines.ts
++++ b/plugins/ui-kit-react/src/blocks/cicd-table/pipelines.ts
+@@ -17,6 +17,8 @@ export interface PipelineRun {
+   durationSec: number;
+   startedAt: string;
+   url?: string;
++  /** Catalog component this run belongs to, such as `component:default/api`. */
++  entityRef?: string;
+   /** Only include a short, sanitized excerpt approved for sharing. */
+   evidence?: string;
+ }
+diff --git a/plugins/ui-kit-react/src/blocks/feed/sections.test.ts b/plugins/ui-kit-react/src/blocks/feed/sections.test.ts
+new file mode 100644
+index 0000000..565d162
+--- /dev/null
++++ b/plugins/ui-kit-react/src/blocks/feed/sections.test.ts
+@@ -0,0 +1,146 @@
++import {
++  feedHref,
++  feedSections,
++  normalizeEntityRef,
++  type FeedItem,
++} from './sections';
++
++const item = (id: string, over: Partial<FeedItem> = {}): FeedItem => ({
++  id,
++  title: id,
++  audience: { type: 'everyone' },
++  action: { label: 'Open', href: '/ui-kit/pipelines' },
++  ...over,
++});
++const entries = (...items: FeedItem[]) =>
++  items.map(value => ({ sourceId: 's', sourceTitle: 'Source', item: value }));
++const payments = { type: 'entity', entityRef: 'payments-api' } as const;
++const owner = {
++  ownedEntityRefs: ['component:default/payments-api'],
++  starredEntityRefs: [],
++};
++const fan = {
++  ownedEntityRefs: [],
++  starredEntityRefs: ['Component:default/Payments-API'],
++};
++const nobody = { ownedEntityRefs: [], starredEntityRefs: [] };
++const titles = (rows: { title: string }[]) => rows.map(row => row.title);
++
++describe('feedSections', () => {
++  it('sends an action on an owned service to Needs you, and the rest to its services', () => {
++    const result = feedSections(
++      entries(
++        item('failed', { audience: payments, needsAction: true }),
++        item('changed', { audience: payments }),
++      ),
++      owner,
++    );
++    expect(result.needsYou).toEqual([
++      expect.objectContaining({
++        title: 'failed',
++        reason: 'Your team owns payments-api',
++        entityRef: 'component:default/payments-api',
++      }),
++    ]);
++    expect(titles(result.yourServices)).toEqual(['changed']);
++  });
++
++  it('never asks someone who only starred a service to act', () => {
++    const result = feedSections(
++      entries(item('failed', { audience: payments, needsAction: true })),
++      fan,
++    );
++    expect(result.needsYou).toEqual([]);
++    expect(result.yourServices[0].reason).toBe('You starred payments-api');
++  });
++
++  it('prefers ownership when the service is owned and starred', () => {
++    const result = feedSections(entries(item('x', { audience: payments })), {
++      ...owner,
++      starredEntityRefs: fan.starredEntityRefs,
++    });
++    expect(result.yourServices.map(row => row.reason)).toEqual([
++      'Your team owns payments-api',
++    ]);
++  });
++
++  it('keeps personal and company-wide items and drops unrelated services', () => {
++    const result = feedSections(
++      entries(
++        item('mine', { audience: { type: 'user', reason: 'Assigned to you' } }),
++        item('all', { needsAction: true }),
++        item('other', { audience: payments, needsAction: true }),
++      ),
++      nobody,
++    );
++    expect(result.needsYou[0].reason).toBe('Assigned to you');
++    expect(result.yourServices).toEqual([]);
++    expect(titles(result.engineering)).toEqual(['all']);
++    expect(result.engineering[0].reason).toBe('For all of engineering');
++  });
++
++  it('sorts newest first and leaves items without a valid date last', () => {
++    const result = feedSections(
++      entries(
++        item('undated'),
++        item('old', { occurredAt: '2026-12-01T00:00:00Z' }),
++        item('broken', { occurredAt: 'yesterday' }),
++        item('new', { occurredAt: '2026-12-02T00:00:00-03:00' }),
++      ),
++      nobody,
++    );
++    expect(titles(result.engineering)).toEqual([
++      'new',
++      'old',
++      'undated',
++      'broken',
++    ]);
++    expect(result.engineering[3].occurredAt).toBeUndefined();
++  });
++
++  it('keeps equal ids from different sources and drops repeats in one source', () => {
++    const [first] = entries(item('1'));
++    const result = feedSections(
++      [first, first, { ...first, sourceId: 'other' }],
++      nobody,
++    );
++    expect(result.engineering).toHaveLength(2);
++  });
++
++  it('shows an item with an unsafe link without its action', () => {
++    const [row] = feedSections(
++      entries(item('x', { action: { label: 'Go', href: 'data:text/html,x' } })),
++      nobody,
++    ).engineering;
++    expect(row.title).toBe('x');
++    expect(row.action).toBeUndefined();
++  });
++});
++
++it.each([
++  ['payments-api', 'component:default/payments-api'],
++  ['ops/payments-api', 'component:ops/payments-api'],
++  ['Component:Default/Payments-API', 'component:default/payments-api'],
++  ['group:team-payments', 'group:default/team-payments'],
++])('normalizes %s', (ref, expected) => {
++  expect(normalizeEntityRef(ref)).toBe(expected);
++});
++
++it.each([
++  ['/ui-kit/pipelines?a=1#b', '/ui-kit/pipelines?a=1#b', false],
++  ['https://example.com/a', 'https://example.com/a', true],
++])('accepts %s', (href, expected, external) => {
++  expect(feedHref(href)).toEqual({ href: expected, external });
++});
++
++it.each([
++  '//evil.example',
++  '/\\evil.example',
++  '/.//evil.example',
++  '/\t/evil.example',
++  'data:text/html,x',
++  'catalog',
++  '',
++])('rejects %j', href => {
++  expect(feedHref(href)).toBeUndefined();
++});
+diff --git a/plugins/ui-kit-react/src/blocks/feed/sections.ts b/plugins/ui-kit-react/src/blocks/feed/sections.ts
+new file mode 100644
+index 0000000..c709ca3
+--- /dev/null
++++ b/plugins/ui-kit-react/src/blocks/feed/sections.ts
+@@ -0,0 +1,151 @@
++import { sanitizeHref } from '../markdown/sanitize-href';
++
++export type FeedAudience =
++  | { type: 'user'; reason: string }
++  | { type: 'entity'; entityRef: string }
++  | { type: 'everyone' };
++
++export type FeedTone = 'neutral' | 'info' | 'warning' | 'danger' | 'success';
++
++export interface FeedItem {
++  /** Unique within the source. */
++  id: string;
++  title: string;
++  audience: FeedAudience;
++  /** Asks the owning team to act. Only applies to the "entity" audience. */
++  needsAction?: boolean;
++  tone?: FeedTone;
++  /** ISO 8601. Omit it when the source does not know when this happened. */
++  occurredAt?: string;
++  action: { label: string; href: string };
++}
++
++export interface FeedEntry {
++  sourceId: string;
++  sourceTitle: string;
++  demo?: boolean;
++  item: FeedItem;
++}
++
++export interface FeedRow {
++  key: string;
++  title: string;
++  reason: string;
++  source: string;
++  demo: boolean;
++  tone: FeedTone;
++  occurredAt?: string;
++  /** The component this row is about, in its normalized form. */
++  entityRef?: string;
++  action?: { label: string; href: string; external: boolean };
++}
++
++export interface FeedSections {
++  needsYou: FeedRow[];
++  yourServices: FeedRow[];
++  engineering: FeedRow[];
++}
++
++/** Lower-case `kind:namespace/name`. Short refs are read as components. */
++export function normalizeEntityRef(ref: string): string {
++  const match = /^(?:([^:/]+):)?(?:([^:/]+)\/)?([^:/]+)$/.exec(ref.trim());
++  if (!match) return ref.trim().toLowerCase();
++  const [, kind = 'component', namespace = 'default', name] = match;
++  return `${kind}:${namespace}/${name}`.toLowerCase();
++}
++
++const shortName = (ref: string) =>
++  ref.replace(/^[^:]+:/, '').replace(/^default\//, '');
++
++const BASE = 'http://portal.invalid';
++
++/** An http(s) or mailto URL, or a path inside the portal. */
++export function feedHref(
++  href: string,
++): { href: string; external: boolean } | undefined {
++  const absolute = sanitizeHref(href);
++  if (absolute) return { href: absolute, external: true };
++  if (typeof href !== 'string' || !href.startsWith('/')) return undefined;
++  try {
++    // Resolving also catches `//host`, `/\host` and `/.//host`.
++    const url = new URL(href, BASE);
++    if (url.origin !== BASE || url.pathname.startsWith('//')) return undefined;
++    return { href: url.pathname + url.search + url.hash, external: false };
++  } catch {
++    return undefined;
++  }
++}
++
++const timeOf = (row: FeedRow) =>
++  row.occurredAt ? Date.parse(row.occurredAt) : -Infinity;
++
++const newestFirst = (a: FeedRow, b: FeedRow) => {
++  const left = timeOf(a);
++  const right = timeOf(b);
++  return left === right ? 0 : right - left;
++};
++
++export function feedSections(
++  entries: readonly FeedEntry[],
++  viewer: {
++    ownedEntityRefs: readonly string[];
++    starredEntityRefs: readonly string[];
++  },
++): FeedSections {
++  const owned = new Set(viewer.ownedEntityRefs.map(normalizeEntityRef));
++  const starred = new Set(viewer.starredEntityRefs.map(normalizeEntityRef));
++  const sections: FeedSections = {
++    needsYou: [],
++    yourServices: [],
++    engineering: [],
++  };
++  const seen = new Set<string>();
++
++  for (const { sourceId, sourceTitle, demo = false, item } of entries) {
++    const key = JSON.stringify([sourceId, item.id]);
++    if (seen.has(key)) continue;
++    seen.add(key);
++
++    const { audience } = item;
++    const link = feedHref(item.action.href);
++    const row: FeedRow = {
++      key,
++      title: item.title,
++      reason: 'For all of engineering',
++      source: sourceTitle,
++      demo,
++      tone: item.tone ?? 'neutral',
++      occurredAt: Number.isNaN(Date.parse(item.occurredAt ?? ''))
++        ? undefined
++        : item.occurredAt,
++      action: link && { label: item.action.label, ...link },
++    };
++
++    if (audience.type === 'everyone') {
++      sections.engineering.push(row);
++    } else if (audience.type === 'user') {
++      sections.needsYou.push({ ...row, reason: audience.reason });
++    } else {
++      const entityRef = normalizeEntityRef(audience.entityRef);
++      const name = shortName(entityRef);
++      if (owned.has(entityRef)) {
++        sections[item.needsAction ? 'needsYou' : 'yourServices'].push({
++          ...row,
++          entityRef,
++          reason: `Your team owns ${name}`,
++        });
++      } else if (starred.has(entityRef)) {
++        sections.yourServices.push({
++          ...row,
++          entityRef,
++          reason: `You starred ${name}`,
++        });
++      }
++    }
++  }
++
++  sections.needsYou.sort(newestFirst);
++  sections.yourServices.sort(newestFirst);
++  sections.engineering.sort(newestFirst);
++  return sections;
++}
+diff --git a/plugins/ui-kit-react/src/index.ts b/plugins/ui-kit-react/src/index.ts
+index 61f1192..c34181c 100644
+--- a/plugins/ui-kit-react/src/index.ts
++++ b/plugins/ui-kit-react/src/index.ts
+@@ -10,6 +10,17 @@ export type {
+   PipelineRunsState,
+   PipelinesApi,
+ } from './api/pipelines';
++export { feedApiRef, FeedSourceBlueprint } from './api/feed';
++export type { FeedApi, FeedContext, FeedResult, FeedSource } from './api/feed';
++export { feedSections, normalizeEntityRef } from './blocks/feed/sections';
++export type {
++  FeedAudience,
++  FeedEntry,
++  FeedItem,
++  FeedRow,
++  FeedSections,
++  FeedTone,
++} from './blocks/feed/sections';
+ export { mockPipelineRuns } from './blocks/cicd-table/mock-pipelines';
+ export { PipelinesSummary } from './blocks/pipelines-widget/pipelines-widget';
+ export type { PipelinesSummaryProps } from './blocks/pipelines-widget/pipelines-widget';

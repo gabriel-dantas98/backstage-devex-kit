@@ -1,0 +1,1484 @@
+diff --git a/app-config.yaml b/app-config.yaml
+index 20526e2..aeacf4b 100644
+--- a/app-config.yaml
++++ b/app-config.yaml
+@@ -20,7 +20,11 @@ backend:
+ auth:
+   environment: development
+   providers:
+-    guest: {}
++    guest:
++      # Home shows the services this team owns.
++      ownershipEntityRefs:
++        - user:development/guest
++        - group:default/team-payments
+ 
+ catalog:
+   locations:
+diff --git a/e2e-tests/portal.spec.ts b/e2e-tests/portal.spec.ts
+index 138db84..a7bb3e4 100644
+--- a/e2e-tests/portal.spec.ts
++++ b/e2e-tests/portal.spec.ts
+@@ -49,23 +49,39 @@ test('finds a component from home and follows its catalog ownership and YAML', a
+   );
+ });
+ 
+-test('stars a service on home, finds it in Starred and opens component creation', async ({
++test('shows what needs the team, opens the pipelines and starts a component', async ({
+   page,
+ }) => {
+-  const panel = page.getByRole('region', { name: 'Software catalog' });
+-  const star = panel.getByRole('button', {
+-    name: 'Star payments-api',
+-    exact: true,
++  const needsYou = page.getByRole('region', { name: 'Needs you' });
++  await expect(
++    needsYou.getByText('payments / build-and-test failed 2 times on main'),
++  ).toBeVisible();
++  await expect(needsYou.getByText('Your team owns payments-api')).toBeVisible();
++  await expect(needsYou.getByText('Demo data')).toBeVisible();
++  await expect(
++    page
++      .getByRole('region', { name: 'Your services' })
++      .getByRole('link', { name: /payments-api.*Needs you/ }),
++  ).toBeVisible();
++  await expect(
++    page
++      .getByRole('region', { name: 'Across engineering' })
++      .getByRole('listitem'),
++  ).toHaveCount(2);
++  await expectNoSeriousA11yViolations(page);
++  await page.evaluate(() => {
++    document.body.setAttribute('data-theme-mode', 'dark');
++    document.documentElement.setAttribute('data-theme-mode', 'dark');
+   });
+-  await expect(star).toHaveAttribute('aria-pressed', 'false');
+   await expectNoSeriousA11yViolations(page);
+-  await star.click();
+-  await expect(star).toHaveAttribute('aria-pressed', 'true');
+-  await panel.getByRole('button', { name: 'Starred' }).click();
+-  await expect(panel.getByRole('listitem')).toHaveCount(1);
+-  await expect(panel.getByRole('link', { name: /payments-api/ })).toBeVisible();
+-  await star.click();
+-  await expect(panel.getByText(/Select the star/)).toBeVisible();
++  await page.setViewportSize({ width: 390, height: 844 });
++  await expectNoSeriousA11yViolations(page);
++  expect(
++    await page.evaluate(() => document.documentElement.scrollWidth),
++  ).toBeLessThanOrEqual(390);
++  await needsYou.getByRole('link', { name: /^Review pipelines/ }).click();
++  await expect(page).toHaveURL(/\/ui-kit\/pipelines$/);
++  await page.goto('/');
+   await page
+     .getByRole('link', { name: 'Create component', exact: true })
+     .click();
+@@ -142,7 +158,7 @@ test('shares catalog favorites with Home and filters them before pagination', as
+     page.getByRole('button', { name: /^Components/ }),
+   ).toHaveAttribute('aria-current', 'page');
+   const star = page.getByRole('button', {
+-    name: 'Star payments-api',
++    name: 'Star identity',
+     exact: true,
+   });
+   await star.click();
+@@ -150,8 +166,11 @@ test('shares catalog favorites with Home and filters them before pagination', as
+   await page.getByRole('button', { name: /^Starred/ }).click();
+   const list = page.getByRole('list', { name: 'Catalog entities' });
+   await expect(list.getByRole('listitem')).toHaveCount(1);
+-  await expect(list).toContainText('payments-api');
++  await expect(list).toContainText('identity');
+   await page.getByRole('link', { name: 'Home', exact: true }).click();
+-  await page.getByRole('button', { name: 'Starred', exact: true }).click();
+-  await expect(star).toHaveAttribute('aria-pressed', 'true');
++  await expect(
++    page
++      .getByRole('region', { name: 'Your services' })
++      .getByRole('link', { name: /^identity/ }),
++  ).toBeVisible();
+ });
+diff --git a/e2e-tests/theme-customizer.spec.ts b/e2e-tests/theme-customizer.spec.ts
+index 68d6fc9..5078b49 100644
+--- a/e2e-tests/theme-customizer.spec.ts
++++ b/e2e-tests/theme-customizer.spec.ts
+@@ -240,9 +240,10 @@ test('applies custom styles to the rendered home and catalog after save and relo
+     page.getByRole('heading', { name: 'Developer home' }),
+   ).toBeVisible();
+   await checkPortal();
+-  await expect(
+-    page.getByRole('region', { name: 'Software catalog' }),
+-  ).toHaveCSS('border-radius', '0px');
++  await expect(page.getByRole('region', { name: 'Needs you' })).toHaveCSS(
++    'border-radius',
++    '0px',
++  );
+   await page.reload();
+   await checkPortal();
+   await page.goto('/catalog');
+diff --git a/e2e-tests/ui-kit.spec.ts b/e2e-tests/ui-kit.spec.ts
+index e3963e0..f323a91 100644
+--- a/e2e-tests/ui-kit.spec.ts
++++ b/e2e-tests/ui-kit.spec.ts
+@@ -14,7 +14,7 @@ test('CI/CD table renders, paginates and filters', async ({ page }) => {
+ 
+   await expect(page.getByText('api / build-and-test')).toBeVisible();
+   expect(startupWarnings).toEqual([]);
+-  await expect(page.getByText('1 - 5 of 7')).toBeVisible();
++  await expect(page.getByText('1 - 5 of 9')).toBeVisible();
+ 
+   await page.getByText('api / build-and-test').hover();
+   await expectNoSeriousA11yViolations(page);
+@@ -35,9 +35,10 @@ test('reviews a failed run with Deploy and reads its report on mobile', async ({
+   await page.setViewportSize({ width: 390, height: 844 });
+   await page.goto('/ui-kit/pipelines');
+   await loginAsGuest(page);
+-  await page.getByRole('button', { name: /Failed 1/ }).click();
++  await page.getByRole('button', { name: /Failed 3/ }).click();
+   await expect(page.getByText('web / build-and-test')).toBeVisible();
+   await expectNoSeriousA11yViolations(page);
++  await page.getByRole('searchbox').fill('web / build-and-test');
+   await page.getByRole('button', { name: 'Investigate' }).click();
+   const draft = page.getByRole('textbox', { name: 'Mensagem' });
+   await expect(draft).toHaveValue(/feat\/home · commit 9f8e7d6/);
+diff --git a/plugins/theme-customizer/dev/index.tsx b/plugins/theme-customizer/dev/index.tsx
+index b568a99..9d6d377 100644
+--- a/plugins/theme-customizer/dev/index.tsx
++++ b/plugins/theme-customizer/dev/index.tsx
+@@ -1,5 +1,6 @@
+ import bots from '@devex-kit/backstage-plugin-platform-bots';
+ import { createApp } from '@backstage/frontend-defaults';
++import { createFrontendModule } from '@backstage/frontend-plugin-api';
+ import { createRoot } from 'react-dom/client';
+ import homePlugin from '@backstage/plugin-home/alpha';
+ import authPlugin from '@backstage/plugin-auth';
+@@ -10,6 +11,7 @@ import uiKitPlugin, {
+   devexEntityHeader,
+   devexStarterPages,
+ } from '@devex-kit/backstage-plugin-ui-kit';
++import { FeedSourceBlueprint } from '@devex-kit/backstage-plugin-ui-kit-react';
+ import plugin from '../src';
+ 
+ // eslint-disable-next-line @backstage/no-ui-css-imports-in-non-frontend
+@@ -34,10 +36,43 @@ const catalog = catalogPlugin.withOverrides({
+   ],
+ });
+ 
++// One extension adds a source to Developer home. UI Kit is not edited.
++const sampleNews = createFrontendModule({
++  pluginId: 'ui-kit',
++  extensions: [
++    FeedSourceBlueprint.make({
++      name: 'sample-news',
++      params: {
++        source: {
++          id: 'sample-news',
++          title: 'Platform team',
++          load: async () => ({
++            demo: true,
++            items: [
++              {
++                id: 'node-24',
++                title: 'Node 22 leaves internal support in January',
++                audience: { type: 'everyone' },
++                tone: 'info',
++                occurredAt: '2026-12-08T12:00:00Z',
++                action: {
++                  label: 'Read more',
++                  href: 'https://nodejs.org/en/about/previous-releases',
++                },
++              },
++            ],
++          }),
++        },
++      },
++    }),
++  ],
++});
++
+ const app = createApp({
+   features: [
+     plugin,
+     uiKitPlugin,
++    sampleNews,
+     home,
+     catalog,
+     devexNavigation,
+diff --git a/plugins/ui-kit/src/extensions/pipelinesApi.ts b/plugins/ui-kit/src/extensions/pipelinesApi.ts
+index 4fc97eb..0932564 100644
+--- a/plugins/ui-kit/src/extensions/pipelinesApi.ts
++++ b/plugins/ui-kit/src/extensions/pipelinesApi.ts
+@@ -2,8 +2,25 @@ import { ApiBlueprint } from '@backstage/frontend-plugin-api';
+ import {
+   mockPipelineRuns,
+   pipelinesApiRef,
++  type PipelineRun,
+ } from '@devex-kit/backstage-plugin-ui-kit-react';
+ 
++// The table's own samples stay unchanged. These two belong to a catalog service.
++const serviceRuns = ['2026-12-07T17:40:00Z', '2026-12-07T16:15:00Z'].map(
++  (startedAt, index): PipelineRun => ({
++    id: `payments-${2 - index}`,
++    pipeline: 'payments / build-and-test',
++    branch: 'main',
++    commit: 'e4f5a6b',
++    actor: 'eva',
++    status: 'failed',
++    evidence: 'RetryPolicyTest · Expected 3 attempts, received 5',
++    durationSec: 204,
++    startedAt,
++    entityRef: 'component:default/payments-api',
++  }),
++);
++
+ /** Sample data until the host overrides `api:ui-kit/pipelines`. */
+ export const pipelinesApi = ApiBlueprint.make({
+   name: 'pipelines',
+@@ -12,7 +29,10 @@ export const pipelinesApi = ApiBlueprint.make({
+       api: pipelinesApiRef,
+       deps: {},
+       factory: () => ({
+-        listRuns: async () => ({ runs: mockPipelineRuns, demo: true }),
++        listRuns: async () => ({
++          runs: [...mockPipelineRuns, ...serviceRuns],
++          demo: true,
++        }),
+       }),
+     }),
+ });
+diff --git a/plugins/ui-kit/src/feed/home.test.tsx b/plugins/ui-kit/src/feed/home.test.tsx
+new file mode 100644
+index 0000000..2718895
+--- /dev/null
++++ b/plugins/ui-kit/src/feed/home.test.tsx
+@@ -0,0 +1,317 @@
++import { useEffect } from 'react';
++import { act, render, screen, within } from '@testing-library/react';
++import userEvent from '@testing-library/user-event';
++import { ConfigReader } from '@backstage/config';
++import { createApp } from '@backstage/frontend-defaults';
++import {
++  ApiBlueprint,
++  createFrontendModule,
++  createFrontendPlugin,
++  type IdentityApi,
++  PageBlueprint,
++} from '@backstage/frontend-plugin-api';
++import { SignInPageBlueprint } from '@backstage/plugin-app-react';
++import {
++  catalogApiRef,
++  MockStarredEntitiesApi,
++  starredEntitiesApiRef,
++} from '@backstage/plugin-catalog-react';
++import {
++  FeedSourceBlueprint,
++  type FeedItem,
++  type FeedSource,
++} from '@devex-kit/backstage-plugin-ui-kit-react';
++import uiKitPlugin, { devexPages } from '..';
++import { SOURCE_TIMEOUT_MS } from './useFeed';
++
++const component = (name: string) => ({
++  apiVersion: 'backstage.io/v1alpha1',
++  kind: 'Component',
++  metadata: { name, namespace: 'default' },
++  spec: { type: 'service' },
++});
++const refOf = (name: string) => `component:default/${name}`;
++const item = (id: string, over: Partial<FeedItem> = {}): FeedItem => ({
++  id,
++  title: id,
++  audience: { type: 'everyone' },
++  action: { label: 'Open', href: '/catalog' },
++  ...over,
++});
++
++const signInAs = (identity: IdentityApi) =>
++  function SignIn({
++    onSignInSuccess,
++  }: {
++    onSignInSuccess: (identity: IdentityApi) => void;
++  }) {
++    useEffect(() => onSignInSuccess(identity), [onSignInSuccess]);
++    return null;
++  };
++
++interface Options {
++  sources?: FeedSource[];
++  teams?: string[];
++  starred?: string[];
++  queryEntities?: jest.Mock;
++  extensions?: unknown[];
++}
++
++async function open({
++  sources = [],
++  teams = ['group:default/team-payments'],
++  starred = [],
++  queryEntities = jest.fn(async () => ({
++    items: [component('payments-api')],
++    totalItems: 1,
++  })),
++  extensions = [],
++}: Options = {}) {
++  window.history.replaceState({}, '', '/');
++  const stars = new MockStarredEntitiesApi();
++  for (const name of starred) await stars.toggleStarred(refOf(name));
++  const catalog = {
++    queryEntities,
++    getEntitiesByRefs: async ({ entityRefs }: { entityRefs: string[] }) => ({
++      items: entityRefs.map(ref => component(ref.split('/')[1])),
++    }),
++  };
++  const identity = {
++    getBackstageIdentity: async () => ({
++      type: 'user' as const,
++      userEntityRef: 'user:default/eva',
++      ownershipEntityRefs: teams,
++    }),
++    getProfileInfo: async () => ({}),
++    getCredentials: async () => ({}),
++    signOut: async () => {},
++  };
++  const app = createApp({
++    features: [
++      uiKitPlugin,
++      createFrontendPlugin({
++        pluginId: 'home',
++        extensions: [PageBlueprint.make({ params: devexPages.home })],
++      }),
++      createFrontendPlugin({
++        pluginId: 'catalog',
++        extensions: [
++          ApiBlueprint.make({
++            name: 'catalog',
++            params: define =>
++              define({
++                api: catalogApiRef,
++                deps: {},
++                factory: () => catalog as unknown as typeof catalogApiRef.T,
++              }),
++          }),
++          ApiBlueprint.make({
++            name: 'starred-entities',
++            params: define =>
++              define({
++                api: starredEntitiesApiRef,
++                deps: {},
++                factory: () => stars,
++              }),
++          }),
++        ],
++      }),
++      createFrontendModule({
++        pluginId: 'app',
++        extensions: [
++          SignInPageBlueprint.make({
++            params: { loader: async () => signInAs(identity) },
++          }),
++        ],
++      }),
++      // A host plugin adds its sources without touching ui-kit.
++      createFrontendPlugin({
++        pluginId: 'host',
++        extensions: sources.map((source, index) =>
++          FeedSourceBlueprint.make({ name: `s${index}`, params: { source } }),
++        ),
++      }),
++    ],
++    advanced: {
++      configLoader: async () => ({
++        config: new ConfigReader({
++          app: {
++            title: 'Test',
++            extensions: [
++              { 'home-page-widget:ui-kit/devex-kit-pipelines': false },
++              { 'feed-source:ui-kit/pipelines': false },
++              ...extensions,
++            ] as never,
++          },
++          backend: { baseUrl: 'http://localhost:7007' },
++        }),
++      }),
++    },
++  });
++  render(app.createRoot());
++  await screen.findByRole('heading', { name: 'Developer home' });
++}
++
++const region = (name: string) => screen.findByRole('region', { name });
++const source = (id: string, load: FeedSource['load']): FeedSource => ({
++  id,
++  title: id,
++  load,
++});
++const failure = item('Checkout is failing', {
++  audience: { type: 'entity', entityRef: 'payments-api' },
++  needsAction: true,
++});
++
++it('shows an item from a source another plugin registered', async () => {
++  await open({
++    sources: [source('Deploys', async () => ({ items: [failure] }))],
++  });
++  const needsYou = within(await region('Needs you'));
++  expect(needsYou.getByText('Checkout is failing')).toBeInTheDocument();
++  expect(needsYou.getByText('Your team owns payments-api')).toBeInTheDocument();
++  const services = within(await region('Your services'));
++  expect(
++    services.getByRole('link', { name: /payments-api.*Needs you/ }),
++  ).toBeInTheDocument();
++});
++
++it('reads announcements from the extension config', async () => {
++  await open({
++    extensions: [
++      {
++        'feed-source:ui-kit/announcements': {
++          config: {
++            items: [
++              {
++                title: 'Node 22 leaves support',
++                href: 'https://example.com',
++                publishedAt: '2026-01-01T00:00:00Z',
++              },
++            ],
++          },
++        },
++      },
++    ],
++  });
++  const news = within(await region('Across engineering'));
++  expect(
++    news.getByRole('link', { name: 'Read more: Node 22 leaves support' }),
++  ).toHaveAttribute('href', 'https://example.com/');
++});
++
++it('keeps other sources when one fails, and retries only that one', async () => {
++  const good = jest.fn(async () => ({ items: [item('All good')] }));
++  const bad = jest
++    .fn()
++    .mockRejectedValueOnce(new Error('secret detail'))
++    .mockResolvedValue({ items: [item('Back again')] });
++  await open({ sources: [source('Good', good), source('Bad', bad)] });
++  expect(await screen.findByRole('alert')).toHaveTextContent(
++    'Could not load Bad. The feed is incomplete.',
++  );
++  expect(screen.getByText('All good')).toBeInTheDocument();
++  expect(screen.queryByText(/secret detail/)).not.toBeInTheDocument();
++  expect(screen.queryByText(/caught up/)).not.toBeInTheDocument();
++  await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
++  expect(await screen.findByText('Back again')).toBeInTheDocument();
++  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
++  expect(good).toHaveBeenCalledTimes(1);
++});
++
++it('gives up on a slow source and aborts it', async () => {
++  jest.useFakeTimers({ advanceTimers: true });
++  try {
++    let signal: AbortSignal | undefined;
++    await open({
++      sources: [
++        source('Slow', context => {
++          signal = context.signal;
++          return new Promise(() => {});
++        }),
++      ],
++    });
++    expect(await screen.findByText('Loading Slow…')).toBeInTheDocument();
++    act(() => {
++      jest.advanceTimersByTime(SOURCE_TIMEOUT_MS);
++    });
++    expect(await screen.findByRole('alert')).toHaveTextContent(
++      'Could not load Slow.',
++    );
++    expect(signal!.aborted).toBe(true);
++  } finally {
++    jest.useRealTimers();
++  }
++});
++
++it('says caught up when every source answered with nothing', async () => {
++  await open();
++  expect(await screen.findByText("You're all caught up")).toBeInTheDocument();
++});
++
++it('invites someone without a team or stars to follow services', async () => {
++  await open({
++    teams: [],
++    sources: [
++      source('News', async () => ({ items: [failure, item('News 1')] })),
++    ],
++  });
++  expect(await screen.findByText('News 1')).toBeInTheDocument();
++  expect(screen.queryByText('Checkout is failing')).not.toBeInTheDocument();
++  expect(
++    within(await region('Your services')).getByText(/Star services in the/),
++  ).toBeInTheDocument();
++});
++
++it('keeps starred and shared items when owned services fail to load', async () => {
++  const queryEntities = jest
++    .fn()
++    .mockRejectedValueOnce(new Error('down'))
++    .mockResolvedValue({ items: [component('payments-api')], totalItems: 1 });
++  await open({
++    queryEntities,
++    starred: ['payments-api'],
++    sources: [
++      source('News', async () => ({ items: [failure, item('News 1')] })),
++    ],
++  });
++  const services = within(await region('Your services'));
++  expect(await services.findByRole('alert')).toHaveTextContent(
++    'Could not load your services.',
++  );
++  expect(await screen.findByText('News 1')).toBeInTheDocument();
++  expect(screen.getByText('You starred payments-api')).toBeInTheDocument();
++  expect(screen.getByText('The feed is incomplete.')).toBeInTheDocument();
++  await userEvent.click(services.getByRole('button', { name: 'Try again' }));
++  expect(
++    await screen.findByText('Your team owns payments-api'),
++  ).toBeInTheDocument();
++});
++
++it('says when the teams own more components than the feed reads', async () => {
++  await open({
++    queryEntities: jest.fn(async () => ({
++      items: [component('payments-api')],
++      totalItems: 140,
++    })),
++  });
++  expect(
++    await screen.findByText(
++      /own 140 components. The feed covers the first 100/,
++    ),
++  ).toBeInTheDocument();
++});
++
++it('keeps the first of two sources with the same id and reports it', async () => {
++  await open({
++    sources: [
++      source('same', async () => ({ items: [item('First')] })),
++      source('same', async () => ({ items: [item('Second')] })),
++    ],
++  });
++  expect(await screen.findByText('First')).toBeInTheDocument();
++  expect(screen.queryByText('Second')).not.toBeInTheDocument();
++  expect(
++    await screen.findByText('Feed source "same" is registered twice.'),
++  ).toBeInTheDocument();
++});
+diff --git a/plugins/ui-kit/src/feed/useFeed.ts b/plugins/ui-kit/src/feed/useFeed.ts
+new file mode 100644
+index 0000000..8f34514
+--- /dev/null
++++ b/plugins/ui-kit/src/feed/useFeed.ts
+@@ -0,0 +1,99 @@
++import { useCallback, useEffect, useRef, useState } from 'react';
++import { useApi, useApiHolder } from '@backstage/frontend-plugin-api';
++import {
++  feedApiRef,
++  type FeedContext,
++  type FeedEntry,
++  type FeedSource,
++} from '@devex-kit/backstage-plugin-ui-kit-react';
++
++export const SOURCE_TIMEOUT_MS = 10_000;
++
++type SourceState = 'loading' | 'ready' | 'error';
++interface SourceResult {
++  state: SourceState;
++  entries: FeedEntry[];
++}
++
++/** Rejects after the time limit, even when the source ignores `signal`. */
++async function loadSource(
++  source: FeedSource,
++  context: Omit<FeedContext, 'signal'>,
++  controller: AbortController,
++): Promise<FeedEntry[]> {
++  let timer: ReturnType<typeof setTimeout> | undefined;
++  try {
++    const { items, demo } = await Promise.race([
++      source.load({ ...context, signal: controller.signal }),
++      new Promise<never>((_, reject) => {
++        timer = setTimeout(() => {
++          reject(new Error('Timed out'));
++          controller.abort();
++        }, SOURCE_TIMEOUT_MS);
++      }),
++    ]);
++    return items.map(item => ({
++      sourceId: source.id,
++      sourceTitle: source.title,
++      demo,
++      item,
++    }));
++  } finally {
++    clearTimeout(timer);
++  }
++}
++
++/** Loads every source in parallel once the owned services are known. */
++export function useFeed(
++  ownedEntityRefs: readonly string[] | undefined,
++  starredEntityRefs: readonly string[],
++) {
++  const { sources } = useApi(feedApiRef);
++  const apis = useApiHolder();
++  const [results, setResults] = useState<Record<string, SourceResult>>({});
++  const running = useRef(new Map<string, AbortController>());
++  const starred = useRef(starredEntityRefs);
++  starred.current = starredEntityRefs;
++
++  const start = useCallback(
++    (source: FeedSource) => {
++      if (!ownedEntityRefs) return;
++      running.current.get(source.id)?.abort();
++      const controller = new AbortController();
++      running.current.set(source.id, controller);
++      const finish = (result: SourceResult) => {
++        if (running.current.get(source.id) === controller)
++          setResults(current => ({ ...current, [source.id]: result }));
++      };
++      finish({ state: 'loading', entries: [] });
++      loadSource(
++        source,
++        { apis, ownedEntityRefs, starredEntityRefs: starred.current },
++        controller,
++      ).then(
++        entries => finish({ state: 'ready', entries }),
++        () => finish({ state: 'error', entries: [] }),
++      );
++    },
++    [apis, ownedEntityRefs],
++  );
++
++  useEffect(() => {
++    const active = running.current;
++    sources.forEach(start);
++    return () => {
++      active.forEach(controller => controller.abort());
++      active.clear();
++    };
++  }, [sources, start]);
++
++  const inState = (state: SourceState) =>
++    sources.filter(({ id }) => (results[id]?.state ?? 'loading') === state);
++  const failed = inState('error');
++  return {
++    entries: sources.flatMap(({ id }) => results[id]?.entries ?? []),
++    loading: inState('loading'),
++    failed,
++    retry: () => failed.forEach(start),
++  };
++}
+diff --git a/plugins/ui-kit/src/feed/useServices.ts b/plugins/ui-kit/src/feed/useServices.ts
+new file mode 100644
+index 0000000..5bede10
+--- /dev/null
++++ b/plugins/ui-kit/src/feed/useServices.ts
+@@ -0,0 +1,112 @@
++import { useCallback, useEffect, useMemo, useState } from 'react';
++import { identityApiRef, useApi } from '@backstage/frontend-plugin-api';
++import { stringifyEntityRef, type Entity } from '@backstage/catalog-model';
++import {
++  catalogApiRef,
++  useStarredEntities,
++} from '@backstage/plugin-catalog-react';
++
++export const OWNED_LIMIT = 100;
++
++const fields = [
++  'kind',
++  'metadata.name',
++  'metadata.namespace',
++  'metadata.description',
++  'spec.type',
++];
++const none: readonly string[] = [];
++
++interface Loaded {
++  state: 'loading' | 'ready' | 'error';
++  items: Entity[];
++  total: number;
++}
++const loading: Loaded = { state: 'loading', items: [], total: 0 };
++const failed: Loaded = { state: 'error', items: [], total: 0 };
++
++function useLoaded(
++  read: () => Promise<Omit<Loaded, 'state'>>,
++  attempt: number,
++): Loaded {
++  const [result, setResult] = useState({
++    read,
++    attempt,
++    value: loading,
++  });
++  useEffect(() => {
++    let current = true;
++    const finish = (value: Loaded) => {
++      if (current) setResult({ read, attempt, value });
++    };
++    read().then(
++      value => finish({ ...value, state: 'ready' }),
++      () => finish(failed),
++    );
++    return () => {
++      current = false;
++    };
++  }, [read, attempt]);
++  // A result from an earlier query must not be shown as the current one.
++  return result.read === read && result.attempt === attempt
++    ? result.value
++    : loading;
++}
++
++/** Components the signed-in user's teams own, and the ones they starred. */
++export function useServices() {
++  const catalog = useApi(catalogApiRef);
++  const identity = useApi(identityApiRef);
++  const { starredEntities } = useStarredEntities();
++  const [attempt, setAttempt] = useState(0);
++
++  const starredKey = [...starredEntities]
++    .filter(ref => ref.startsWith('component:'))
++    .sort()
++    .join('\n');
++  const starredRefs = useMemo(
++    () => (starredKey ? starredKey.split('\n') : none),
++    [starredKey],
++  );
++
++  const readOwned = useCallback(async () => {
++    const { ownershipEntityRefs } = await identity.getBackstageIdentity();
++    if (!ownershipEntityRefs.length) return { items: [], total: 0 };
++    const { items, totalItems } = await catalog.queryEntities({
++      filter: { kind: 'Component', 'relations.ownedBy': ownershipEntityRefs },
++      fields,
++      orderFields: { field: 'metadata.name', order: 'asc' },
++      limit: OWNED_LIMIT,
++    });
++    return { items, total: totalItems };
++  }, [catalog, identity]);
++
++  const readStarred = useCallback(async () => {
++    if (!starredRefs.length) return { items: [], total: 0 };
++    const response = await catalog.getEntitiesByRefs({
++      entityRefs: [...starredRefs],
++      fields,
++    });
++    const items = response.items.flatMap(entity => entity ?? []);
++    return { items, total: items.length };
++  }, [catalog, starredRefs]);
++
++  const owned = useLoaded(readOwned, attempt);
++  const starred = useLoaded(readStarred, attempt);
++  const ownedRefs = useMemo(
++    () =>
++      owned.state === 'loading'
++        ? undefined
++        : owned.items.map(entity => stringifyEntityRef(entity)),
++    [owned],
++  );
++  return {
++    owned,
++    starred,
++    ownedRefs,
++    starredRefs,
++    retry: () => setAttempt(value => value + 1),
++  };
++}
++
++export type Services = ReturnType<typeof useServices>;
+diff --git a/plugins/ui-kit/src/portal/home.css b/plugins/ui-kit/src/portal/home.css
+index b3a8746..95839e8 100644
+--- a/plugins/ui-kit/src/portal/home.css
++++ b/plugins/ui-kit/src/portal/home.css
+@@ -21,7 +21,7 @@
+   gap: var(--portal-gap);
+   align-items: start;
+ }
+-.home-rail {
++.home-main {
+   display: grid;
+   grid-template-columns: minmax(0, 1fr);
+   gap: 24px;
+@@ -33,8 +33,7 @@
+   background: var(--hub-paper);
+   box-shadow: 0 2px 4px #14122604;
+ }
+-.home-title,
+-.home-panel footer {
++.home-title {
+   display: flex;
+   align-items: center;
+   gap: 10px;
+@@ -53,43 +52,39 @@
+   line-height: 1.4;
+   letter-spacing: -0.025em;
+ }
+-.home-panel footer {
+-  color: var(--hub-muted);
+-  font-size: 12px;
+-  border-top: 1px solid var(--hub-line);
+-}
+-.home-list {
+-  list-style: none;
+-  margin: 0;
+-  padding: 0;
+-}
+-.home-list li {
+-  display: flex;
+-  align-items: center;
+-  padding-right: 14px;
+-}
+-.home-list li + li,
+ .home-tool + .home-tool {
+   border-top: 1px solid var(--hub-line);
+ }
+-.home-list li:hover,
++.home-service:hover,
+ .home-tool:hover {
+   background: var(--hub-tint);
+ }
+-.home-component,
+-.home-tool {
++.home-services {
++  list-style: none;
++  margin: 0;
++  padding: 10px;
++  display: grid;
++  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
++  gap: 4px;
++}
++.home-service {
+   color: var(--hub-ink);
+-  flex: 1;
+   display: grid;
++  grid-template-columns: auto minmax(0, 1fr);
+   align-items: center;
+-  min-width: 0;
+   gap: 12px;
++  padding: 12px;
++  border-radius: var(--devex-control-radius, 9px);
+ }
+-.home-component {
+-  grid-template-columns: auto minmax(0, 1fr) minmax(124px, 22%) 90px;
+-  padding: 16px 8px 16px 22px;
++.home-summary > .home-urgent {
++  color: var(--devex-danger);
++  font-weight: 600;
+ }
+ .home-tool {
++  color: var(--hub-ink);
++  display: grid;
++  align-items: center;
++  gap: 12px;
+   grid-template-columns: auto minmax(0, 1fr) auto;
+   padding: 18px 22px;
+ }
+@@ -111,25 +106,17 @@
+   font-weight: 600;
+   letter-spacing: -0.012em;
+ }
+-.home-component:hover strong,
++.home-service:hover strong,
+ .home-tool:hover strong {
+   color: var(--hub-accent);
+ }
+-.home-summary > span,
+-.home-owner {
++.home-summary > span {
+   font-size: 12px;
+   color: var(--hub-muted);
+ }
+ .home-summary > span {
+   margin-top: 3px;
+ }
+-.home-owner {
+-  display: flex;
+-  align-items: center;
+-  gap: 6px;
+-  min-width: 0;
+-  overflow-wrap: anywhere;
+-}
+ .home-symbol {
+   display: grid;
+   place-items: center;
+@@ -147,31 +134,12 @@
+   color: #0b7663;
+   background: color-mix(in srgb, #28aa88 9%, var(--hub-paper));
+ }
+-.home-stage {
+-  font-size: 11px;
+-  font-weight: 600;
+-  border: 1px solid var(--hub-line);
+-  padding: 2px 7px;
+-  border-radius: var(--devex-control-radius, 6px);
+-  line-height: 1.55;
+-  background: var(--hub-tint);
+-  color: var(--hub-muted);
+-  justify-self: end;
+-  overflow-wrap: anywhere;
+-}
+-.home-stage[data-stage='production'] {
+-  color: #096552;
+-  background: color-mix(in srgb, #2fbf91 9%, var(--hub-paper));
+-  border-color: color-mix(in srgb, #2fbf91 25%, var(--hub-paper));
+-}
+-[data-theme-mode='dark'] .home-stage[data-stage='production'],
+ [data-theme-mode='dark'] .home-symbol[data-type='library'] {
+   color: #9beed1;
+ }
+ [data-theme-mode='dark'] .home-symbol[data-type='website'] {
+   color: #b7ddff;
+ }
+-.home-star,
+ .home-settings {
+   display: grid;
+   place-items: center;
+@@ -183,58 +151,22 @@
+   cursor: pointer;
+   border-radius: var(--devex-control-radius, 8px);
+ }
+-.home-star:hover,
+ .home-settings:hover {
+   color: var(--hub-accent);
+   background: var(--hub-soft);
+ }
+-.home-star[aria-pressed='true'] {
+-  color: var(--hub-warn);
+-}
+ .home-empty {
+   padding: 36px 20px;
+   text-align: center;
+   color: var(--hub-muted);
+   margin: 0;
+ }
+-.home-runs {
+-  padding: 20px 22px;
+-  overflow-wrap: anywhere;
+-}
+-.home-runs .dx-status {
+-  white-space: nowrap;
+-}
+-@container (max-width:1080px) {
+-  .home-component .home-stage {
+-    display: none;
+-  }
+-  .home-component {
+-    grid-template-columns: auto minmax(0, 1fr) minmax(128px, 25%);
+-  }
+-}
+ @container (max-width:800px) {
+   .home-grid {
+     grid-template-columns: minmax(0, 1fr);
+   }
+-  .home-rail {
+-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+-  }
+ }
+ @container (max-width:530px) {
+-  .home-owner {
+-    grid-column: 2;
+-  }
+-  .home-component {
+-    grid-template-columns: auto minmax(0, 1fr);
+-    gap: 4px 11px;
+-    padding: 11px 10px 11px 14px;
+-  }
+-  .home-component .home-symbol {
+-    grid-row: 1/3;
+-  }
+-  .home-component .home-summary > span {
+-    display: none;
+-  }
+   .portal-home .hub-search {
+     gap: 8px;
+     padding-left: 11px;
+@@ -244,9 +176,10 @@
+     font-size: 13px;
+   }
+   .home-title,
+-  .home-panel footer,
+-  .home-tool,
+-  .home-runs {
++  .home-tool {
+     padding-inline: 14px;
+   }
++  .home-services {
++    padding: 4px;
++  }
+ }
+diff --git a/plugins/ui-kit/src/portal/home.tsx b/plugins/ui-kit/src/portal/home.tsx
+index db9834c..cafa35c 100644
+--- a/plugins/ui-kit/src/portal/home.tsx
++++ b/plugins/ui-kit/src/portal/home.tsx
+@@ -1,26 +1,18 @@
+-import { useEffect, useState } from 'react';
++import { useEffect } from 'react';
+ import { Link, useSearchParams } from 'react-router-dom';
+-import { useApi, useAppNavigate } from '@backstage/frontend-plugin-api';
+-import {
+-  DEFAULT_NAMESPACE,
+-  stringifyEntityRef,
+-  type Entity,
+-} from '@backstage/catalog-model';
+-import {
+-  catalogApiRef,
+-  useStarredEntities,
+-} from '@backstage/plugin-catalog-react';
++import { useAppNavigate } from '@backstage/frontend-plugin-api';
+ import {
+   ensureFont,
+-  PipelinesSummary,
++  FeedList,
++  feedSections,
+   PlatformIcon,
+-  usePipelineRuns,
+-  type PlatformIconName,
+ } from '@devex-kit/backstage-plugin-ui-kit-react';
++import { useFeed } from '../feed/useFeed';
++import { useServices } from '../feed/useServices';
+ import '../blocks/showcase/workspace.css';
+-import { Star } from './star';
+ import './home.css';
+ import { Reports } from './reports';
++import { YourServices } from './services';
+ 
+ const tools = [
+   [
+@@ -38,212 +30,15 @@ const tools = [
+   ],
+ ] as const;
+ 
+-const fields = [
+-  'kind',
+-  'metadata.name',
+-  'metadata.namespace',
+-  'metadata.description',
+-  'spec.type',
+-  'spec.lifecycle',
+-  'spec.owner',
+-];
+-const icons = new Map<string, PlatformIconName>([
+-  ['service', 'server'],
+-  ['website', 'globe'],
+-  ['library', 'book'],
+-  ['worker', 'layers'],
+-]);
+-
+-function ComponentRow({
+-  entity,
+-  starred,
+-  toggle,
+-}: {
+-  entity: Entity;
+-  starred: boolean;
+-  toggle: () => void;
+-}) {
+-  const { name, namespace = DEFAULT_NAMESPACE, description } = entity.metadata;
+-  const type = String(entity.spec?.type ?? 'component');
+-  const owner = String(entity.spec?.owner ?? 'Unassigned').replace(
+-    /^group:(default\/)?/i,
+-    '',
+-  );
+-  const lifecycle = String(entity.spec?.lifecycle ?? '');
+-  return (
+-    <li>
+-      <Link
+-        className="home-component"
+-        to={`/catalog/${encodeURIComponent(
+-          namespace,
+-        )}/component/${encodeURIComponent(name)}`}
+-      >
+-        <span className="home-symbol" data-type={type}>
+-          <PlatformIcon name={icons.get(type) ?? 'box'} />
+-        </span>
+-        <span className="home-summary">
+-          <strong>
+-            {namespace !== DEFAULT_NAMESPACE && `${namespace}/`}
+-            {name}
+-          </strong>
+-          <span>{description || type}</span>
+-        </span>
+-        <span className="home-owner">
+-          <PlatformIcon name="users" size={14} />
+-          {owner}
+-        </span>
+-        {lifecycle && (
+-          <span className="home-stage" data-stage={lifecycle}>
+-            {lifecycle}
+-          </span>
+-        )}
+-      </Link>
+-      <button
+-        type="button"
+-        className="home-star"
+-        aria-pressed={starred}
+-        aria-label={`Star ${name}`}
+-        title={starred ? 'Remove from starred' : 'Add to starred'}
+-        onClick={toggle}
+-      >
+-        <Star filled={starred} />
+-      </button>
+-    </li>
+-  );
+-}
+-
+-const pageSize = 7;
+-
+-function Components() {
+-  const catalog = useApi(catalogApiRef);
+-  const { isStarredEntity, toggleStarredEntity, starredEntities } =
+-    useStarredEntities();
+-  const [starsOnly, showStars] = useState(false);
+-  const [attempt, retry] = useState(0);
+-  const [result, setResult] = useState<
+-    { items: Entity[]; total: number } | 'failed'
+-  >();
+-  const refs = starsOnly ? starredEntities : undefined;
+-
+-  useEffect(() => {
+-    let current = true;
+-    async function read() {
+-      if (refs) {
+-        const componentRefs = [...refs].filter(ref =>
+-          ref.startsWith('component:'),
+-        );
+-        if (!componentRefs.length) return { items: [], total: 0 };
+-        const response = await catalog.getEntitiesByRefs({
+-          entityRefs: componentRefs,
+-          fields,
+-        });
+-        const items = response.items.filter((e): e is Entity => Boolean(e));
+-        return { items, total: items.length };
+-      }
+-      const response = await catalog.queryEntities({
+-        filter: { kind: 'Component' },
+-        fields,
+-        orderFields: { field: 'metadata.name', order: 'asc' },
+-        limit: pageSize,
+-      });
+-      return { items: response.items, total: response.totalItems };
+-    }
+-    setResult(undefined);
+-    read().then(
+-      data => {
+-        if (current) setResult(data);
+-      },
+-      () => {
+-        if (current) setResult('failed');
+-      },
+-    );
+-    return () => {
+-      current = false;
+-    };
+-  }, [catalog, refs, attempt]);
+-
+-  return (
+-    <section className="home-panel" aria-label="Software catalog">
+-      <div className="home-title">
+-        <h2>Software catalog</h2>
+-        <div className="hub-switch" role="group" aria-label="Catalog view">
+-          <button
+-            type="button"
+-            aria-pressed={!starsOnly}
+-            onClick={() => showStars(false)}
+-          >
+-            All
+-          </button>
+-          <button
+-            type="button"
+-            aria-pressed={starsOnly}
+-            onClick={() => showStars(true)}
+-          >
+-            Starred
+-          </button>
+-        </div>
+-      </div>
+-      {!result && (
+-        <p role="status" className="home-empty">
+-          Loading components…
+-        </p>
+-      )}
+-      {result === 'failed' && (
+-        <div className="home-empty" role="alert">
+-          Could not load the catalog.{' '}
+-          <button
+-            type="button"
+-            className="hub-link"
+-            onClick={() => retry(i => i + 1)}
+-          >
+-            Try again
+-          </button>
+-        </div>
+-      )}
+-      {result &&
+-        result !== 'failed' &&
+-        (result.items.length ? (
+-          <ul className="home-list">
+-            {result.items.map(entity => (
+-              <ComponentRow
+-                key={stringifyEntityRef(entity)}
+-                entity={entity}
+-                starred={isStarredEntity(entity)}
+-                toggle={() => toggleStarredEntity(entity)}
+-              />
+-            ))}
+-          </ul>
+-        ) : (
+-          <p role="status" className="home-empty">
+-            {starsOnly
+-              ? 'Select the star beside a component to save it here.'
+-              : 'No components are visible in the catalog.'}
+-          </p>
+-        ))}
+-      <footer>
+-        <span>
+-          {result &&
+-            result !== 'failed' &&
+-            `${
+-              result.items.length < result.total
+-                ? `${result.items.length} of `
+-                : ''
+-            }${result.total} ${
+-              result.total === 1 ? 'component' : 'components'
+-            }`}
+-        </span>
+-        <Link to="/catalog" className="hub-link">
+-          View catalog <PlatformIcon name="chevron-right" size={15} />
+-        </Link>
+-      </footer>
+-    </section>
+-  );
+-}
+-
+ export function PortalHome() {
+   const navigate = useAppNavigate();
+   const [params] = useSearchParams();
+-  const pipelines = usePipelineRuns();
++  const services = useServices();
++  const feed = useFeed(services.ownedRefs, services.starredRefs);
++  const sections = feedSections(feed.entries, {
++    ownedEntityRefs: services.ownedRefs ?? [],
++    starredEntityRefs: services.starredRefs,
++  });
+   useEffect(() => ensureFont('inter'), []);
+   return (
+     <div className="hub-shell dx-portal-page">
+@@ -281,59 +76,44 @@ export function PortalHome() {
+         </form>
+         {params.get('reports') === '1' && <Reports />}
+         <div className="home-grid">
+-          <Components />
+-          <div className="home-rail">
+-            <section className="home-panel">
+-              <div className="home-title">
+-                <h2>Pipeline activity</h2>
+-                {pipelines.demo && (
+-                  <span className="home-stage">Demo data</span>
+-                )}
+-              </div>
+-              <div className="home-runs">
+-                {pipelines.state === 'loading' && (
+-                  <p role="status">Loading pipeline runs…</p>
+-                )}
+-                {pipelines.state === 'error' && (
+-                  <p role="alert">Could not load pipeline runs.</p>
+-                )}
+-                {pipelines.state === 'ready' && (
+-                  <PipelinesSummary runs={pipelines.runs} limit={3} />
+-                )}
+-              </div>
+-              <footer>
+-                <Link to="/ui-kit/pipelines" className="hub-link">
+-                  Review pipelines{' '}
+-                  <PlatformIcon name="chevron-right" size={15} />
+-                </Link>
+-              </footer>
+-            </section>
+-            <nav className="home-panel" aria-label="Developer tools">
+-              <div className="home-title">
+-                <h2>Developer tools</h2>
+-                <Link
+-                  className="home-settings"
+-                  to="/theme-customizer"
+-                  aria-label="Customize theme"
+-                  title="Customize theme"
+-                >
+-                  <PlatformIcon name="palette" />
+-                </Link>
+-              </div>
+-              {tools.map(([icon, label, hint, to]) => (
+-                <Link key={to} className="home-tool" to={to}>
+-                  <span className="home-symbol">
+-                    <PlatformIcon name={icon} />
+-                  </span>
+-                  <span className="home-summary">
+-                    <strong>{label}</strong>
+-                    <span>{hint}</span>
+-                  </span>
+-                  <PlatformIcon name="chevron-right" size={16} />
+-                </Link>
+-              ))}
+-            </nav>
++          <div className="home-main">
++            <YourServices
++              services={services}
++              urgent={sections.needsYou.flatMap(row => row.entityRef ?? [])}
++            />
++            <FeedList
++              sections={sections}
++              loading={feed.loading.map(({ title }) => title)}
++              failed={feed.failed.map(({ title }) => title)}
++              incomplete={services.owned.state === 'error'}
++              onRetry={feed.retry}
++            />
+           </div>
++          <nav className="home-panel" aria-label="Developer tools">
++            <div className="home-title">
++              <h2>Developer tools</h2>
++              <Link
++                className="home-settings"
++                to="/theme-customizer"
++                aria-label="Customize theme"
++                title="Customize theme"
++              >
++                <PlatformIcon name="palette" />
++              </Link>
++            </div>
++            {tools.map(([icon, label, hint, to]) => (
++              <Link key={to} className="home-tool" to={to}>
++                <span className="home-symbol">
++                  <PlatformIcon name={icon} />
++                </span>
++                <span className="home-summary">
++                  <strong>{label}</strong>
++                  <span>{hint}</span>
++                </span>
++                <PlatformIcon name="chevron-right" size={16} />
++              </Link>
++            ))}
++          </nav>
+         </div>
+       </div>
+     </div>
+diff --git a/plugins/ui-kit/src/portal/services.tsx b/plugins/ui-kit/src/portal/services.tsx
+new file mode 100644
+index 0000000..0ceb26f
+--- /dev/null
++++ b/plugins/ui-kit/src/portal/services.tsx
+@@ -0,0 +1,112 @@
++import { Link } from 'react-router-dom';
++import {
++  DEFAULT_NAMESPACE,
++  stringifyEntityRef,
++  type Entity,
++} from '@backstage/catalog-model';
++import {
++  PlatformIcon,
++  type PlatformIconName,
++} from '@devex-kit/backstage-plugin-ui-kit-react';
++import { componentPath } from '../feed/paths';
++import { OWNED_LIMIT, type Services } from '../feed/useServices';
++
++const LIMIT = 6;
++const icons = new Map<string, PlatformIconName>([
++  ['service', 'server'],
++  ['website', 'globe'],
++  ['library', 'book'],
++  ['worker', 'layers'],
++]);
++
++function ServiceLink({ entity, urgent }: { entity: Entity; urgent: boolean }) {
++  const { name, namespace = DEFAULT_NAMESPACE, description } = entity.metadata;
++  const type = String(entity.spec?.type ?? 'component');
++  return (
++    <li>
++      <Link className="home-service" to={componentPath(entity)}>
++        <span className="home-symbol" data-type={type}>
++          <PlatformIcon name={icons.get(type) ?? 'box'} />
++        </span>
++        <span className="home-summary">
++          <strong>
++            {namespace !== DEFAULT_NAMESPACE && `${namespace}/`}
++            {name}
++          </strong>
++          {urgent ? (
++            <span className="home-urgent">Needs you</span>
++          ) : (
++            <span>{description || type}</span>
++          )}
++        </span>
++      </Link>
++    </li>
++  );
++}
++
++export function YourServices({
++  services: { owned, starred, retry },
++  urgent,
++}: {
++  services: Services;
++  /** Refs with an item in "Needs you". They come first. */
++  urgent: readonly string[];
++}) {
++  const byRef = new Map(
++    [...owned.items, ...starred.items].map(entity => [
++      stringifyEntityRef(entity),
++      entity,
++    ]),
++  );
++  const first = [...new Set(urgent)].filter(ref => byRef.has(ref));
++  const refs = [...new Set([...first, ...byRef.keys()])].slice(0, LIMIT);
++  const failed = owned.state === 'error' || starred.state === 'error';
++  const loading = owned.state === 'loading' || starred.state === 'loading';
++
++  return (
++    <section className="home-panel" aria-label="Your services">
++      <div className="home-title">
++        <h2>Your services</h2>
++        <Link to="/catalog" className="hub-link">
++          View catalog <PlatformIcon name="chevron-right" size={15} />
++        </Link>
++      </div>
++      {refs.length > 0 && (
++        <ul className="home-services">
++          {refs.map(ref => (
++            <ServiceLink
++              key={ref}
++              entity={byRef.get(ref)!}
++              urgent={first.includes(ref)}
++            />
++          ))}
++        </ul>
++      )}
++      {failed && (
++        <div className="home-empty" role="alert">
++          Could not load your services.{' '}
++          <button type="button" className="hub-link" onClick={retry}>
++            Try again
++          </button>
++        </div>
++      )}
++      {!failed && loading && (
++        <p role="status" className="home-empty">
++          Loading your services…
++        </p>
++      )}
++      {!failed && !loading && !refs.length && (
++        <p role="status" className="home-empty">
++          Star services in the <Link to="/catalog">catalog</Link> to follow them
++          here.
++        </p>
++      )}
++      {owned.total > OWNED_LIMIT && (
++        <p className="home-empty">
++          Your teams own {owned.total} components. The feed covers the first{' '}
++          {OWNED_LIMIT}.
++        </p>
++      )}
++    </section>
++  );
++}
