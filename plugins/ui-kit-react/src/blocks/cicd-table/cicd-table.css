@@ -45,6 +45,17 @@
 }
 .dx-run a {
   color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--devex-text-muted);
+  text-underline-offset: 3px;
+}
+.dx-run a:hover {
+  color: var(--devex-accent);
+  text-decoration-color: currentColor;
+}
+.dx-run a:focus-visible {
+  outline: 2px solid var(--devex-focus);
+  outline-offset: 2px;
 }
 .dx-run > span {
   font-size: 0.8125rem;
