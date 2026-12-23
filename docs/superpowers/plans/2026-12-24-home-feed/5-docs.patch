@@ -1,0 +1,173 @@
+diff --git a/.apm/instructions/repo.instructions.md b/.apm/instructions/repo.instructions.md
+index f8c63c8..c5816d6 100644
+--- a/.apm/instructions/repo.instructions.md
++++ b/.apm/instructions/repo.instructions.md
+@@ -72,7 +72,7 @@ Run from the repo root. One frontend at a time.
+ 
+ The integrated frontend in `plugins/theme-customizer/dev/index.tsx` binds UI Kit’s optional bots route to Platform Bots. The development backend in `plugins/platform-bots-backend/dev/index.ts` registers both plugins and always runs the Backstage catalog with sample entities from `dev/catalog/entities.yaml`. The catalog works without k3d. Use **Enter** for guest access.
+ 
+-- `/` opens **Developer home**. The `/home` alias reaches the same page. Search the catalog here or follow **Create component**.
++- `/` opens **Developer home**. The `/home` alias reaches the same page. It lists the guest team's services and a feed of what needs attention. Search the catalog here or follow **Create component**.
+ - `/catalog` filters software entities by kind, owner and lifecycle. Open `/catalog/default/component/payments-api` to check the entity header and overview.
+ - `/create` uses UI Kit’s `ServiceScaffold` for local YAML downloads. It does not register entities or provision infrastructure.
+ - `/ui-kit/service` uses demo data. It follows `payments-api` from a latency spike to logs, a trace and an editable investigation draft.
+diff --git a/.apm/skills/verify-devex-kit/features/ui-kit.md b/.apm/skills/verify-devex-kit/features/ui-kit.md
+index 6a4f668..e1edcc6 100644
+--- a/.apm/skills/verify-devex-kit/features/ui-kit.md
++++ b/.apm/skills/verify-devex-kit/features/ui-kit.md
+@@ -28,6 +28,7 @@ Preconditions include installed Chromium, free ports 3000 and 7007, and the evid
+ 
+ - **Run the integrated suite once.** Run `record ui env CI=true PLAYWRIGHT_HTML_OPEN=never PLAYWRIGHT_HTML_OUTPUT_DIR="$proof/ui-report" yarn playwright test --trace on --output "$proof/ui"`. Review `e2e-tests/portal.spec.ts`, `e2e-tests/connected.spec.ts` and `e2e-tests/showcase.spec.ts` alongside the theme and pipeline traces. Exercise changed examples manually if the suite does not cover them.
+ - **Navigate the portal.** At `/` and `/home`, check the **Developer home** heading. The theme editor appears at `/theme-customizer` only. Search for `payments-api`, check the query reaches `/catalog`, switch between list and grid, and open the component. Compare the entity header and overview with `dev/catalog/entities.yaml` for the owner, lifecycle and system. The development catalog should work without the local Kubernetes cluster.
++- **Read the feed.** At `/`, check **Needs you** shows `payments / build-and-test failed 2 times on main` with the reason `Your team owns payments-api`. Follow **Review pipelines**. Star `identity` in the catalog and check it joins **Your services**. The guest belongs to `team-payments` through `app-config.yaml`.
+ - **Create a draft.** Choose **Create component** on the home page. On `/create`, change the service name and verify the catalog and infrastructure YAML downloads contain the new name. Confirm no live infrastructure changes.
+ - **Test isolated failures.** The connected suite intercepts the UI Kit API. Verify the simulated Argo CD error clears on refresh while other data remains available. Follow the log into its trace and check that an inaccessible service URL shows an error without the demo. These checks use fixtures even if a live service is configured.
+ - **Investigate latency.** On `/ui-kit/service`, choose **Inspect logs**, search for `504`, select the upstream timeout and choose **Open trace**. Check the timeout in trace `ea1d0c44`. Choose **Draft investigation** and confirm **Mensagem** contains `payments-api`, `production` and the trace ID. The bot URL must omit the trace ID.
+@@ -35,8 +36,8 @@ Preconditions include installed Chromium, free ports 3000 and 7007, and the evid
+ - **Browse and scaffold.** On `/ui-kit/showcase`, search for `icon pack`. Select **Icon pack**, check **Code** for `<IconGallery />` and return to **Preview** to search the icons. Follow **Developer hub** → **Service catalog** → **New service** → **Infrastructure**. Verify **Download YAML** offers `infrastructure-request.yaml`.
+ - **Check interaction.** Inspect service cards, grid, icons and tooltips with pointer and keyboard. Check for serious or critical accessibility findings, unreachable controls and clipped lines on narrow screens.
+ - **Save a theme.** Preview an accent and font, cancel a change, then save and reload. Check persistence on the pipelines page and verify the low-contrast warning requires confirmation. Check accessibility in both modes.
+-- **Filter pipelines.** Expect `1 - 5 of 7` and `api / build-and-test` initially. Search for `infra` to see `infra / plan` without the API row. Check startup warnings.
+-- **Investigate on mobile.** Clear the search and choose **Failed** then **Investigate**. Verify `9f8e7d6` is in **Mensagem** but absent from the URL and chat log. Choose **Enviar**, open `investigacao.md` and confirm `HTTP 401` and the commit. Switch to Custo and confirm the draft is empty.
++- **Filter pipelines.** Expect `1 - 5 of 9` and `api / build-and-test` initially. Search for `infra` to see `infra / plan` without the API row. Check startup warnings.
++- **Investigate on mobile.** Search for `web / build-and-test`, choose **Failed** then **Investigate**. Verify `9f8e7d6` is in **Mensagem** but absent from the URL and chat log. Choose **Enviar**, open `investigacao.md` and confirm `HTTP 401` and the commit. Switch to Custo and confirm the draft is empty.
+ 
+ ## Gotchas
+ 
+diff --git a/.changeset/home-feed.md b/.changeset/home-feed.md
+new file mode 100644
+index 0000000..2256162
+--- /dev/null
++++ b/.changeset/home-feed.md
+@@ -0,0 +1,8 @@
++---
++'@devex-kit/backstage-plugin-ui-kit-react': minor
++'@devex-kit/backstage-plugin-ui-kit': minor
++---
++
++Turn Developer home into a feed. It shows what needs the signed-in user, what changed in their services and what affects all of engineering. Any plugin adds a source with `FeedSourceBlueprint`.
++
++Set `entityRef` on `PipelineRun` to show a failure to the team that owns the component. The component list moved to `/catalog`.
+diff --git a/README.md b/README.md
+index 7321e0f..81b1b94 100644
+--- a/README.md
++++ b/README.md
+@@ -4,7 +4,7 @@ A developer portal built on Backstage. Search the software catalog, find a servi
+ 
+ [Watch the 42-second portal tour](docs/media/portal.mp4) · [Investigate an incident](docs/media/developer-hub.mp4) · Portuguese captions &nbsp; · &nbsp; [Run locally](#develop) · [Install the page overrides](plugins/ui-kit/README.md#replace-backstage-pages) · [Browse the registry](docs/registry.md)
+ 
+-[![Developer home with a searchable Backstage catalog, starred components, pipeline activity and developer tools](docs/media/home.png)](docs/media/home.png)
++[![Developer home with the user's services, a feed of what needs attention and developer tools](docs/media/home.png)](docs/media/home.png)
+ 
+ ## Inside the portal
+ 
+@@ -49,7 +49,7 @@ With the local demo running and Playwright Chromium installed, run `node scripts
+ 
+ Run `yarn dev` and choose **Enter** to sign in as a guest. These examples use local fixtures. You can explore the complete workflow without cloud credentials or a cluster.
+ 
+-- [Home](http://localhost:3000/) opens the developer workspace. Star a service or search for `payments-api`. Follow its owner to the team, open an API definition or use **Inspect YAML**. The [catalog](http://localhost:3000/catalog) supports grid and list views.
++- [Home](http://localhost:3000/) opens the developer workspace. See what needs `team-payments`, then search for `payments-api`. Follow its owner to the team, open an API definition or use **Inspect YAML**. The [catalog](http://localhost:3000/catalog) supports grid and list views.
+ - [Create component](http://localhost:3000/create) generates a catalog entry and an illustrative infrastructure request for an HTTP API, queue worker or scheduled job.
+ - [Developer hub](http://localhost:3000/ui-kit/service) opens a latency incident for `payments-api`. Choose **Inspect logs**, search for `504`, expand the timeout and choose **Open trace**. Compare the rollout, PR and test results before drafting a handoff.
+ - [Demo service grid](http://localhost:3000/ui-kit/service?view=catalog) shows six services with health and owner filters. Choose **New service** to download a catalog entry and an illustrative infrastructure request. Nothing is provisioned.
+diff --git a/plugins/ui-kit/README.md b/plugins/ui-kit/README.md
+index 9d88c3d..640e415 100644
+--- a/plugins/ui-kit/README.md
++++ b/plugins/ui-kit/README.md
+@@ -61,7 +61,7 @@ const app = createApp({
+ });
+ ```
+ 
+-The sample assumes standard `/catalog` and `/catalog/:namespace/:kind/:name` paths and an existing catalog backend. It replaces the content of `page:home` and `page:catalog` and preserves the catalog route refs, tabs and native YAML inspector. The supplied Home renders its own panels, including the pipelines summary. Use the original Home extension if your host needs its configurable widget layout. The integrated sample also registers Platform Bots and Theme Customizer for the shortcuts on Home.
++The sample assumes standard `/catalog` and `/catalog/:namespace/:kind/:name` paths and an existing catalog backend. It replaces the content of `page:home` and `page:catalog` and preserves the catalog route refs, tabs and native YAML inspector. The supplied Home renders the signed-in user's services, the feed and the developer tools. Use the original Home extension if your host needs its configurable widget layout. The integrated sample also registers Platform Bots and Theme Customizer for the shortcuts on Home.
+ 
+ `devexStarterPages` adds `/home` as an alias of `/` and a local generator at `/create`. Omit this module when Scaffolder or another plugin already owns those paths. The generator produces draft files only. It never submits a task.
+ 
+@@ -124,7 +124,7 @@ empty data source.
+ 
+ ## Connect your CI provider
+ 
+-The Pipelines page, the Home panel and the Home widget read one Utility API.
++The Pipelines page, the Home feed and the Home widget read one Utility API.
+ It returns labelled sample runs until the host replaces it. Register a module
+ with the same extension name:
+ 
+@@ -162,7 +162,77 @@ export const ciModule = createFrontendModule({
+ 
+ `my-ci` is your own backend plugin. Keep provider tokens there and return only
+ runs the signed-in user may read. A failed request shows an error with a retry.
+-It never falls back to sample data.
++It never falls back to sample data. Set `entityRef` on each run to show its
++failures to the team that owns the component.
++
++## Add a source to the Home feed
++
++Developer home sorts feed items into **Needs you**, **Changed in your services**
++and **Across engineering**. Register one extension from any plugin to add a
++source. UI Kit does not change.
++
++```tsx
++import { createFrontendPlugin } from '@backstage/frontend-plugin-api';
++import { FeedSourceBlueprint } from '@devex-kit/backstage-plugin-ui-kit-react';
++import { deploysApiRef } from './api';
++
++const deploysSource = FeedSourceBlueprint.make({
++  params: {
++    source: {
++      id: 'deploys',
++      title: 'Deploys',
++      async load({ apis, signal, ownedEntityRefs }) {
++        const waiting = await apis
++          .get(deploysApiRef)!
++          .listWaiting({ entityRefs: ownedEntityRefs, signal });
++        return {
++          items: waiting.map(deploy => ({
++            id: deploy.id,
++            title: `${deploy.name} is waiting for approval`,
++            audience: { type: 'entity', entityRef: deploy.entityRef },
++            needsAction: true,
++            occurredAt: deploy.requestedAt,
++            action: { label: 'Review deploy', href: `/deploys/${deploy.id}` },
++          })),
++        };
++      },
++    },
++  },
++});
++
++export default createFrontendPlugin({
++  pluginId: 'deploys',
++  extensions: [deploysSource],
++});
++```
++
++- `entity` items reach the owning team and people who starred the component. `needsAction` puts them in **Needs you** for the owning team only.
++- `user` items always go to **Needs you** and need a `reason`. Return them only for the signed-in user.
++- `everyone` items go to **Across engineering**.
++- `href` accepts a path in the portal or an http(s) or mailto URL. An item with any other link appears without its action.
++- A source has 10 seconds. A failure names the source and offers a retry without hiding the others.
++
++UI Kit includes three sources. Pipeline failures ask for action on `main` and
++`master` unless `branches` says otherwise. Catalog problems cover orphaned and
++failing components. Announcements come from configuration, which every browser
++can read, so keep secrets out of it:
++
++```yaml
++app:
++  extensions:
++    - feed-source:ui-kit/pipelines:
++        config:
++          branches: [main, release]
++    - feed-source:ui-kit/announcements:
++        config:
++          items:
++            - title: Node 22 leaves internal support in January
++              href: https://example.com/node-24
++              publishedAt: '2026-12-23T12:00:00Z'
++              expiresAt: '2027-01-31T00:00:00Z'
++```
++
++Set a source to `false` to remove it, such as `feed-source:ui-kit/catalog: false`.
+ 
+ The bundled page uses the optional `bots` route. Register both plugins in the
+ host app and call `bind(uiKit.externalRoutes, { bots: platformBots.routes.root })`

@@ -1,0 +1,463 @@
+diff --git a/plugins/ui-kit/src/feed/announcements.ts b/plugins/ui-kit/src/feed/announcements.ts
+new file mode 100644
+index 0000000..9235b27
+--- /dev/null
++++ b/plugins/ui-kit/src/feed/announcements.ts
+@@ -0,0 +1,35 @@
++import { z } from 'zod/v4';
++import type { FeedItem } from '@devex-kit/backstage-plugin-ui-kit-react';
++
++const date = z.iso.datetime({ offset: true });
++
++export const announcementSchema = z.array(
++  z.object({
++    title: z.string().min(1),
++    href: z.string().min(1),
++    publishedAt: date,
++    expiresAt: date.optional(),
++  }),
++);
++
++export type Announcement = z.infer<typeof announcementSchema>[number];
++
++export function announcementItems(
++  announcements: readonly Announcement[],
++  now: number,
++): FeedItem[] {
++  return announcements
++    .filter(
++      ({ publishedAt, expiresAt }) =>
++        Date.parse(publishedAt) <= now &&
++        (!expiresAt || Date.parse(expiresAt) > now),
++    )
++    .map(({ title, href, publishedAt }) => ({
++      id: JSON.stringify([publishedAt, title]),
++      title,
++      audience: { type: 'everyone' },
++      tone: 'info',
++      occurredAt: publishedAt,
++      action: { label: 'Read more', href },
++    }));
++}
+diff --git a/plugins/ui-kit/src/feed/catalog.ts b/plugins/ui-kit/src/feed/catalog.ts
+new file mode 100644
+index 0000000..2ac045b
+--- /dev/null
++++ b/plugins/ui-kit/src/feed/catalog.ts
+@@ -0,0 +1,41 @@
++import { stringifyEntityRef, type Entity } from '@backstage/catalog-model';
++import type { FeedItem } from '@devex-kit/backstage-plugin-ui-kit-react';
++import { componentPath } from './paths';
++
++// ENTITY_STATUS_CATALOG_PROCESSING_TYPE in @backstage/catalog-client.
++const PROCESSING = 'backstage.io/catalog-processing';
++
++type WithStatus = Entity & {
++  status?: { items?: { type: string; level: string }[] };
++};
++
++/** Catalog problems the owning team can fix. The catalog has no date for them. */
++export function catalogItems(entities: readonly Entity[]): FeedItem[] {
++  return entities.flatMap(entity => {
++    const entityRef = stringifyEntityRef(entity);
++    const { name } = entity.metadata;
++    const base = {
++      audience: { type: 'entity', entityRef } as const,
++      needsAction: true,
++      tone: 'warning' as const,
++      action: { label: `Open ${name}`, href: componentPath(entity) },
++    };
++    const items: FeedItem[] = [];
++    if (entity.metadata.annotations?.['backstage.io/orphan'] === 'true')
++      items.push({
++        ...base,
++        id: `${entityRef}#orphan`,
++        title: `${name} lost its catalog source`,
++      });
++    const failed = (entity as WithStatus).status?.items?.some(
++      ({ type, level }) => type === PROCESSING && level === 'error',
++    );
++    if (failed)
++      items.push({
++        ...base,
++        id: `${entityRef}#processing`,
++        title: `${name} has a catalog processing error`,
++      });
++    return items;
++  });
++}
+diff --git a/plugins/ui-kit/src/feed/extensions.ts b/plugins/ui-kit/src/feed/extensions.ts
+new file mode 100644
+index 0000000..800d31d
+--- /dev/null
++++ b/plugins/ui-kit/src/feed/extensions.ts
+@@ -0,0 +1,124 @@
++import { z } from 'zod/v4';
++import {
++  ApiBlueprint,
++  createExtensionInput,
++  errorApiRef,
++  type ApiHolder,
++  type ApiRef,
++} from '@backstage/frontend-plugin-api';
++import { catalogApiRef } from '@backstage/plugin-catalog-react';
++import {
++  feedApiRef,
++  FeedSourceBlueprint,
++  pipelinesApiRef,
++  type FeedSource,
++} from '@devex-kit/backstage-plugin-ui-kit-react';
++import { announcementItems, announcementSchema } from './announcements';
++import { catalogItems } from './catalog';
++import { pipelineItems } from './pipelines';
++
++function need<T>(apis: ApiHolder, ref: ApiRef<T>): T {
++  const api = apis.get(ref);
++  if (!api) throw new Error(`No implementation for ${ref.id}`);
++  return api;
++}
++
++export const feedApi = ApiBlueprint.makeWithOverrides({
++  name: 'feed',
++  inputs: {
++    sources: createExtensionInput([FeedSourceBlueprint.dataRefs.source]),
++  },
++  factory(originalFactory, { inputs }) {
++    const sources = new Map<string, FeedSource>();
++    const repeated: string[] = [];
++    for (const input of inputs.sources) {
++      const source = input.get(FeedSourceBlueprint.dataRefs.source);
++      if (sources.has(source.id)) repeated.push(source.id);
++      else sources.set(source.id, source);
++    }
++    return originalFactory(defineParams =>
++      defineParams({
++        api: feedApiRef,
++        deps: { errorApi: errorApiRef },
++        factory: ({ errorApi }) => {
++          // Hidden errors reach the console, not the person using the portal.
++          // A setup mistake, so the person integrating must see it. Posting
++          // later keeps this factory free of updates while React renders.
++          for (const id of repeated)
++            Promise.resolve().then(() =>
++              errorApi.post(
++                new Error(`Feed source "${id}" is registered twice.`),
++              ),
++            );
++          return { sources: [...sources.values()] };
++        },
++      }),
++    );
++  },
++});
++
++const pipelinesSource = FeedSourceBlueprint.makeWithOverrides({
++  name: 'pipelines',
++  configSchema: {
++    branches: z.array(z.string().min(1)).default(['main', 'master']),
++  },
++  factory: (originalFactory, { config }) =>
++    originalFactory({
++      source: {
++        id: 'pipelines',
++        title: 'Pipelines',
++        async load({ apis, signal }) {
++          const { runs, demo } = await need(apis, pipelinesApiRef).listRuns({
++            signal,
++          });
++          return { items: pipelineItems(runs, config.branches), demo };
++        },
++      },
++    }),
++});
++
++const catalogSource = FeedSourceBlueprint.make({
++  name: 'catalog',
++  params: {
++    source: {
++      id: 'catalog',
++      title: 'Software catalog',
++      async load({ apis, ownedEntityRefs }) {
++        if (!ownedEntityRefs.length) return { items: [] };
++        const { items } = await need(apis, catalogApiRef).getEntitiesByRefs({
++          entityRefs: [...ownedEntityRefs],
++          fields: [
++            'kind',
++            'metadata.name',
++            'metadata.namespace',
++            'metadata.annotations',
++            'status',
++          ],
++        });
++        return { items: catalogItems(items.flatMap(entity => entity ?? [])) };
++      },
++    },
++  },
++});
++
++const announcementsSource = FeedSourceBlueprint.makeWithOverrides({
++  name: 'announcements',
++  configSchema: { items: announcementSchema.default([]) },
++  factory: (originalFactory, { config }) =>
++    originalFactory({
++      source: {
++        id: 'announcements',
++        title: 'Announcements',
++        load: async () => ({
++          items: announcementItems(config.items, Date.now()),
++        }),
++      },
++    }),
++});
++
++export const feedExtensions = [
++  feedApi,
++  pipelinesSource,
++  catalogSource,
++  announcementsSource,
++];
+diff --git a/plugins/ui-kit/src/feed/items.test.ts b/plugins/ui-kit/src/feed/items.test.ts
+new file mode 100644
+index 0000000..a75a6ff
+--- /dev/null
++++ b/plugins/ui-kit/src/feed/items.test.ts
+@@ -0,0 +1,135 @@
++import type { PipelineRun } from '@devex-kit/backstage-plugin-ui-kit-react';
++import { announcementItems, announcementSchema } from './announcements';
++import { catalogItems } from './catalog';
++import { pipelineItems } from './pipelines';
++
++const run = (
++  status: PipelineRun['status'],
++  hour: number,
++  over: Partial<PipelineRun> = {},
++): PipelineRun => ({
++  id: `${hour}`,
++  pipeline: 'build-and-test',
++  branch: 'main',
++  commit: 'abc1234',
++  actor: 'eva',
++  status,
++  durationSec: 60,
++  startedAt: `2026-12-20T${String(hour).padStart(2, '0')}:00:00Z`,
++  entityRef: 'component:default/payments-api',
++  ...over,
++});
++const main = ['main', 'master'];
++
++describe('pipelineItems', () => {
++  it('counts the failures since the last success, in any input order', () => {
++    const items = pipelineItems(
++      [
++        run('failed', 9),
++        run('failed', 1),
++        run('success', 2),
++        run('running', 12),
++        run('failed', 11),
++        run('canceled', 10),
++      ],
++      main,
++    );
++    expect(items).toEqual([
++      expect.objectContaining({
++        title: 'build-and-test failed 2 times on main',
++        needsAction: true,
++        occurredAt: '2026-12-20T11:00:00Z',
++      }),
++      expect.objectContaining({
++        id: 'total',
++        title: '1 pipeline is failing on main or master',
++        audience: { type: 'everyone' },
++        occurredAt: '2026-12-20T11:00:00Z',
++      }),
++    ]);
++  });
++
++  it('is quiet after a recovery and before any run finishes', () => {
++    expect(pipelineItems([run('success', 9), run('failed', 8)], main)).toEqual(
++      [],
++    );
++    expect(pipelineItems([run('running', 9)], main)).toEqual([]);
++  });
++
++  it('does not ask for action on other branches or count them in the total', () => {
++    const items = pipelineItems([run('failed', 9, { branch: 'feat/x' })], main);
++    expect(items).toHaveLength(1);
++    expect(items[0]).toMatchObject({
++      title: 'build-and-test failed once on feat/x',
++      needsAction: false,
++    });
++  });
++
++  it('counts runs without a service only in the total', () => {
++    const items = pipelineItems(
++      [
++        run('failed', 9, { entityRef: undefined }),
++        run('failed', 8, { entityRef: 'other' }),
++      ],
++      main,
++    );
++    expect(items.map(({ title }) => title)).toEqual([
++      'build-and-test failed once on main',
++      '2 pipelines are failing on main or master',
++    ]);
++  });
++});
++
++it('reports orphans and processing errors with no date', () => {
++  const entity = (name: string, annotations = {}, status = {}) => ({
++    apiVersion: 'v1',
++    kind: 'Component',
++    metadata: { name, annotations },
++    status,
++  });
++  const problem = (level: string) => ({
++    items: [{ type: 'backstage.io/catalog-processing', level, message: 'x' }],
++  });
++  const items = catalogItems([
++    entity('fine'),
++    entity('orphan', { 'backstage.io/orphan': 'true' }),
++    entity('broken', {}, problem('error')),
++    entity('warned', {}, problem('warning')),
++  ]);
++  expect(items.map(({ title }) => title)).toEqual([
++    'orphan lost its catalog source',
++    'broken has a catalog processing error',
++  ]);
++  expect(items[0]).toMatchObject({
++    needsAction: true,
++    action: { href: '/catalog/default/component/orphan' },
++  });
++  expect(items[0].occurredAt).toBeUndefined();
++});
++
++it('shows announcements only between publication and expiry', () => {
++  const at = (title: string, publishedAt: string, expiresAt?: string) => ({
++    title,
++    href: 'https://example.com',
++    publishedAt,
++    expiresAt,
++  });
++  const items = announcementItems(
++    [
++      at('open', '2026-12-01T00:00:00Z'),
++      at('current', '2026-12-01T00:00:00Z', '2026-12-30T00:00:00Z'),
++      at('expired', '2026-12-01T00:00:00Z', '2026-12-24T00:00:00Z'),
++      at('future', '2026-12-25T00:00:00Z'),
++    ],
++    Date.parse('2026-12-24T00:00:00Z'),
++  );
++  expect(items.map(({ title }) => title)).toEqual(['open', 'current']);
++});
++
++it('rejects an announcement whose date cannot be compared', () => {
++  expect(
++    announcementSchema.safeParse([
++      { title: 'x', href: '/x', publishedAt: 'tomorrow' },
++    ]).success,
++  ).toBe(false);
++});
+diff --git a/plugins/ui-kit/src/feed/paths.ts b/plugins/ui-kit/src/feed/paths.ts
+new file mode 100644
+index 0000000..d7757f1
+--- /dev/null
++++ b/plugins/ui-kit/src/feed/paths.ts
+@@ -0,0 +1,6 @@
++import { DEFAULT_NAMESPACE, type Entity } from '@backstage/catalog-model';
++
++export const componentPath = ({ metadata }: Entity) =>
++  `/catalog/${encodeURIComponent(
++    metadata.namespace ?? DEFAULT_NAMESPACE,
++  )}/component/${encodeURIComponent(metadata.name)}`;
+diff --git a/plugins/ui-kit/src/feed/pipelines.ts b/plugins/ui-kit/src/feed/pipelines.ts
+new file mode 100644
+index 0000000..fde1376
+--- /dev/null
++++ b/plugins/ui-kit/src/feed/pipelines.ts
+@@ -0,0 +1,66 @@
++import {
++  normalizeEntityRef,
++  type FeedItem,
++  type PipelineRun,
++} from '@devex-kit/backstage-plugin-ui-kit-react';
++
++const action = { label: 'Review pipelines', href: '/ui-kit/pipelines' };
++
++/** One item per pipeline whose latest finished run failed. */
++export function pipelineItems(
++  runs: readonly PipelineRun[],
++  branches: readonly string[],
++): FeedItem[] {
++  const groups = new Map<string, PipelineRun[]>();
++  for (const run of runs) {
++    // Canceled runs prove neither a failure nor a recovery.
++    if (run.status !== 'failed' && run.status !== 'success') continue;
++    const service = run.entityRef ? normalizeEntityRef(run.entityRef) : '';
++    const key = JSON.stringify([service, run.pipeline, run.branch]);
++    const group = groups.get(key);
++    if (group) group.push(run);
++    else groups.set(key, [run]);
++  }
++
++  const items: FeedItem[] = [];
++  let broken = 0;
++  let latest = '';
++  for (const [key, group] of groups) {
++    group.sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt));
++    const recovered = group.findIndex(run => run.status === 'success');
++    const failures = recovered < 0 ? group.length : recovered;
++    if (!failures) continue;
++    const { pipeline, branch, entityRef, startedAt } = group[0];
++    const needsAction = branches.includes(branch);
++    if (needsAction) {
++      broken += 1;
++      if (!latest || Date.parse(startedAt) > Date.parse(latest))
++        latest = startedAt;
++    }
++    if (!entityRef) continue;
++    items.push({
++      id: key,
++      title: `${pipeline} failed ${
++        failures === 1 ? 'once' : `${failures} times`
++      } on ${branch}`,
++      audience: { type: 'entity', entityRef },
++      needsAction,
++      tone: 'danger',
++      occurredAt: startedAt,
++      action,
++    });
++  }
++  if (broken) {
++    items.push({
++      id: 'total',
++      title: `${broken} ${
++        broken === 1 ? 'pipeline is' : 'pipelines are'
++      } failing on ${branches.join(' or ')}`,
++      audience: { type: 'everyone' },
++      tone: 'warning',
++      occurredAt: latest,
++      action,
++    });
++  }
++  return items;
++}
+diff --git a/plugins/ui-kit/src/plugin.tsx b/plugins/ui-kit/src/plugin.tsx
+index 9c7222a..66ed327 100644
+--- a/plugins/ui-kit/src/plugin.tsx
++++ b/plugins/ui-kit/src/plugin.tsx
+@@ -14,6 +14,7 @@ import {
+ } from '@backstage/frontend-plugin-api';
+ import type { BotDraft } from '@devex-kit/backstage-plugin-platform-bots-common';
+ import { pipelinesApi } from './extensions/pipelinesApi';
++import { feedExtensions } from './feed/extensions';
+ import { pipelinesWidget } from './extensions/pipelinesWidget';
+ import {
+   CicdTable,
+@@ -161,6 +162,7 @@ export const uiKitPlugin = createFrontendPlugin({
+   externalRoutes: { bots },
+   extensions: [
+     pipelinesApi,
++    ...feedExtensions,
+     servicePage,
+     showcasePage,
+     pipelinesPage,
