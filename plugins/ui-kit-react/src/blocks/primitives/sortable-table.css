@@ -1,0 +1,69 @@
+.dx-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--devex-text);
+  font-size: 0.875rem;
+}
+.dx-table th,
+.dx-table td {
+  padding: 10px 12px;
+  text-align: start;
+  vertical-align: middle;
+  font-weight: 400;
+}
+.dx-table tr + tr > *,
+.dx-table tbody > tr:first-child > * {
+  border-top: 1px solid var(--devex-border);
+}
+.dx-table tbody tr:hover {
+  background: var(--devex-surface-raised);
+}
+.dx-table thead th {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--devex-text-muted);
+}
+.dx-table thead button {
+  padding: 4px 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.dx-table thead button:hover {
+  color: var(--devex-text);
+}
+.dx-table thead button:focus-visible {
+  outline: 2px solid var(--devex-focus);
+  outline-offset: 2px;
+}
+.dx-table td.dx-table-empty {
+  padding-block: 28px;
+}
+.dx-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 12px;
+  padding: 12px;
+  font-size: 0.8125rem;
+  color: var(--devex-text-muted);
+  border-top: 1px solid var(--devex-border);
+}
+.dx-pagination select {
+  min-height: 32px;
+  margin-inline-start: 6px;
+  padding: 4px 8px;
+  font: inherit;
+  color: var(--devex-text);
+  background: var(--devex-surface);
+  border: 1px solid var(--devex-border);
+  border-radius: var(--devex-control-radius);
+}
+.dx-pagination select:focus-visible {
+  outline: 2px solid var(--devex-focus);
+  outline-offset: 2px;
+}

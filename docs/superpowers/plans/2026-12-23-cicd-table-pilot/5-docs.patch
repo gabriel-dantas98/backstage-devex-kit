@@ -1,0 +1,126 @@
+diff --git a/.apm/skills/verify-devex-kit/features/registry.md b/.apm/skills/verify-devex-kit/features/registry.md
+index 531bb5a..a7725da 100644
+--- a/.apm/skills/verify-devex-kit/features/registry.md
++++ b/.apm/skills/verify-devex-kit/features/registry.md
+@@ -25,9 +25,9 @@ Preconditions include an immutable install and the candidate registry manifest.
+ 
+ - **Build.** Run `record registry yarn registry:build`. Inspect `public/r/<name>.json` for each changed item. Require nonempty file content and the destinations in `registry.json`.
+ - **Check widget imports.** Run `record imports node --test scripts/architecture/registry.test.mjs`. Expect relative imports to resolve within the copied widget and table.
+-- **Check the isolated app.** Run `record consumer yarn registry:verify`. The shadcn CLI installs from a loopback registry. Expect 12 blocks and 40 unique file paths in the current fixture. Count them with `grep '^Installed ' "$proof/consumer.log" | sort -u | wc -l`. Confirm the app typechecks without DevEx Kit package dependencies or imports.
++- **Check the isolated app.** Run `record consumer yarn registry:verify`. The shadcn CLI installs from a loopback registry. Expect 12 blocks and 50 unique file paths in the current fixture. Count them with `grep '^Installed ' "$proof/consumer.log" | sort -u | wc -l`. Confirm the app typechecks without DevEx Kit package dependencies or imports.
+ 
+ ## Gotchas
+ 
+-- The table bundles the same status files as `status-filters`. Shared destinations must have identical content. Both `platform` and `observability` need explicit filter dependencies for standalone installs.
++- The table bundles the same status files as `status-filters`, plus `tokens/tokens.css`, the primitives and `markdown/sanitize-href.ts`. Shared destinations must have identical content. Both `platform` and `observability` need explicit filter dependencies for standalone installs.
+ - The fixture in `scripts/architecture/verify-registry-consumer.mjs` covers a subset of the registry. Check changes to other items separately. The helper removes the temporary app and server after the check. Keep generated files out of commits and use Playwright to verify rendering.
+diff --git a/.changeset/pipelines-design-system.md b/.changeset/pipelines-design-system.md
+new file mode 100644
+index 0000000..49b639f
+--- /dev/null
++++ b/.changeset/pipelines-design-system.md
+@@ -0,0 +1,8 @@
++---
++'@devex-kit/backstage-plugin-ui-kit-react': minor
++'@devex-kit/backstage-plugin-ui-kit': minor
++---
++
++Add `--devex-*` design tokens and move the pipelines table, its summary and the status filters off `@backstage/ui`. Hosts connect their CI provider by replacing `pipelinesApiRef`.
++
++`CicdTable` and `PipelinesSummary` now require `runs`. Sample data is labelled with `demo`, and a failed request shows an error instead of samples.
+diff --git a/docs/registry.md b/docs/registry.md
+index 58e1229..bfd5d09 100644
+--- a/docs/registry.md
++++ b/docs/registry.md
+@@ -35,13 +35,13 @@ For a standalone filter bar, use `@devex-kit/status-filters`. Import
+ `createStatusEngine` from `status-filters/status-engine` and `StatusFilters`
+ from `status-filters/status-filters` under the generated directory. The
+ `cicd-table` item already includes these files for offline installation.
+-Files land in `src/components/devex-kit/*`. To install the widget, use `npx shadcn@latest add @devex-kit/pipelines-widget` with the registry URL configured above. It also installs the table block. Import `pipelinesWidget` from `pipelines-widget/pipelines-widget` and add it to your frontend plugin's extensions. Both the widget and `PipelinesSummary` retain the same import path.
++Files land in `src/components/devex-kit/*`. To install the widget, use `npx shadcn@latest add @devex-kit/pipelines-widget` with the registry URL configured above. It also installs the table block. Import `pipelinesWidget` from `pipelines-widget/pipelines-widget` and add it to your frontend plugin's extensions. Both the widget and `PipelinesSummary` retain the same import path. Edit the copied `pipelines-widget/pipelines-source.ts` to replace the sample runs with your own.
+ 
+ The registry copies the reusable sources from `plugins/ui-kit-react` and the Home extension from `plugins/ui-kit`. Its local `./pipelines-summary` import resolves directly to the copied block, so consumers do not need either DevEx Kit package.
+ 
+ ## Install developer tools
+ 
+-Choose the blocks your plugin needs. Keeping `baseColor` empty avoids fetching a remote Tailwind palette. These blocks use Backstage UI tokens. Load `@backstage/ui/css/styles.css` in your host frontend.
++Choose the blocks your plugin needs. Keeping `baseColor` empty avoids fetching a remote Tailwind palette. The `cicd-table`, `status-filters` and `pipelines-widget` items bring their own `tokens/tokens.css` and need no Backstage UI package. The other blocks still use Backstage UI tokens. Load `@backstage/ui/css/styles.css` in your host frontend.
+ 
+ ```bash
+ npx shadcn@latest add @devex-kit/platform @devex-kit/scaffold
+diff --git a/plugins/ui-kit-react/README.md b/plugins/ui-kit-react/README.md
+index ae6c2cb..8b40277 100644
+--- a/plugins/ui-kit-react/README.md
++++ b/plugins/ui-kit-react/README.md
+@@ -1,6 +1,6 @@
+ # @devex-kit/backstage-plugin-ui-kit-react
+ 
+-Reusable blocks built on `@backstage/ui`. Add this web library to your frontend plugin's dependencies and import from the package root.
++Reusable blocks for Backstage. The pipelines table, its summary and the status filters use the kit's own `--devex-*` tokens. Other blocks still use `@backstage/ui`. Add this web library to your frontend plugin's dependencies and import from the package root.
+ 
+ ```tsx
+ import {
+@@ -19,7 +19,7 @@ export function Runs({ runs }: { runs: PipelineRun[] }) {
+ }
+ ```
+ 
+-Omitting `runs` shows demo data. Pass an array for live results. The UI Kit plugin registers the pages and Home widget. Run `yarn dev` from the repository root, sign in as a guest and open [UI Showcase](http://localhost:3000/ui-kit/showcase). Choose **Code** to copy a working component import and example.
++The host always supplies `runs`. Pass `demo` to label sample data, and `state` with `onRetry` while a request is pending or failed. In plugins that render the UI Kit pages, replace `pipelinesApiRef` once instead of passing runs to each screen. The UI Kit plugin registers the pages and Home widget. Run `yarn dev` from the repository root, sign in as a guest and open [UI Showcase](http://localhost:3000/ui-kit/showcase). Choose **Code** to copy a working component import and example.
+ 
+ ## Compose a service view
+ 
+diff --git a/plugins/ui-kit/README.md b/plugins/ui-kit/README.md
+index 0da305c..9d88c3d 100644
+--- a/plugins/ui-kit/README.md
++++ b/plugins/ui-kit/README.md
+@@ -120,7 +120,49 @@ queued and canceled runs in that order. Only a nonempty set of successes is gree
+ 
+ Use `<CicdTable runs={runs} onInvestigate={openInvestigation} />` to receive the
+ selected failed run. Omit the callback to hide the action. Pass `[]` for an
+-empty data source. Omitting `runs` loads demo data.
++empty data source.
++
++## Connect your CI provider
++
++The Pipelines page, the Home panel and the Home widget read one Utility API.
++It returns labelled sample runs until the host replaces it. Register a module
++with the same extension name:
++
++```tsx
++import {
++  ApiBlueprint,
++  createFrontendModule,
++  discoveryApiRef,
++  fetchApiRef,
++} from '@backstage/frontend-plugin-api';
++import { pipelinesApiRef } from '@devex-kit/backstage-plugin-ui-kit-react';
++
++export const ciModule = createFrontendModule({
++  pluginId: 'ui-kit',
++  extensions: [
++    ApiBlueprint.make({
++      name: 'pipelines',
++      params: defineParams =>
++        defineParams({
++          api: pipelinesApiRef,
++          deps: { discovery: discoveryApiRef, fetchApi: fetchApiRef },
++          factory: ({ discovery, fetchApi }) => ({
++            async listRuns({ signal }) {
++              const base = await discovery.getBaseUrl('my-ci');
++              const response = await fetchApi.fetch(`${base}/runs`, { signal });
++              if (!response.ok) throw new Error('Pipeline request failed');
++              return { runs: await response.json() };
++            },
++          }),
++        }),
++    }),
++  ],
++});
++```
++
++`my-ci` is your own backend plugin. Keep provider tokens there and return only
++runs the signed-in user may read. A failed request shows an error with a retry.
++It never falls back to sample data.
+ 
+ The bundled page uses the optional `bots` route. Register both plugins in the
+ host app and call `bind(uiKit.externalRoutes, { bots: platformBots.routes.root })`

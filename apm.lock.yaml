@@ -11837,7 +11837,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:5f27e34304affe8a80389b13612492e52c68f0eabc2dfb62cc32f19ca7595db5
+  content_hash: sha256:0804b9dd788386fb872f3d02d4dce3afd301050a2631517e6a44798bbb12a66c
 - kind: project-relative
   target: claude
   value: .claude/skills/verify-devex-kit/features/ui-kit.md
@@ -19487,7 +19487,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:5f27e34304affe8a80389b13612492e52c68f0eabc2dfb62cc32f19ca7595db5
+  content_hash: sha256:0804b9dd788386fb872f3d02d4dce3afd301050a2631517e6a44798bbb12a66c
 - kind: project-relative
   target: codex
   value: .agents/skills/verify-devex-kit/features/ui-kit.md
@@ -19649,7 +19649,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:3fd01041f112646ed761d1e5de4e19f819e8511c25332d5acb6cebaca3037adc
+  content_hash: sha256:bce88ec2a696f43673a1aa8ead11c96d5d206fede2acb5e3f11a63d66a2bc6ef
 - kind: project-relative
   target: cursor
   value: .cursor/rules/cloud-agent.mdc
@@ -19710,7 +19710,7 @@ local_deployed_file_hashes:
   .agents/skills/verify-devex-kit/features/agents.md: sha256:4e511ca1c58bb4961cf24970793d547d705788108dba6405aaa32382fd46ce14
   .agents/skills/verify-devex-kit/features/packages.md: sha256:2dc43c155edd0693fdb5a08d8e8d995e47dd68dc8e90e8a39b8c3a9d1dbf6540
   .agents/skills/verify-devex-kit/features/platform-bots.md: sha256:22a211686adc1a4c0a4020839e60402ae366b9963ccc8e236db70191c59acfec
-  .agents/skills/verify-devex-kit/features/registry.md: sha256:5f27e34304affe8a80389b13612492e52c68f0eabc2dfb62cc32f19ca7595db5
+  .agents/skills/verify-devex-kit/features/registry.md: sha256:0804b9dd788386fb872f3d02d4dce3afd301050a2631517e6a44798bbb12a66c
   .agents/skills/verify-devex-kit/features/ui-kit.md: sha256:a02480100d716d244d01f6b94a14833dd27aa0390e1839d09f9b39f0e317f9d2
   .claude/skills/optimize-doc-videos/SKILL.md: sha256:b05ea02483408b5664e0d8ed69f5d63c695910e2c362a6e8fc8a7826bb74b011
   .claude/skills/optimize-doc-videos/check_video.py: sha256:822f9c4297348a7877d30fab7fd9ede55d8b8eb5a1bf83bbef80613507176095
@@ -19721,8 +19721,8 @@ local_deployed_file_hashes:
   .claude/skills/verify-devex-kit/features/agents.md: sha256:4e511ca1c58bb4961cf24970793d547d705788108dba6405aaa32382fd46ce14
   .claude/skills/verify-devex-kit/features/packages.md: sha256:2dc43c155edd0693fdb5a08d8e8d995e47dd68dc8e90e8a39b8c3a9d1dbf6540
   .claude/skills/verify-devex-kit/features/platform-bots.md: sha256:22a211686adc1a4c0a4020839e60402ae366b9963ccc8e236db70191c59acfec
-  .claude/skills/verify-devex-kit/features/registry.md: sha256:5f27e34304affe8a80389b13612492e52c68f0eabc2dfb62cc32f19ca7595db5
+  .claude/skills/verify-devex-kit/features/registry.md: sha256:0804b9dd788386fb872f3d02d4dce3afd301050a2631517e6a44798bbb12a66c
   .claude/skills/verify-devex-kit/features/ui-kit.md: sha256:a02480100d716d244d01f6b94a14833dd27aa0390e1839d09f9b39f0e317f9d2
-  .cursor/rules/architecture.mdc: sha256:3fd01041f112646ed761d1e5de4e19f819e8511c25332d5acb6cebaca3037adc
+  .cursor/rules/architecture.mdc: sha256:bce88ec2a696f43673a1aa8ead11c96d5d206fede2acb5e3f11a63d66a2bc6ef
   .cursor/rules/cloud-agent.mdc: sha256:325657596b432fcf24d17e2c9f4d618f2135f193352db13fc5e2c8db7c3c672b
   .cursor/rules/repo.mdc: sha256:12aabf8f47a61c5e71e6631d6f3e2b2fdd7eba17e5c5835cdbe3fd2ed895d907

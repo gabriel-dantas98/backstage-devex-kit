@@ -1,37 +1,37 @@
 import { pipelineHealth } from '../cicd-table/pipelines';
-import { Flex, Text } from '@backstage/ui';
 import {
   StatusBadge,
   formatDuration,
   type PipelineRun,
 } from '../cicd-table/cicd-table';
-import { mockPipelineRuns } from '../cicd-table/mock-pipelines';
+import '../tokens/tokens.css';
+import './pipelines-widget.css';
+
+export interface PipelinesSummaryProps {
+  runs: PipelineRun[];
+  limit?: number;
+}
 
 /** Body only: the home plugin already wraps widgets in a titled card. */
 export const PipelinesSummary = ({
-  runs = mockPipelineRuns,
+  runs,
   limit = 4,
-}: {
-  runs?: PipelineRun[];
-  limit?: number;
-}) => {
+}: PipelinesSummaryProps) => {
   const health = pipelineHealth(runs);
   return (
-    <Flex direction="column" gap="2">
-      <Text color={health.color} variant="body-small">
-        {health.text}
-      </Text>
-      {runs.slice(0, limit).map(run => (
-        <Flex key={run.id} justify="between" align="center">
-          <Text variant="body-medium">{run.pipeline}</Text>
-          <Flex gap="2" align="center">
-            <Text variant="body-small" color="secondary">
-              {formatDuration(run.durationSec)}
-            </Text>
-            <StatusBadge status={run.status} />
-          </Flex>
-        </Flex>
-      ))}
-    </Flex>
+    <div className="dx-runs">
+      <p data-health={health.color}>{health.text}</p>
+      <ul>
+        {runs.slice(0, limit).map(run => (
+          <li key={run.id}>
+            {run.pipeline}
+            <span>
+              <small>{formatDuration(run.durationSec)}</small>
+              <StatusBadge status={run.status} />
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 };

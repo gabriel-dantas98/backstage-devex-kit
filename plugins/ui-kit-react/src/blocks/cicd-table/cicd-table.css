@@ -2,8 +2,8 @@
   container-type: inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--bui-space-4);
-  color: var(--bui-fg-primary);
+  gap: 16px;
+  color: var(--devex-text);
   font-variant-numeric: tabular-nums;
 }
 .dx-tools,
@@ -24,16 +24,13 @@
 }
 .dx-tools span {
   font-size: 0.875rem;
-  color: var(--bui-fg-secondary);
-}
-.dx-tools .bui-SearchField {
-  max-width: 24rem;
+  color: var(--devex-text-muted);
 }
 .dx-grid {
-  background: var(--bui-bg-neutral-1);
-  padding: 0 16px 12px;
-  border-radius: var(--bui-radius-4);
-  border: 1px solid var(--bui-border-1);
+  background: var(--devex-surface);
+  overflow: hidden;
+  border-radius: var(--devex-panel-radius);
+  border: 1px solid var(--devex-border);
 }
 .dx-run {
   display: grid;
@@ -46,12 +43,26 @@
   font-size: 0.9375rem;
   font-weight: 600;
 }
+.dx-run a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--devex-text-muted);
+  text-underline-offset: 3px;
+}
+.dx-run a:hover {
+  color: var(--devex-accent);
+  text-decoration-color: currentColor;
+}
+.dx-run a:focus-visible {
+  outline: 2px solid var(--devex-focus);
+  outline-offset: 2px;
+}
 .dx-run > span {
   font-size: 0.8125rem;
-  color: var(--bui-fg-secondary);
+  color: var(--devex-text-muted);
 }
 .dx-run code {
-  font-family: var(--bui-font-monospace);
+  font-family: var(--devex-font-mono);
   margin-left: 4px;
 }
 .dx-status {
@@ -62,7 +73,7 @@
   font-weight: 500;
 }
 .dx-status[data-status='failed'] {
-  color: var(--bui-fg-primary);
+  color: var(--devex-text);
   font-weight: 650;
 }
 .dx-actions {
@@ -74,9 +85,8 @@
     flex-direction: column;
     align-items: stretch;
   }
-  .dx-tools .bui-SearchField {
+  .dx-tools .dx-search {
     max-width: none;
-    flex: auto;
   }
   .dx-filters {
     display: grid;
@@ -91,17 +101,9 @@
   .dx-run {
     width: 100%;
   }
-  .dx-grid {
-    padding-inline: 8px;
-  }
 }
 @container (max-width: 330px) {
   .dx-filters {
     grid-template-columns: repeat(2, 1fr);
   }
-}
-
-/* Secondary metadata must stay readable on the darker theme's hovered row. */
-[data-theme-mode='dark'] .dx-pipelines {
-  --bui-fg-secondary: #dedede;
 }

@@ -1,0 +1,344 @@
+diff --git a/plugins/ui-kit-react/package.json b/plugins/ui-kit-react/package.json
+index e59d9e0..ce50ee0 100644
+--- a/plugins/ui-kit-react/package.json
++++ b/plugins/ui-kit-react/package.json
+@@ -32,6 +32,7 @@
+     "postpack": "backstage-cli package postpack"
+   },
+   "dependencies": {
++    "@backstage/frontend-plugin-api": "^1.0.0",
+     "@backstage/ui": "^0.20.0",
+     "@fontsource/atkinson-hyperlegible": "5.3.1",
+     "@fontsource/ibm-plex-sans": "5.3.1",
+diff --git a/plugins/ui-kit-react/src/api/pipelines.ts b/plugins/ui-kit-react/src/api/pipelines.ts
+new file mode 100644
+index 0000000..f594865
+--- /dev/null
++++ b/plugins/ui-kit-react/src/api/pipelines.ts
+@@ -0,0 +1,53 @@
++import { useCallback, useEffect, useState } from 'react';
++import { createApiRef, useApi } from '@backstage/frontend-plugin-api';
++import type { PipelineRun } from '../blocks/cicd-table/pipelines';
++
++export interface PipelineRunsResult {
++  runs: PipelineRun[];
++  /** Set only by sample implementations. Screens then show "Demo data". */
++  demo?: boolean;
++}
++
++/** Hosts replace this API to connect their CI provider. */
++export interface PipelinesApi {
++  /** Recent runs the signed-in user may read, newest first. */
++  listRuns(options: { signal: AbortSignal }): Promise<PipelineRunsResult>;
++}
++
++export const pipelinesApiRef = createApiRef<PipelinesApi>().with({
++  id: 'plugin.ui-kit.pipelines',
++  pluginId: 'ui-kit',
++});
++
++export interface PipelineRunsState extends Required<PipelineRunsResult> {
++  state: 'ready' | 'loading' | 'error';
++  retry: () => void;
++}
++
++const empty = { runs: [], demo: false };
++
++export function usePipelineRuns(): PipelineRunsState {
++  const api = useApi(pipelinesApiRef);
++  const [attempt, setAttempt] = useState(0);
++  const [result, setResult] = useState<Omit<PipelineRunsState, 'retry'>>({
++    ...empty,
++    state: 'loading',
++  });
++  useEffect(() => {
++    const controller = new AbortController();
++    const { signal } = controller;
++    setResult({ ...empty, state: 'loading' });
++    // The async wrapper also catches an implementation that throws synchronously.
++    (async () => api.listRuns({ signal }))().then(
++      ({ runs, demo = false }) => {
++        if (!signal.aborted) setResult({ runs, demo, state: 'ready' });
++      },
++      () => {
++        if (!signal.aborted) setResult({ ...empty, state: 'error' });
++      },
++    );
++    return () => controller.abort();
++  }, [api, attempt]);
++  const retry = useCallback(() => setAttempt(value => value + 1), []);
++  return { ...result, retry };
++}
+diff --git a/plugins/ui-kit-react/src/index.ts b/plugins/ui-kit-react/src/index.ts
+index 94bdf87..61f1192 100644
+--- a/plugins/ui-kit-react/src/index.ts
++++ b/plugins/ui-kit-react/src/index.ts
+@@ -4,6 +4,12 @@ export type {
+   PipelineRun,
+   PipelineStatus,
+ } from './blocks/cicd-table/cicd-table';
++export { pipelinesApiRef, usePipelineRuns } from './api/pipelines';
++export type {
++  PipelineRunsResult,
++  PipelineRunsState,
++  PipelinesApi,
++} from './api/pipelines';
+ export { mockPipelineRuns } from './blocks/cicd-table/mock-pipelines';
+ export { PipelinesSummary } from './blocks/pipelines-widget/pipelines-widget';
+ export type { PipelinesSummaryProps } from './blocks/pipelines-widget/pipelines-widget';
+diff --git a/plugins/ui-kit/package.json b/plugins/ui-kit/package.json
+index 97b5ded..cc095e5 100644
+--- a/plugins/ui-kit/package.json
++++ b/plugins/ui-kit/package.json
+@@ -52,6 +52,7 @@
+   },
+   "devDependencies": {
+     "@backstage/cli": "^0.37.0",
++    "@backstage/config": "^1.3.11",
+     "@backstage/frontend-defaults": "^0.5.8",
+     "@backstage/plugin-auth": "^0.1.14",
+     "@backstage/plugin-catalog": "^2.1.0",
+diff --git a/plugins/ui-kit/src/extensions/pipelines-source.ts b/plugins/ui-kit/src/extensions/pipelines-source.ts
+index 06036bc..e0c58df 100644
+--- a/plugins/ui-kit/src/extensions/pipelines-source.ts
++++ b/plugins/ui-kit/src/extensions/pipelines-source.ts
+@@ -1,11 +1,2 @@
+-import {
+-  mockPipelineRuns,
+-  type PipelineRun,
+-} from '@devex-kit/backstage-plugin-ui-kit-react';
+-
+ // The copyable registry item supplies its own source at this relative path.
+-export const usePipelineRuns = (): {
+-  runs: PipelineRun[];
+-  demo: boolean;
+-  state: 'ready' | 'loading' | 'error';
+-} => ({ runs: mockPipelineRuns, demo: true, state: 'ready' });
++export { usePipelineRuns } from '@devex-kit/backstage-plugin-ui-kit-react';
+diff --git a/plugins/ui-kit/src/extensions/pipelinesApi.ts b/plugins/ui-kit/src/extensions/pipelinesApi.ts
+new file mode 100644
+index 0000000..4fc97eb
+--- /dev/null
++++ b/plugins/ui-kit/src/extensions/pipelinesApi.ts
+@@ -0,0 +1,18 @@
++import { ApiBlueprint } from '@backstage/frontend-plugin-api';
++import {
++  mockPipelineRuns,
++  pipelinesApiRef,
++} from '@devex-kit/backstage-plugin-ui-kit-react';
++
++/** Sample data until the host overrides `api:ui-kit/pipelines`. */
++export const pipelinesApi = ApiBlueprint.make({
++  name: 'pipelines',
++  params: defineParams =>
++    defineParams({
++      api: pipelinesApiRef,
++      deps: {},
++      factory: () => ({
++        listRuns: async () => ({ runs: mockPipelineRuns, demo: true }),
++      }),
++    }),
++});
+diff --git a/plugins/ui-kit/src/pipelines.test.tsx b/plugins/ui-kit/src/pipelines.test.tsx
+new file mode 100644
+index 0000000..b1b3a98
+--- /dev/null
++++ b/plugins/ui-kit/src/pipelines.test.tsx
+@@ -0,0 +1,85 @@
++import { render, screen } from '@testing-library/react';
++import userEvent from '@testing-library/user-event';
++import { ConfigReader } from '@backstage/config';
++import { createApp } from '@backstage/frontend-defaults';
++import {
++  ApiBlueprint,
++  createFrontendModule,
++} from '@backstage/frontend-plugin-api';
++import {
++  pipelinesApiRef,
++  type PipelinesApi,
++} from '@devex-kit/backstage-plugin-ui-kit-react';
++import uiKitPlugin from '.';
++
++const config = new ConfigReader({
++  app: { title: 'Test', extensions: [{ 'sign-in-page:app': false }] },
++  backend: { baseUrl: 'http://localhost:7007' },
++});
++
++const hostModule = (api: PipelinesApi) =>
++  createFrontendModule({
++    pluginId: 'ui-kit',
++    extensions: [
++      ApiBlueprint.make({
++        name: 'pipelines',
++        params: defineParams =>
++          defineParams({ api: pipelinesApiRef, deps: {}, factory: () => api }),
++      }),
++    ],
++  });
++
++const open = (...modules: ReturnType<typeof hostModule>[]) => {
++  window.history.replaceState({}, '', '/ui-kit/pipelines');
++  const app = createApp({
++    features: [uiKitPlugin, ...modules],
++    advanced: { configLoader: async () => ({ config }) },
++  });
++  render(app.createRoot());
++};
++
++describe('pipelines page', () => {
++  it('labels the built-in sample runs', async () => {
++    open();
++    expect(await screen.findByText('api / build-and-test')).toBeInTheDocument();
++    expect(screen.getByText('Demo data')).toBeInTheDocument();
++  });
++
++  it('shows runs from the host API, without demo data', async () => {
++    const listRuns = jest.fn(async () => ({
++      runs: [
++        {
++          id: '42',
++          pipeline: 'checkout / release',
++          branch: 'main',
++          commit: 'abc1234',
++          actor: 'eva',
++          status: 'success' as const,
++          durationSec: 60,
++          startedAt: '2026-12-20T10:00:00Z',
++        },
++      ],
++    }));
++    open(hostModule({ listRuns }));
++    expect(await screen.findByText('checkout / release')).toBeInTheDocument();
++    expect(screen.queryByText('Demo data')).not.toBeInTheDocument();
++    expect(screen.queryByText('api / build-and-test')).not.toBeInTheDocument();
++  });
++
++  it('reports a failure instead of falling back to samples, then retries', async () => {
++    const listRuns = jest
++      .fn()
++      .mockRejectedValueOnce(new Error('token expired'))
++      .mockResolvedValue({ runs: [] });
++    open(hostModule({ listRuns }));
++    expect(await screen.findByRole('alert')).toHaveTextContent(
++      'Could not load pipeline runs.',
++    );
++    expect(screen.queryByText(/token expired/)).not.toBeInTheDocument();
++    expect(screen.queryByText('api / build-and-test')).not.toBeInTheDocument();
++    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
++    expect(
++      await screen.findByText('No pipeline runs found'),
++    ).toBeInTheDocument();
++  });
++});
+diff --git a/plugins/ui-kit/src/plugin.tsx b/plugins/ui-kit/src/plugin.tsx
+index 3429738..9c7222a 100644
+--- a/plugins/ui-kit/src/plugin.tsx
++++ b/plugins/ui-kit/src/plugin.tsx
+@@ -13,10 +13,11 @@ import {
+   useRouteRef,
+ } from '@backstage/frontend-plugin-api';
+ import type { BotDraft } from '@devex-kit/backstage-plugin-platform-bots-common';
++import { pipelinesApi } from './extensions/pipelinesApi';
+ import { pipelinesWidget } from './extensions/pipelinesWidget';
+ import {
+   CicdTable,
+-  mockPipelineRuns,
++  usePipelineRuns,
+   type PipelineRun,
+ } from '@devex-kit/backstage-plugin-ui-kit-react';
+ 
+@@ -75,6 +76,7 @@ const showcasePage = PageBlueprint.make({
+ const PipelinesPage = () => {
+   const route = useRouteRef(bots);
+   const navigate = useAppNavigate();
++  const { runs, demo, state, retry } = usePipelineRuns();
+   const investigate = (run: PipelineRun) => {
+     if (!route) return;
+     const botDraft: BotDraft = {
+@@ -99,8 +101,10 @@ const PipelinesPage = () => {
+       }}
+     >
+       <CicdTable
+-        runs={mockPipelineRuns}
+-        demo
++        runs={runs}
++        demo={demo}
++        state={state}
++        onRetry={retry}
+         onInvestigate={route ? investigate : undefined}
+       />
+     </div>
+@@ -156,6 +160,7 @@ export const uiKitPlugin = createFrontendPlugin({
+   routes: { root, service, showcase },
+   externalRoutes: { bots },
+   extensions: [
++    pipelinesApi,
+     servicePage,
+     showcasePage,
+     pipelinesPage,
+diff --git a/plugins/ui-kit/src/portal/home.tsx b/plugins/ui-kit/src/portal/home.tsx
+index d067818..db9834c 100644
+--- a/plugins/ui-kit/src/portal/home.tsx
++++ b/plugins/ui-kit/src/portal/home.tsx
+@@ -12,9 +12,9 @@ import {
+ } from '@backstage/plugin-catalog-react';
+ import {
+   ensureFont,
+-  mockPipelineRuns,
+   PipelinesSummary,
+   PlatformIcon,
++  usePipelineRuns,
+   type PlatformIconName,
+ } from '@devex-kit/backstage-plugin-ui-kit-react';
+ import '../blocks/showcase/workspace.css';
+@@ -243,6 +243,7 @@ function Components() {
+ export function PortalHome() {
+   const navigate = useAppNavigate();
+   const [params] = useSearchParams();
++  const pipelines = usePipelineRuns();
+   useEffect(() => ensureFont('inter'), []);
+   return (
+     <div className="hub-shell dx-portal-page">
+@@ -285,10 +286,20 @@ export function PortalHome() {
+             <section className="home-panel">
+               <div className="home-title">
+                 <h2>Pipeline activity</h2>
+-                <span className="home-stage">Demo data</span>
++                {pipelines.demo && (
++                  <span className="home-stage">Demo data</span>
++                )}
+               </div>
+               <div className="home-runs">
+-                <PipelinesSummary runs={mockPipelineRuns} limit={3} />
++                {pipelines.state === 'loading' && (
++                  <p role="status">Loading pipeline runs…</p>
++                )}
++                {pipelines.state === 'error' && (
++                  <p role="alert">Could not load pipeline runs.</p>
++                )}
++                {pipelines.state === 'ready' && (
++                  <PipelinesSummary runs={pipelines.runs} limit={3} />
++                )}
+               </div>
+               <footer>
+                 <Link to="/ui-kit/pipelines" className="hub-link">
+diff --git a/yarn.lock b/yarn.lock
+index b0a841d..81cdf9f 100644
+--- a/yarn.lock
++++ b/yarn.lock
+@@ -3826,6 +3826,7 @@ __metadata:
+   resolution: "@devex-kit/backstage-plugin-ui-kit-react@workspace:plugins/ui-kit-react"
+   dependencies:
+     "@backstage/cli": "npm:^0.37.0"
++    "@backstage/frontend-plugin-api": "npm:^1.0.0"
+     "@backstage/ui": "npm:^0.20.0"
+     "@fontsource/atkinson-hyperlegible": "npm:5.3.1"
+     "@fontsource/ibm-plex-sans": "npm:5.3.1"
+@@ -3860,6 +3861,7 @@ __metadata:
+     "@ag-ui/core": "npm:1.0.5"
+     "@backstage/catalog-model": "npm:^1.10.3"
+     "@backstage/cli": "npm:^0.37.0"
++    "@backstage/config": "npm:^1.3.11"
+     "@backstage/frontend-defaults": "npm:^0.5.8"
+     "@backstage/frontend-plugin-api": "npm:^1.0.0"
+     "@backstage/plugin-app-react": "npm:^0.3.0"

@@ -35,13 +35,13 @@ For a standalone filter bar, use `@devex-kit/status-filters`. Import
 `createStatusEngine` from `status-filters/status-engine` and `StatusFilters`
 from `status-filters/status-filters` under the generated directory. The
 `cicd-table` item already includes these files for offline installation.
-Files land in `src/components/devex-kit/*`. To install the widget, use `npx shadcn@latest add @devex-kit/pipelines-widget` with the registry URL configured above. It also installs the table block. Import `pipelinesWidget` from `pipelines-widget/pipelines-widget` and add it to your frontend plugin's extensions. Both the widget and `PipelinesSummary` retain the same import path.
+Files land in `src/components/devex-kit/*`. To install the widget, use `npx shadcn@latest add @devex-kit/pipelines-widget` with the registry URL configured above. It also installs the table block. Import `pipelinesWidget` from `pipelines-widget/pipelines-widget` and add it to your frontend plugin's extensions. Both the widget and `PipelinesSummary` retain the same import path. Edit the copied `pipelines-widget/pipelines-source.ts` to replace the sample runs with your own.
 
 The registry copies the reusable sources from `plugins/ui-kit-react` and the Home extension from `plugins/ui-kit`. Its local `./pipelines-summary` import resolves directly to the copied block, so consumers do not need either DevEx Kit package.
 
 ## Install developer tools
 
-Choose the blocks your plugin needs. Keeping `baseColor` empty avoids fetching a remote Tailwind palette. These blocks use Backstage UI tokens. Load `@backstage/ui/css/styles.css` in your host frontend.
+Choose the blocks your plugin needs. Keeping `baseColor` empty avoids fetching a remote Tailwind palette. The `cicd-table`, `status-filters` and `pipelines-widget` items bring their own `tokens/tokens.css` and need no Backstage UI package. The other blocks still use Backstage UI tokens. Load `@backstage/ui/css/styles.css` in your host frontend.
 
 ```bash
 npx shadcn@latest add @devex-kit/platform @devex-kit/scaffold

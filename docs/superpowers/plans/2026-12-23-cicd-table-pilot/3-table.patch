@@ -1,0 +1,1058 @@
+diff --git a/plugins/ui-kit-react/package.json b/plugins/ui-kit-react/package.json
+index a0358fd..e59d9e0 100644
+--- a/plugins/ui-kit-react/package.json
++++ b/plugins/ui-kit-react/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "@devex-kit/backstage-plugin-ui-kit-react",
+   "version": "0.0.0",
+-  "description": "Reusable React blocks for Backstage built on @backstage/ui",
++  "description": "Reusable React blocks for Backstage with their own design tokens",
+   "license": "Apache-2.0",
+   "main": "src/index.ts",
+   "types": "src/index.ts",
+diff --git a/plugins/ui-kit-react/src/blocks/cicd-table/cicd-table.css b/plugins/ui-kit-react/src/blocks/cicd-table/cicd-table.css
+index 0e838ee..cba0a1b 100644
+--- a/plugins/ui-kit-react/src/blocks/cicd-table/cicd-table.css
++++ b/plugins/ui-kit-react/src/blocks/cicd-table/cicd-table.css
+@@ -2,8 +2,8 @@
+   container-type: inline-size;
+   display: grid;
+   grid-template-columns: minmax(0, 1fr);
+-  gap: var(--bui-space-4);
+-  color: var(--bui-fg-primary);
++  gap: 16px;
++  color: var(--devex-text);
+   font-variant-numeric: tabular-nums;
+ }
+ .dx-tools,
+@@ -24,16 +24,13 @@
+ }
+ .dx-tools span {
+   font-size: 0.875rem;
+-  color: var(--bui-fg-secondary);
+-}
+-.dx-tools .bui-SearchField {
+-  max-width: 24rem;
++  color: var(--devex-text-muted);
+ }
+ .dx-grid {
+-  background: var(--bui-bg-neutral-1);
+-  padding: 0 16px 12px;
+-  border-radius: var(--bui-radius-4);
+-  border: 1px solid var(--bui-border-1);
++  background: var(--devex-surface);
++  overflow: hidden;
++  border-radius: var(--devex-panel-radius);
++  border: 1px solid var(--devex-border);
+ }
+ .dx-run {
+   display: grid;
+@@ -46,12 +43,15 @@
+   font-size: 0.9375rem;
+   font-weight: 600;
+ }
++.dx-run a {
++  color: inherit;
++}
+ .dx-run > span {
+   font-size: 0.8125rem;
+-  color: var(--bui-fg-secondary);
++  color: var(--devex-text-muted);
+ }
+ .dx-run code {
+-  font-family: var(--bui-font-monospace);
++  font-family: var(--devex-font-mono);
+   margin-left: 4px;
+ }
+ .dx-status {
+@@ -62,7 +62,7 @@
+   font-weight: 500;
+ }
+ .dx-status[data-status='failed'] {
+-  color: var(--bui-fg-primary);
++  color: var(--devex-text);
+   font-weight: 650;
+ }
+ .dx-actions {
+@@ -74,9 +74,8 @@
+     flex-direction: column;
+     align-items: stretch;
+   }
+-  .dx-tools .bui-SearchField {
++  .dx-tools .dx-search {
+     max-width: none;
+-    flex: auto;
+   }
+   .dx-filters {
+     display: grid;
+@@ -91,17 +90,9 @@
+   .dx-run {
+     width: 100%;
+   }
+-  .dx-grid {
+-    padding-inline: 8px;
+-  }
+ }
+ @container (max-width: 330px) {
+   .dx-filters {
+     grid-template-columns: repeat(2, 1fr);
+   }
+ }
+-
+-/* Secondary metadata must stay readable on the darker theme's hovered row. */
+-[data-theme-mode='dark'] .dx-pipelines {
+-  --bui-fg-secondary: #dedede;
+-}
+diff --git a/plugins/ui-kit-react/src/blocks/cicd-table/cicd-table.test.tsx b/plugins/ui-kit-react/src/blocks/cicd-table/cicd-table.test.tsx
+index 1666ec6..ecd1363 100644
+--- a/plugins/ui-kit-react/src/blocks/cicd-table/cicd-table.test.tsx
++++ b/plugins/ui-kit-react/src/blocks/cicd-table/cicd-table.test.tsx
+@@ -5,7 +5,7 @@ import { mockPipelineRuns } from './mock-pipelines';
+ 
+ describe('CicdTable', () => {
+   it('renders first page of mock runs', () => {
+-    render(<CicdTable pageSize={3} />);
++    render(<CicdTable runs={mockPipelineRuns} pageSize={3} />);
+     const rows = screen.getAllByRole('row');
+     expect(rows.length).toBe(4); // header + 3
+     expect(screen.getByText('api / build-and-test')).toBeInTheDocument();
+@@ -24,7 +24,7 @@ describe('CicdTable', () => {
+   });
+ 
+   it('filters by search', async () => {
+-    render(<CicdTable pageSize={10} />);
++    render(<CicdTable runs={mockPipelineRuns} pageSize={10} />);
+     await userEvent.type(screen.getByRole('searchbox'), 'infra');
+     const rows = screen.getAllByRole('row');
+     expect(rows.length).toBe(3); // header + infra plan/apply
+@@ -45,7 +45,13 @@ describe('CicdTable', () => {
+ 
+ it('filters across pages, clears empty results, and passes the selected failure to its host', async () => {
+   const investigate = jest.fn();
+-  render(<CicdTable pageSize={2} onInvestigate={investigate} />);
++  render(
++    <CicdTable
++      runs={mockPipelineRuns}
++      pageSize={2}
++      onInvestigate={investigate}
++    />,
++  );
+   await userEvent.click(screen.getByRole('button', { name: /Failed 1/ }));
+   await userEvent.click(screen.getByRole('button', { name: 'Investigate' }));
+   expect(investigate).toHaveBeenCalledWith(mockPipelineRuns[2]);
+@@ -54,3 +60,60 @@ it('filters across pages, clears empty results, and passes the selected failure
+   expect(screen.getByRole('searchbox')).toHaveValue('');
+   expect(screen.getByText('api / build-and-test')).toBeInTheDocument();
+ });
++
++it('shows loading and error without rows, and retries', async () => {
++  const retry = jest.fn();
++  const { rerender } = render(<CicdTable runs={[]} state="loading" />);
++  expect(screen.getByRole('status')).toHaveTextContent('Loading');
++  expect(screen.queryByRole('table')).not.toBeInTheDocument();
++  rerender(<CicdTable runs={[]} state="error" onRetry={retry} />);
++  expect(screen.getByRole('alert')).toHaveTextContent('Could not load');
++  expect(screen.queryByText('Demo data')).not.toBeInTheDocument();
++  await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
++  expect(retry).toHaveBeenCalledTimes(1);
++});
++
++it('labels sample data only when the host says so', () => {
++  const { rerender } = render(<CicdTable runs={mockPipelineRuns} demo />);
++  expect(screen.getByText('Demo data')).toBeInTheDocument();
++  rerender(<CicdTable runs={mockPipelineRuns} />);
++  expect(screen.queryByText('Demo data')).not.toBeInTheDocument();
++});
++
++it('links only to safe run URLs', () => {
++  const [first, second] = mockPipelineRuns;
++  render(
++    <CicdTable
++      runs={[
++        { ...first, url: 'https://ci.example.com/runs/1' },
++        { ...second, url: 'data:text/html,unsafe' },
++      ]}
++    />,
++  );
++  expect(screen.getAllByRole('link')).toHaveLength(1);
++  expect(screen.getByRole('link', { name: first.pipeline })).toHaveAttribute(
++    'href',
++    'https://ci.example.com/runs/1',
++  );
++});
++
++it('returns to a page that exists when live data shrinks', async () => {
++  const { rerender } = render(
++    <CicdTable runs={mockPipelineRuns} pageSize={5} />,
++  );
++  await userEvent.click(screen.getByRole('button', { name: 'Next' }));
++  expect(screen.getByText('6 - 7 of 7')).toBeInTheDocument();
++  rerender(<CicdTable runs={mockPipelineRuns.slice(0, 2)} pageSize={5} />);
++  expect(screen.getByText('1 - 2 of 2')).toBeInTheDocument();
++  expect(screen.getByText('api / build-and-test')).toBeInTheDocument();
++});
++
++it('sorts by duration across pages', async () => {
++  render(<CicdTable runs={mockPipelineRuns} pageSize={2} />);
++  const sort = screen.getByRole('button', { name: /Duration/ });
++  await userEvent.click(sort);
++  await userEvent.click(sort);
++  const rows = screen.getAllByRole('row');
++  expect(within(rows[1]).getByText('5m 12s')).toBeInTheDocument();
++  expect(within(rows[2]).getByText('4m 20s')).toBeInTheDocument();
++});
+diff --git a/plugins/ui-kit-react/src/blocks/cicd-table/cicd-table.tsx b/plugins/ui-kit-react/src/blocks/cicd-table/cicd-table.tsx
+index 60ed912..4547b0e 100644
+--- a/plugins/ui-kit-react/src/blocks/cicd-table/cicd-table.tsx
++++ b/plugins/ui-kit-react/src/blocks/cicd-table/cicd-table.tsx
+@@ -1,15 +1,4 @@
+ import { useEffect, useRef, useState } from 'react';
+-import {
+-  Button,
+-  Cell,
+-  CellText,
+-  SearchField,
+-  Table,
+-  Text,
+-  useTable,
+-  type ColumnConfig,
+-} from '@backstage/ui';
+-import { mockPipelineRuns } from './mock-pipelines';
+ import {
+   formatDuration,
+   pipelines,
+@@ -17,7 +6,17 @@ import {
+   type PipelineRun,
+   type PipelineStatus,
+ } from './pipelines';
++import { sanitizeHref } from '../markdown/sanitize-href';
++import { Button } from '../primitives/button';
++import { Pagination } from '../primitives/pagination';
++import { SearchInput } from '../primitives/search-input';
++import {
++  SortableTable,
++  type TableColumn,
++  type TableSort,
++} from '../primitives/sortable-table';
+ import { StatusFilters } from '../status-filters/status-filters';
++import '../tokens/tokens.css';
+ import './cicd-table.css';
+ 
+ export { formatDuration, sortRuns, type PipelineRun, type PipelineStatus };
+@@ -31,8 +30,13 @@ export const StatusBadge = ({ status }: { status: PipelineStatus }) => (
+ );
+ 
+ export interface CicdTableProps {
+-  /** Runs to show. Defaults to mock data so the block renders out of the box. */
+-  runs?: PipelineRun[];
++  /** The host always supplies the runs. Pass `[]` when there are none. */
++  runs: PipelineRun[];
++  /** Labels the table as sample data. */
++  demo?: boolean;
++  state?: 'ready' | 'loading' | 'error';
++  /** Shown as a Try again button in the error state. */
++  onRetry?: () => void;
+   pageSize?: number;
+   onInvestigate?: (run: PipelineRun) => void;
+ }
+@@ -49,44 +53,47 @@ const started = (run: PipelineRun) => {
+       });
+ };
+ 
++const PipelineName = ({ run }: { run: PipelineRun }) => {
++  const href = sanitizeHref(run.url);
++  return href ? <a href={href}>{run.pipeline}</a> : <>{run.pipeline}</>;
++};
++
+ function columnsFor(
+   compact: boolean,
+   onInvestigate?: CicdTableProps['onInvestigate'],
+-): ColumnConfig<PipelineRun>[] {
++): TableColumn<PipelineRun>[] {
+   const action = (run: PipelineRun) =>
+     run.status === 'failed' && onInvestigate ? (
+-      <Button size="small" variant="primary" onPress={() => onInvestigate(run)}>
++      <Button variant="primary" onClick={() => onInvestigate(run)}>
+         Investigate
+       </Button>
+     ) : null;
+-  const pipeline: ColumnConfig<PipelineRun> = {
++  const pipeline: TableColumn<PipelineRun> = {
+     id: 'pipeline',
+     label: 'Pipeline',
+-    isRowHeader: true,
++    rowHeader: true,
++    sortable: true,
+     width: compact ? '100%' : '32%',
+-    isSortable: true,
+     cell: run => (
+-      <Cell>
+-        <div className="dx-run">
+-          <strong>
+-            {run.url ? <a href={run.url}>{run.pipeline}</a> : run.pipeline}
+-          </strong>
+-          <span>
+-            {run.branch} <code>{run.commit}</code>
+-          </span>
+-          {compact && (
+-            <>
+-              <span>
+-                {run.actor} · {started(run)} · {formatDuration(run.durationSec)}
+-              </span>
+-              <div className="dx-actions">
+-                <StatusBadge status={run.status} />
+-                {action(run)}
+-              </div>
+-            </>
+-          )}
+-        </div>
+-      </Cell>
++      <div className="dx-run">
++        <strong>
++          <PipelineName run={run} />
++        </strong>
++        <span>
++          {run.branch} <code>{run.commit}</code>
++        </span>
++        {compact && (
++          <>
++            <span>
++              {run.actor} · {started(run)} · {formatDuration(run.durationSec)}
++            </span>
++            <div className="dx-actions">
++              <StatusBadge status={run.status} />
++              {action(run)}
++            </div>
++          </>
++        )}
++      </div>
+     ),
+   };
+   if (compact) return [pipeline];
+@@ -95,44 +102,45 @@ function columnsFor(
+     {
+       id: 'status',
+       label: 'Status',
+-      isSortable: true,
+-      cell: run => (
+-        <Cell>
+-          <StatusBadge status={run.status} />
+-        </Cell>
+-      ),
++      sortable: true,
++      cell: run => <StatusBadge status={run.status} />,
+     },
+     {
+       id: 'duration',
+       label: 'Duration',
+-      isSortable: true,
+-      cell: run => <CellText title={formatDuration(run.durationSec)} />,
++      sortable: true,
++      cell: run => formatDuration(run.durationSec),
+     },
+     {
+       id: 'startedAt',
+       label: 'Started',
+-      isSortable: true,
+-      cell: run => <CellText title={started(run)} description={run.actor} />,
++      sortable: true,
++      cell: run => (
++        <div className="dx-run">
++          {started(run)}
++          <span>{run.actor}</span>
++        </div>
++      ),
+     },
+-    ...(onInvestigate
+-      ? [
+-          {
+-            id: 'action',
+-            label: 'Action',
+-            cell: (run: PipelineRun) => <Cell>{action(run)}</Cell>,
+-          },
+-        ]
+-      : []),
++    ...(onInvestigate ? [{ id: 'action', label: 'Action', cell: action }] : []),
+   ];
+ }
+ 
+ export const CicdTable = ({
+-  runs = mockPipelineRuns,
++  runs,
++  demo = false,
++  state = 'ready',
++  onRetry,
+   pageSize = 5,
+   onInvestigate,
+ }: CicdTableProps) => {
+   const root = useRef<HTMLDivElement>(null);
+   const [compact, setCompact] = useState(false);
++  const [query, setQuery] = useState('');
++  const [status, setStatus] = useState<PipelineStatus | null>(null);
++  const [sort, setSort] = useState<TableSort | null>(null);
++  const [size, setSize] = useState(pageSize);
++  const [requestedPage, setPage] = useState(0);
+   useEffect(() => {
+     if (!root.current || typeof ResizeObserver === 'undefined')
+       return undefined;
+@@ -142,67 +150,99 @@ export const CicdTable = ({
+     observer.observe(root.current);
+     return () => observer.disconnect();
+   }, []);
+-  const { tableProps, search, filter } = useTable<
+-    PipelineRun,
+-    PipelineStatus | null
+-  >({
+-    mode: 'complete',
+-    data: runs,
+-    paginationOptions: {
+-      pageSize,
+-      showPageSizeOptions: !compact,
+-      pageSizeOptions: [...new Set([pageSize, 5, 10, 20])].sort(
+-        (a, b) => a - b,
+-      ),
+-    },
+-    filterFn: pipelines.filter,
+-    searchFn: searchRuns,
+-    sortFn: sortRuns,
+-  });
+-  const summary = pipelines.summarize(searchRuns(runs, search.value));
++
++  const found = searchRuns(runs, query);
++  const matches = pipelines.filter(found, status);
++  const sorted = sort ? sortRuns(matches, sort) : matches;
++  // Live data can shrink while the user is on a later page.
++  const page = Math.min(
++    requestedPage,
++    Math.max(0, Math.ceil(sorted.length / size) - 1),
++  );
++  const search = (value: string) => {
++    setQuery(value);
++    setPage(0);
++  };
++  const select = (value: PipelineStatus | null) => {
++    setStatus(value);
++    setPage(0);
++  };
++
+   return (
+     <div className="dx-pipelines" ref={root}>
+       <div className="dx-tools">
+         <div>
+           <h2>Pipelines</h2>
+-          {runs === mockPipelineRuns && <span>Demo data</span>}
++          {demo && <span>Demo data</span>}
+         </div>
+-        <SearchField
+-          aria-label="Filter pipelines"
+-          placeholder="Search pipeline, branch, commit or actor"
+-          value={search.value}
+-          onChange={search.onChange}
+-        />
+-      </div>
+-      <StatusFilters
+-        summary={summary}
+-        value={filter.value}
+-        onChange={filter.onChange}
+-      />
+-      <div className="dx-grid">
+-        <Table
+-          {...tableProps}
+-          key={compact ? 'compact' : 'wide'}
+-          columnConfig={columnsFor(compact, onInvestigate)}
+-          emptyState={
+-            <div className="dx-actions">
+-              <Text color="secondary">No pipeline runs found</Text>
+-              {(search.value || filter.value) && (
+-                <Button
+-                  variant="secondary"
+-                  size="small"
+-                  onPress={() => {
+-                    search.onChange('');
+-                    filter.onChange(null);
+-                  }}
+-                >
+-                  Clear filters
+-                </Button>
+-              )}
+-            </div>
+-          }
+-        />
++        {state === 'ready' && (
++          <SearchInput
++            label="Filter pipelines"
++            placeholder="Search pipeline, branch, commit or actor"
++            value={query}
++            onChange={search}
++          />
++        )}
+       </div>
++      {state === 'loading' && <p role="status">Loading pipeline runs…</p>}
++      {state === 'error' && (
++        <div className="dx-actions" role="alert">
++          Could not load pipeline runs.
++          {onRetry && <Button onClick={onRetry}>Try again</Button>}
++        </div>
++      )}
++      {state === 'ready' && (
++        <>
++          <StatusFilters
++            summary={pipelines.summarize(found)}
++            value={status}
++            onChange={select}
++          />
++          <div className="dx-grid">
++            <SortableTable
++              label="Pipeline runs"
++              columns={columnsFor(compact, onInvestigate)}
++              rows={sorted.slice(page * size, (page + 1) * size)}
++              rowKey={run => run.id}
++              sort={sort}
++              onSortChange={next => {
++                setSort(next);
++                setPage(0);
++              }}
++              empty={
++                <div className="dx-actions">
++                  No pipeline runs found
++                  {(query || status) && (
++                    <Button
++                      onClick={() => {
++                        search('');
++                        select(null);
++                      }}
++                    >
++                      Clear filters
++                    </Button>
++                  )}
++                </div>
++              }
++            />
++            <Pagination
++              page={page}
++              pageSize={size}
++              total={sorted.length}
++              onPageChange={setPage}
++              pageSizeOptions={
++                compact
++                  ? undefined
++                  : [...new Set([pageSize, 5, 10, 20])].sort((a, b) => a - b)
++              }
++              onPageSizeChange={next => {
++                setSize(next);
++                setPage(0);
++              }}
++            />
++          </div>
++        </>
++      )}
+     </div>
+   );
+ };
+diff --git a/plugins/ui-kit-react/src/blocks/pipelines-widget/pipelines-source.ts b/plugins/ui-kit-react/src/blocks/pipelines-widget/pipelines-source.ts
+new file mode 100644
+index 0000000..d1a6705
+--- /dev/null
++++ b/plugins/ui-kit-react/src/blocks/pipelines-widget/pipelines-source.ts
+@@ -0,0 +1,15 @@
++import type { PipelineRun } from '../cicd-table/cicd-table';
++import { mockPipelineRuns } from '../cicd-table/mock-pipelines';
++
++export interface PipelineRunsState {
++  runs: PipelineRun[];
++  demo: boolean;
++  state: 'ready' | 'loading' | 'error';
++}
++
++/** Sample data. Edit this copied file to read runs from your CI provider. */
++export const usePipelineRuns = (): PipelineRunsState => ({
++  runs: mockPipelineRuns,
++  demo: true,
++  state: 'ready',
++});
+diff --git a/plugins/ui-kit-react/src/blocks/pipelines-widget/pipelines-widget.css b/plugins/ui-kit-react/src/blocks/pipelines-widget/pipelines-widget.css
+new file mode 100644
+index 0000000..7bbf91f
+--- /dev/null
++++ b/plugins/ui-kit-react/src/blocks/pipelines-widget/pipelines-widget.css
+@@ -0,0 +1,35 @@
++.dx-runs {
++  display: grid;
++  gap: 8px;
++  color: var(--devex-text);
++  font-size: 0.875rem;
++}
++.dx-runs p {
++  margin: 0;
++  font-size: 0.8125rem;
++  color: var(--devex-text-muted);
++}
++.dx-runs p[data-health='danger'] {
++  color: var(--devex-danger);
++}
++.dx-runs p[data-health='success'] {
++  color: var(--devex-success);
++}
++.dx-runs ul {
++  display: grid;
++  gap: 8px;
++  margin: 0;
++  padding: 0;
++  list-style: none;
++}
++.dx-runs li,
++.dx-runs li > span {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 8px;
++}
++.dx-runs small {
++  font-size: 0.8125rem;
++  color: var(--devex-text-muted);
++}
+diff --git a/plugins/ui-kit-react/src/blocks/pipelines-widget/pipelines-widget.test.tsx b/plugins/ui-kit-react/src/blocks/pipelines-widget/pipelines-widget.test.tsx
+index a2b659a..57ee1a3 100644
+--- a/plugins/ui-kit-react/src/blocks/pipelines-widget/pipelines-widget.test.tsx
++++ b/plugins/ui-kit-react/src/blocks/pipelines-widget/pipelines-widget.test.tsx
+@@ -4,7 +4,7 @@ import { mockPipelineRuns } from '../cicd-table/mock-pipelines';
+ 
+ describe('PipelinesSummary', () => {
+   it('shows failed count and limited rows', () => {
+-    render(<PipelinesSummary limit={2} />);
++    render(<PipelinesSummary runs={mockPipelineRuns} limit={2} />);
+     expect(screen.getByText('1 failed')).toBeInTheDocument();
+     expect(screen.getByText(mockPipelineRuns[0].pipeline)).toBeInTheDocument();
+     expect(
+diff --git a/plugins/ui-kit-react/src/blocks/pipelines-widget/pipelines-widget.tsx b/plugins/ui-kit-react/src/blocks/pipelines-widget/pipelines-widget.tsx
+index bc441a0..a81f257 100644
+--- a/plugins/ui-kit-react/src/blocks/pipelines-widget/pipelines-widget.tsx
++++ b/plugins/ui-kit-react/src/blocks/pipelines-widget/pipelines-widget.tsx
+@@ -1,37 +1,37 @@
+ import { pipelineHealth } from '../cicd-table/pipelines';
+-import { Flex, Text } from '@backstage/ui';
+ import {
+   StatusBadge,
+   formatDuration,
+   type PipelineRun,
+ } from '../cicd-table/cicd-table';
+-import { mockPipelineRuns } from '../cicd-table/mock-pipelines';
++import '../tokens/tokens.css';
++import './pipelines-widget.css';
++
++export interface PipelinesSummaryProps {
++  runs: PipelineRun[];
++  limit?: number;
++}
+ 
+ /** Body only: the home plugin already wraps widgets in a titled card. */
+ export const PipelinesSummary = ({
+-  runs = mockPipelineRuns,
++  runs,
+   limit = 4,
+-}: {
+-  runs?: PipelineRun[];
+-  limit?: number;
+-}) => {
++}: PipelinesSummaryProps) => {
+   const health = pipelineHealth(runs);
+   return (
+-    <Flex direction="column" gap="2">
+-      <Text color={health.color} variant="body-small">
+-        {health.text}
+-      </Text>
+-      {runs.slice(0, limit).map(run => (
+-        <Flex key={run.id} justify="between" align="center">
+-          <Text variant="body-medium">{run.pipeline}</Text>
+-          <Flex gap="2" align="center">
+-            <Text variant="body-small" color="secondary">
+-              {formatDuration(run.durationSec)}
+-            </Text>
+-            <StatusBadge status={run.status} />
+-          </Flex>
+-        </Flex>
+-      ))}
+-    </Flex>
++    <div className="dx-runs">
++      <p data-health={health.color}>{health.text}</p>
++      <ul>
++        {runs.slice(0, limit).map(run => (
++          <li key={run.id}>
++            {run.pipeline}
++            <span>
++              <small>{formatDuration(run.durationSec)}</small>
++              <StatusBadge status={run.status} />
++            </span>
++          </li>
++        ))}
++      </ul>
++    </div>
+   );
+ };
+diff --git a/plugins/ui-kit-react/src/blocks/status-filters/status-filters.css b/plugins/ui-kit-react/src/blocks/status-filters/status-filters.css
+index 18aadc5..30ceac0 100644
+--- a/plugins/ui-kit-react/src/blocks/status-filters/status-filters.css
++++ b/plugins/ui-kit-react/src/blocks/status-filters/status-filters.css
+@@ -10,7 +10,7 @@
+   gap: 8px;
+   background: transparent;
+   border: 1px solid transparent;
+-  border-radius: var(--bui-radius-3);
++  border-radius: var(--devex-control-radius);
+   font: inherit;
+   font-size: 0.875rem;
+   color: inherit;
+@@ -19,11 +19,15 @@
+   padding: 6px 12px;
+ }
+ .dx-filters button:hover {
+-  background: var(--bui-bg-neutral-2);
++  background: var(--devex-surface-raised);
+ }
+ .dx-filters button[aria-pressed='true'] {
+-  background: var(--bui-bg-neutral-1);
+-  border-color: var(--bui-border-2);
++  background: var(--devex-surface);
++  border-color: var(--devex-border);
++}
++.dx-filters button:focus-visible {
++  outline: 2px solid var(--devex-focus);
++  outline-offset: 2px;
+ }
+ .dx-filters strong {
+   font-weight: 600;
+@@ -32,17 +36,17 @@
+   width: 8px;
+   height: 8px;
+   border-radius: 50%;
+-  background: var(--bui-fg-secondary);
++  background: var(--devex-text-muted);
+ }
+ .dx-dot[data-tone='danger'] {
+-  background: var(--bui-fg-danger);
++  background: var(--devex-danger);
+ }
+ .dx-dot[data-tone='success'] {
+-  background: var(--bui-fg-success);
++  background: var(--devex-success);
+ }
+ .dx-dot[data-tone='info'] {
+-  background: var(--bui-fg-info);
++  background: var(--devex-info);
+ }
+ .dx-dot[data-tone='warning'] {
+-  background: var(--bui-fg-warning);
++  background: var(--devex-warning);
+ }
+diff --git a/plugins/ui-kit-react/src/blocks/status-filters/status-filters.tsx b/plugins/ui-kit-react/src/blocks/status-filters/status-filters.tsx
+index 595068f..8ef438b 100644
+--- a/plugins/ui-kit-react/src/blocks/status-filters/status-filters.tsx
++++ b/plugins/ui-kit-react/src/blocks/status-filters/status-filters.tsx
+@@ -1,4 +1,5 @@
+ import type { StatusDefinition } from './status-engine';
++import '../tokens/tokens.css';
+ import './status-filters.css';
+ 
+ export function StatusFilters<S extends string>({
+diff --git a/plugins/ui-kit-react/src/index.ts b/plugins/ui-kit-react/src/index.ts
+index 8b13f19..94bdf87 100644
+--- a/plugins/ui-kit-react/src/index.ts
++++ b/plugins/ui-kit-react/src/index.ts
+@@ -4,7 +4,9 @@ export type {
+   PipelineRun,
+   PipelineStatus,
+ } from './blocks/cicd-table/cicd-table';
++export { mockPipelineRuns } from './blocks/cicd-table/mock-pipelines';
+ export { PipelinesSummary } from './blocks/pipelines-widget/pipelines-widget';
++export type { PipelinesSummaryProps } from './blocks/pipelines-widget/pipelines-widget';
+ export {
+   createStatusEngine,
+   type StatusDefinition,
+diff --git a/plugins/ui-kit/src/blocks/showcase/gallery.tsx b/plugins/ui-kit/src/blocks/showcase/gallery.tsx
+index c32a70a..647f198 100644
+--- a/plugins/ui-kit/src/blocks/showcase/gallery.tsx
++++ b/plugins/ui-kit/src/blocks/showcase/gallery.tsx
+@@ -24,6 +24,7 @@ import {
+   GenerativeUi,
+   CicdTable,
+   PipelinesSummary,
++  mockPipelineRuns,
+   BOT_AVATAR_PRESETS,
+   BotAvatarArt,
+   Chart,
+@@ -197,7 +198,8 @@ const sections = [
+         'pipeline',
+         'Find a failed run by branch, status or commit.',
+         'CicdTable',
+-        <CicdTable />,
++        <CicdTable runs={mockPipelineRuns} demo />,
++        '<CicdTable runs={runs} />',
+       ),
+       example(
+         'widget',
+@@ -205,7 +207,8 @@ const sections = [
+         'clock',
+         'Embed recent runs in a team homepage.',
+         'PipelinesSummary',
+-        <PipelinesSummary />,
++        <PipelinesSummary runs={mockPipelineRuns} />,
++        '<PipelinesSummary runs={runs} />',
+       ),
+     ],
+   },
+diff --git a/plugins/ui-kit/src/extensions/pipelines-source.ts b/plugins/ui-kit/src/extensions/pipelines-source.ts
+new file mode 100644
+index 0000000..06036bc
+--- /dev/null
++++ b/plugins/ui-kit/src/extensions/pipelines-source.ts
+@@ -0,0 +1,11 @@
++import {
++  mockPipelineRuns,
++  type PipelineRun,
++} from '@devex-kit/backstage-plugin-ui-kit-react';
++
++// The copyable registry item supplies its own source at this relative path.
++export const usePipelineRuns = (): {
++  runs: PipelineRun[];
++  demo: boolean;
++  state: 'ready' | 'loading' | 'error';
++} => ({ runs: mockPipelineRuns, demo: true, state: 'ready' });
+diff --git a/plugins/ui-kit/src/extensions/pipelinesWidget.tsx b/plugins/ui-kit/src/extensions/pipelinesWidget.tsx
+index bc27896..ab3d0c3 100644
+--- a/plugins/ui-kit/src/extensions/pipelinesWidget.tsx
++++ b/plugins/ui-kit/src/extensions/pipelinesWidget.tsx
+@@ -1,16 +1,30 @@
+ import { HomePageWidgetBlueprint } from '@backstage/plugin-home-react/alpha';
+ import { PipelinesSummary } from './pipelines-summary';
++import { usePipelineRuns } from './pipelines-source';
+ 
+ export { PipelinesSummary };
+ 
++const RecentPipelines = () => {
++  const { runs, demo, state } = usePipelineRuns();
++  if (state === 'loading') return <p role="status">Loading pipeline runs…</p>;
++  if (state === 'error')
++    return <p role="alert">Could not load pipeline runs.</p>;
++  return (
++    <>
++      {demo && <small>Demo data</small>}
++      <PipelinesSummary runs={runs} />
++    </>
++  );
++};
++
+ export const pipelinesWidget = HomePageWidgetBlueprint.make({
+   name: 'devex-kit-pipelines',
+   params: {
+     name: 'Devex-KitPipelines',
+     title: 'Recent pipelines',
+-    description: 'Latest CI/CD runs with status (mock data by default)',
++    description: 'Latest CI/CD runs with status',
+     components: async () => ({
+-      Content: () => <PipelinesSummary />,
++      Content: () => <RecentPipelines />,
+     }),
+   },
+ });
+diff --git a/plugins/ui-kit/src/plugin.tsx b/plugins/ui-kit/src/plugin.tsx
+index 9ead11b..3429738 100644
+--- a/plugins/ui-kit/src/plugin.tsx
++++ b/plugins/ui-kit/src/plugin.tsx
+@@ -16,6 +16,7 @@ import type { BotDraft } from '@devex-kit/backstage-plugin-platform-bots-common'
+ import { pipelinesWidget } from './extensions/pipelinesWidget';
+ import {
+   CicdTable,
++  mockPipelineRuns,
+   type PipelineRun,
+ } from '@devex-kit/backstage-plugin-ui-kit-react';
+ 
+@@ -97,7 +98,11 @@ const PipelinesPage = () => {
+         marginInline: 'auto',
+       }}
+     >
+-      <CicdTable onInvestigate={route ? investigate : undefined} />
++      <CicdTable
++        runs={mockPipelineRuns}
++        demo
++        onInvestigate={route ? investigate : undefined}
++      />
+     </div>
+   );
+ };
+diff --git a/plugins/ui-kit/src/portal/home.css b/plugins/ui-kit/src/portal/home.css
+index 4b7278e..b3a8746 100644
+--- a/plugins/ui-kit/src/portal/home.css
++++ b/plugins/ui-kit/src/portal/home.css
+@@ -198,7 +198,6 @@
+   margin: 0;
+ }
+ .home-runs {
+-  --bui-fg-danger: color-mix(in srgb, #e03819 68%, var(--hub-ink));
+   padding: 20px 22px;
+   overflow-wrap: anywhere;
+ }
+diff --git a/plugins/ui-kit/src/portal/home.tsx b/plugins/ui-kit/src/portal/home.tsx
+index c32208d..d067818 100644
+--- a/plugins/ui-kit/src/portal/home.tsx
++++ b/plugins/ui-kit/src/portal/home.tsx
+@@ -12,6 +12,7 @@ import {
+ } from '@backstage/plugin-catalog-react';
+ import {
+   ensureFont,
++  mockPipelineRuns,
+   PipelinesSummary,
+   PlatformIcon,
+   type PlatformIconName,
+@@ -287,7 +288,7 @@ export function PortalHome() {
+                 <span className="home-stage">Demo data</span>
+               </div>
+               <div className="home-runs">
+-                <PipelinesSummary limit={3} />
++                <PipelinesSummary runs={mockPipelineRuns} limit={3} />
+               </div>
+               <footer>
+                 <Link to="/ui-kit/pipelines" className="hub-link">
+diff --git a/registry.json b/registry.json
+index 34e94dd..b740f8d 100644
+--- a/registry.json
++++ b/registry.json
+@@ -7,8 +7,8 @@
+       "name": "cicd-table",
+       "type": "registry:block",
+       "title": "CI/CD pipelines table",
+-      "description": "Sortable, searchable, paginated pipelines table for Backstage (@backstage/ui Table + useTable). Mock data by default.",
+-      "dependencies": ["@backstage/ui"],
++      "description": "Sortable, searchable, paginated pipelines table with its own design tokens. The host supplies the runs.",
++      "dependencies": [],
+       "files": [
+         {
+           "path": "plugins/ui-kit-react/src/blocks/cicd-table/cicd-table.tsx",
+@@ -44,6 +44,51 @@
+           "path": "plugins/ui-kit-react/src/blocks/status-filters/status-filters.css",
+           "type": "registry:file",
+           "target": "~/src/components/devex-kit/status-filters/status-filters.css"
++        },
++        {
++          "path": "plugins/ui-kit-react/src/blocks/tokens/tokens.css",
++          "type": "registry:file",
++          "target": "~/src/components/devex-kit/tokens/tokens.css"
++        },
++        {
++          "path": "plugins/ui-kit-react/src/blocks/primitives/button.tsx",
++          "type": "registry:file",
++          "target": "~/src/components/devex-kit/primitives/button.tsx"
++        },
++        {
++          "path": "plugins/ui-kit-react/src/blocks/primitives/button.css",
++          "type": "registry:file",
++          "target": "~/src/components/devex-kit/primitives/button.css"
++        },
++        {
++          "path": "plugins/ui-kit-react/src/blocks/primitives/search-input.tsx",
++          "type": "registry:file",
++          "target": "~/src/components/devex-kit/primitives/search-input.tsx"
++        },
++        {
++          "path": "plugins/ui-kit-react/src/blocks/primitives/search-input.css",
++          "type": "registry:file",
++          "target": "~/src/components/devex-kit/primitives/search-input.css"
++        },
++        {
++          "path": "plugins/ui-kit-react/src/blocks/primitives/sortable-table.tsx",
++          "type": "registry:file",
++          "target": "~/src/components/devex-kit/primitives/sortable-table.tsx"
++        },
++        {
++          "path": "plugins/ui-kit-react/src/blocks/primitives/sortable-table.css",
++          "type": "registry:file",
++          "target": "~/src/components/devex-kit/primitives/sortable-table.css"
++        },
++        {
++          "path": "plugins/ui-kit-react/src/blocks/primitives/pagination.tsx",
++          "type": "registry:file",
++          "target": "~/src/components/devex-kit/primitives/pagination.tsx"
++        },
++        {
++          "path": "plugins/ui-kit-react/src/blocks/markdown/sanitize-href.ts",
++          "type": "registry:file",
++          "target": "~/src/components/devex-kit/markdown/sanitize-href.ts"
+         }
+       ]
+     },
+@@ -52,7 +97,7 @@
+       "type": "registry:block",
+       "title": "Pipelines homepage widget",
+       "description": "HomePageWidgetBlueprint widget for @backstage/plugin-home with a recent pipelines summary. Depends on cicd-table.",
+-      "dependencies": ["@backstage/ui", "@backstage/plugin-home-react"],
++      "dependencies": ["@backstage/plugin-home-react"],
+       "registryDependencies": ["@devex-kit/cicd-table"],
+       "files": [
+         {
+@@ -64,6 +109,16 @@
+           "path": "plugins/ui-kit/src/extensions/pipelinesWidget.tsx",
+           "type": "registry:file",
+           "target": "~/src/components/devex-kit/pipelines-widget/pipelines-widget.tsx"
++        },
++        {
++          "path": "plugins/ui-kit-react/src/blocks/pipelines-widget/pipelines-source.ts",
++          "type": "registry:file",
++          "target": "~/src/components/devex-kit/pipelines-widget/pipelines-source.ts"
++        },
++        {
++          "path": "plugins/ui-kit-react/src/blocks/pipelines-widget/pipelines-widget.css",
++          "type": "registry:file",
++          "target": "~/src/components/devex-kit/pipelines-widget/pipelines-widget.css"
+         }
+       ]
+     },
+@@ -72,7 +127,7 @@
+       "type": "registry:block",
+       "title": "Status filters",
+       "description": "Reusable status counts, search and filtering for arbitrary records.",
+-      "dependencies": ["@backstage/ui"],
++      "dependencies": [],
+       "files": [
+         {
+           "path": "plugins/ui-kit-react/src/blocks/status-filters/status-engine.ts",
+@@ -88,6 +143,11 @@
+           "path": "plugins/ui-kit-react/src/blocks/status-filters/status-filters.css",
+           "type": "registry:file",
+           "target": "~/src/components/devex-kit/status-filters/status-filters.css"
++        },
++        {
++          "path": "plugins/ui-kit-react/src/blocks/tokens/tokens.css",
++          "type": "registry:file",
++          "target": "~/src/components/devex-kit/tokens/tokens.css"
+         }
+       ]
+     },
+diff --git a/scripts/architecture/registry.test.mjs b/scripts/architecture/registry.test.mjs
+index 89368b8..49ea970 100644
+--- a/scripts/architecture/registry.test.mjs
++++ b/scripts/architecture/registry.test.mjs
+@@ -39,3 +39,24 @@ test('the copied Home widget resolves its imports without workspace packages', t
+     }
+   }
+ });
++
++// Add an item here once it reads only --devex-* tokens.
++const ownDesignSystem = ['status-filters', 'cicd-table', 'pipelines-widget'];
++
++for (const name of ownDesignSystem) {
++  test(`${name} installs without @backstage/ui and with its tokens`, () => {
++    const item = items.find(entry => entry.name === name);
++    assert.ok(!item.dependencies.includes('@backstage/ui'));
++    for (const { path } of item.files) {
++      const source = readFileSync(path, 'utf8');
++      assert.doesNotMatch(source, /@backstage\/ui['/]|--bui-|\.bui-/, path);
++    }
++    const bundled = [
++      item,
++      ...(item.registryDependencies ?? []).map(id =>
++        items.find(entry => `@devex-kit/${entry.name}` === id),
++      ),
++    ].flatMap(entry => entry.files.map(file => file.path));
++    assert.ok(bundled.some(path => path.endsWith('/tokens/tokens.css')));
++  });
++}

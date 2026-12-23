@@ -120,7 +120,49 @@ queued and canceled runs in that order. Only a nonempty set of successes is gree
 
 Use `<CicdTable runs={runs} onInvestigate={openInvestigation} />` to receive the
 selected failed run. Omit the callback to hide the action. Pass `[]` for an
-empty data source. Omitting `runs` loads demo data.
+empty data source.
+
+## Connect your CI provider
+
+The Pipelines page, the Home panel and the Home widget read one Utility API.
+It returns labelled sample runs until the host replaces it. Register a module
+with the same extension name:
+
+```tsx
+import {
+  ApiBlueprint,
+  createFrontendModule,
+  discoveryApiRef,
+  fetchApiRef,
+} from '@backstage/frontend-plugin-api';
+import { pipelinesApiRef } from '@devex-kit/backstage-plugin-ui-kit-react';
+
+export const ciModule = createFrontendModule({
+  pluginId: 'ui-kit',
+  extensions: [
+    ApiBlueprint.make({
+      name: 'pipelines',
+      params: defineParams =>
+        defineParams({
+          api: pipelinesApiRef,
+          deps: { discovery: discoveryApiRef, fetchApi: fetchApiRef },
+          factory: ({ discovery, fetchApi }) => ({
+            async listRuns({ signal }) {
+              const base = await discovery.getBaseUrl('my-ci');
+              const response = await fetchApi.fetch(`${base}/runs`, { signal });
+              if (!response.ok) throw new Error('Pipeline request failed');
+              return { runs: await response.json() };
+            },
+          }),
+        }),
+    }),
+  ],
+});
+```
+
+`my-ci` is your own backend plugin. Keep provider tokens there and return only
+runs the signed-in user may read. A failed request shows an error with a retry.
+It never falls back to sample data.
 
 The bundled page uses the optional `bots` route. Register both plugins in the
 host app and call `bind(uiKit.externalRoutes, { bots: platformBots.routes.root })`

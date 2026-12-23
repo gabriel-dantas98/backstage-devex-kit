@@ -7,8 +7,8 @@
       "name": "cicd-table",
       "type": "registry:block",
       "title": "CI/CD pipelines table",
-      "description": "Sortable, searchable, paginated pipelines table for Backstage (@backstage/ui Table + useTable). Mock data by default.",
-      "dependencies": ["@backstage/ui"],
+      "description": "Sortable, searchable, paginated pipelines table with its own design tokens. The host supplies the runs.",
+      "dependencies": [],
       "files": [
         {
           "path": "plugins/ui-kit-react/src/blocks/cicd-table/cicd-table.tsx",
@@ -44,6 +44,51 @@
           "path": "plugins/ui-kit-react/src/blocks/status-filters/status-filters.css",
           "type": "registry:file",
           "target": "~/src/components/devex-kit/status-filters/status-filters.css"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/tokens/tokens.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/tokens/tokens.css"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/primitives/button.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/primitives/button.tsx"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/primitives/button.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/primitives/button.css"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/primitives/search-input.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/primitives/search-input.tsx"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/primitives/search-input.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/primitives/search-input.css"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/primitives/sortable-table.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/primitives/sortable-table.tsx"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/primitives/sortable-table.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/primitives/sortable-table.css"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/primitives/pagination.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/primitives/pagination.tsx"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/markdown/sanitize-href.ts",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/markdown/sanitize-href.ts"
         }
       ]
     },
@@ -52,7 +97,7 @@
       "type": "registry:block",
       "title": "Pipelines homepage widget",
       "description": "HomePageWidgetBlueprint widget for @backstage/plugin-home with a recent pipelines summary. Depends on cicd-table.",
-      "dependencies": ["@backstage/ui", "@backstage/plugin-home-react"],
+      "dependencies": ["@backstage/plugin-home-react"],
       "registryDependencies": ["@devex-kit/cicd-table"],
       "files": [
         {
@@ -64,6 +109,16 @@
           "path": "plugins/ui-kit/src/extensions/pipelinesWidget.tsx",
           "type": "registry:file",
           "target": "~/src/components/devex-kit/pipelines-widget/pipelines-widget.tsx"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/pipelines-widget/pipelines-source.ts",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/pipelines-widget/pipelines-source.ts"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/pipelines-widget/pipelines-widget.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/pipelines-widget/pipelines-widget.css"
         }
       ]
     },
@@ -72,7 +127,7 @@
       "type": "registry:block",
       "title": "Status filters",
       "description": "Reusable status counts, search and filtering for arbitrary records.",
-      "dependencies": ["@backstage/ui"],
+      "dependencies": [],
       "files": [
         {
           "path": "plugins/ui-kit-react/src/blocks/status-filters/status-engine.ts",
@@ -88,6 +143,11 @@
           "path": "plugins/ui-kit-react/src/blocks/status-filters/status-filters.css",
           "type": "registry:file",
           "target": "~/src/components/devex-kit/status-filters/status-filters.css"
+        },
+        {
+          "path": "plugins/ui-kit-react/src/blocks/tokens/tokens.css",
+          "type": "registry:file",
+          "target": "~/src/components/devex-kit/tokens/tokens.css"
         }
       ]
     },

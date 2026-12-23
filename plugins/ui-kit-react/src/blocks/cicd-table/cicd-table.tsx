@@ -1,23 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Button,
-  Cell,
-  CellText,
-  SearchField,
-  Table,
-  Text,
-  useTable,
-  type ColumnConfig,
-} from '@backstage/ui';
-import { mockPipelineRuns } from './mock-pipelines';
-import {
   formatDuration,
   pipelines,
   sortRuns,
   type PipelineRun,
   type PipelineStatus,
 } from './pipelines';
+import { sanitizeHref } from '../markdown/sanitize-href';
+import { Button } from '../primitives/button';
+import { Pagination } from '../primitives/pagination';
+import { SearchInput } from '../primitives/search-input';
+import {
+  SortableTable,
+  type TableColumn,
+  type TableSort,
+} from '../primitives/sortable-table';
 import { StatusFilters } from '../status-filters/status-filters';
+import '../tokens/tokens.css';
 import './cicd-table.css';
 
 export { formatDuration, sortRuns, type PipelineRun, type PipelineStatus };
@@ -31,8 +30,13 @@ export const StatusBadge = ({ status }: { status: PipelineStatus }) => (
 );
 
 export interface CicdTableProps {
-  /** Runs to show. Defaults to mock data so the block renders out of the box. */
-  runs?: PipelineRun[];
+  /** The host always supplies the runs. Pass `[]` when there are none. */
+  runs: PipelineRun[];
+  /** Labels the table as sample data. */
+  demo?: boolean;
+  state?: 'ready' | 'loading' | 'error';
+  /** Shown as a Try again button in the error state. */
+  onRetry?: () => void;
   pageSize?: number;
   onInvestigate?: (run: PipelineRun) => void;
 }
@@ -49,44 +53,47 @@ const started = (run: PipelineRun) => {
       });
 };
 
+const PipelineName = ({ run }: { run: PipelineRun }) => {
+  const href = sanitizeHref(run.url);
+  return href ? <a href={href}>{run.pipeline}</a> : <>{run.pipeline}</>;
+};
+
 function columnsFor(
   compact: boolean,
   onInvestigate?: CicdTableProps['onInvestigate'],
-): ColumnConfig<PipelineRun>[] {
+): TableColumn<PipelineRun>[] {
   const action = (run: PipelineRun) =>
     run.status === 'failed' && onInvestigate ? (
-      <Button size="small" variant="primary" onPress={() => onInvestigate(run)}>
+      <Button variant="primary" onClick={() => onInvestigate(run)}>
         Investigate
       </Button>
     ) : null;
-  const pipeline: ColumnConfig<PipelineRun> = {
+  const pipeline: TableColumn<PipelineRun> = {
     id: 'pipeline',
     label: 'Pipeline',
-    isRowHeader: true,
+    rowHeader: true,
+    sortable: true,
     width: compact ? '100%' : '32%',
-    isSortable: true,
     cell: run => (
-      <Cell>
-        <div className="dx-run">
-          <strong>
-            {run.url ? <a href={run.url}>{run.pipeline}</a> : run.pipeline}
-          </strong>
-          <span>
-            {run.branch} <code>{run.commit}</code>
-          </span>
-          {compact && (
-            <>
-              <span>
-                {run.actor} · {started(run)} · {formatDuration(run.durationSec)}
-              </span>
-              <div className="dx-actions">
-                <StatusBadge status={run.status} />
-                {action(run)}
-              </div>
-            </>
-          )}
-        </div>
-      </Cell>
+      <div className="dx-run">
+        <strong>
+          <PipelineName run={run} />
+        </strong>
+        <span>
+          {run.branch} <code>{run.commit}</code>
+        </span>
+        {compact && (
+          <>
+            <span>
+              {run.actor} · {started(run)} · {formatDuration(run.durationSec)}
+            </span>
+            <div className="dx-actions">
+              <StatusBadge status={run.status} />
+              {action(run)}
+            </div>
+          </>
+        )}
+      </div>
     ),
   };
   if (compact) return [pipeline];
@@ -95,44 +102,45 @@ function columnsFor(
     {
       id: 'status',
       label: 'Status',
-      isSortable: true,
-      cell: run => (
-        <Cell>
-          <StatusBadge status={run.status} />
-        </Cell>
-      ),
+      sortable: true,
+      cell: run => <StatusBadge status={run.status} />,
     },
     {
       id: 'duration',
       label: 'Duration',
-      isSortable: true,
-      cell: run => <CellText title={formatDuration(run.durationSec)} />,
+      sortable: true,
+      cell: run => formatDuration(run.durationSec),
     },
     {
       id: 'startedAt',
       label: 'Started',
-      isSortable: true,
-      cell: run => <CellText title={started(run)} description={run.actor} />,
+      sortable: true,
+      cell: run => (
+        <div className="dx-run">
+          {started(run)}
+          <span>{run.actor}</span>
+        </div>
+      ),
     },
-    ...(onInvestigate
-      ? [
-          {
-            id: 'action',
-            label: 'Action',
-            cell: (run: PipelineRun) => <Cell>{action(run)}</Cell>,
-          },
-        ]
-      : []),
+    ...(onInvestigate ? [{ id: 'action', label: 'Action', cell: action }] : []),
   ];
 }
 
 export const CicdTable = ({
-  runs = mockPipelineRuns,
+  runs,
+  demo = false,
+  state = 'ready',
+  onRetry,
   pageSize = 5,
   onInvestigate,
 }: CicdTableProps) => {
   const root = useRef<HTMLDivElement>(null);
   const [compact, setCompact] = useState(false);
+  const [query, setQuery] = useState('');
+  const [status, setStatus] = useState<PipelineStatus | null>(null);
+  const [sort, setSort] = useState<TableSort | null>(null);
+  const [size, setSize] = useState(pageSize);
+  const [requestedPage, setPage] = useState(0);
   useEffect(() => {
     if (!root.current || typeof ResizeObserver === 'undefined')
       return undefined;
@@ -142,67 +150,99 @@ export const CicdTable = ({
     observer.observe(root.current);
     return () => observer.disconnect();
   }, []);
-  const { tableProps, search, filter } = useTable<
-    PipelineRun,
-    PipelineStatus | null
-  >({
-    mode: 'complete',
-    data: runs,
-    paginationOptions: {
-      pageSize,
-      showPageSizeOptions: !compact,
-      pageSizeOptions: [...new Set([pageSize, 5, 10, 20])].sort(
-        (a, b) => a - b,
-      ),
-    },
-    filterFn: pipelines.filter,
-    searchFn: searchRuns,
-    sortFn: sortRuns,
-  });
-  const summary = pipelines.summarize(searchRuns(runs, search.value));
+
+  const found = searchRuns(runs, query);
+  const matches = pipelines.filter(found, status);
+  const sorted = sort ? sortRuns(matches, sort) : matches;
+  // Live data can shrink while the user is on a later page.
+  const page = Math.min(
+    requestedPage,
+    Math.max(0, Math.ceil(sorted.length / size) - 1),
+  );
+  const search = (value: string) => {
+    setQuery(value);
+    setPage(0);
+  };
+  const select = (value: PipelineStatus | null) => {
+    setStatus(value);
+    setPage(0);
+  };
+
   return (
     <div className="dx-pipelines" ref={root}>
       <div className="dx-tools">
         <div>
           <h2>Pipelines</h2>
-          {runs === mockPipelineRuns && <span>Demo data</span>}
+          {demo && <span>Demo data</span>}
         </div>
-        <SearchField
-          aria-label="Filter pipelines"
-          placeholder="Search pipeline, branch, commit or actor"
-          value={search.value}
-          onChange={search.onChange}
-        />
+        {state === 'ready' && (
+          <SearchInput
+            label="Filter pipelines"
+            placeholder="Search pipeline, branch, commit or actor"
+            value={query}
+            onChange={search}
+          />
+        )}
       </div>
-      <StatusFilters
-        summary={summary}
-        value={filter.value}
-        onChange={filter.onChange}
-      />
-      <div className="dx-grid">
-        <Table
-          {...tableProps}
-          key={compact ? 'compact' : 'wide'}
-          columnConfig={columnsFor(compact, onInvestigate)}
-          emptyState={
-            <div className="dx-actions">
-              <Text color="secondary">No pipeline runs found</Text>
-              {(search.value || filter.value) && (
-                <Button
-                  variant="secondary"
-                  size="small"
-                  onPress={() => {
-                    search.onChange('');
-                    filter.onChange(null);
-                  }}
-                >
-                  Clear filters
-                </Button>
-              )}
-            </div>
-          }
-        />
-      </div>
+      {state === 'loading' && <p role="status">Loading pipeline runs…</p>}
+      {state === 'error' && (
+        <div className="dx-actions" role="alert">
+          Could not load pipeline runs.
+          {onRetry && <Button onClick={onRetry}>Try again</Button>}
+        </div>
+      )}
+      {state === 'ready' && (
+        <>
+          <StatusFilters
+            summary={pipelines.summarize(found)}
+            value={status}
+            onChange={select}
+          />
+          <div className="dx-grid">
+            <SortableTable
+              label="Pipeline runs"
+              columns={columnsFor(compact, onInvestigate)}
+              rows={sorted.slice(page * size, (page + 1) * size)}
+              rowKey={run => run.id}
+              sort={sort}
+              onSortChange={next => {
+                setSort(next);
+                setPage(0);
+              }}
+              empty={
+                <div className="dx-actions">
+                  No pipeline runs found
+                  {(query || status) && (
+                    <Button
+                      onClick={() => {
+                        search('');
+                        select(null);
+                      }}
+                    >
+                      Clear filters
+                    </Button>
+                  )}
+                </div>
+              }
+            />
+            <Pagination
+              page={page}
+              pageSize={size}
+              total={sorted.length}
+              onPageChange={setPage}
+              pageSizeOptions={
+                compact
+                  ? undefined
+                  : [...new Set([pageSize, 5, 10, 20])].sort((a, b) => a - b)
+              }
+              onPageSizeChange={next => {
+                setSize(next);
+                setPage(0);
+              }}
+            />
+          </div>
+        </>
+      )}
     </div>
   );
 };

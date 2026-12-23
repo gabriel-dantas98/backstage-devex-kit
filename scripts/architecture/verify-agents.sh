@@ -26,6 +26,7 @@ require_text .cursor/rules/architecture.mdc 'alwaysApply: true'
 for entry in AGENTS.md .cursor/rules/architecture.mdc; do
   require_text "$entry" "$source_dir/SKILL.md"
   require_text "$entry" 'yarn architecture'
+  require_text "$entry" '## Pull request evidence'
 done
 
 for root in .agents .claude .cursor; do
