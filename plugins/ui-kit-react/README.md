@@ -1,6 +1,6 @@
 # @devex-kit/backstage-plugin-ui-kit-react
 
-Reusable blocks built on `@backstage/ui`. Add this web library to your frontend plugin's dependencies and import from the package root.
+Reusable blocks for Backstage. The pipelines table, its summary and the status filters use the kit's own `--devex-*` tokens. Other blocks still use `@backstage/ui`. Add this web library to your frontend plugin's dependencies and import from the package root.
 
 ```tsx
 import {
@@ -19,7 +19,7 @@ export function Runs({ runs }: { runs: PipelineRun[] }) {
 }
 ```
 
-Omitting `runs` shows demo data. Pass an array for live results. The UI Kit plugin registers the pages and Home widget. Run `yarn dev` from the repository root, sign in as a guest and open [UI Showcase](http://localhost:3000/ui-kit/showcase). Choose **Code** to copy a working component import and example.
+The host always supplies `runs`. Pass `demo` to label sample data, and `state` with `onRetry` while a request is pending or failed. In plugins that render the UI Kit pages, replace `pipelinesApiRef` once instead of passing runs to each screen. The UI Kit plugin registers the pages and Home widget. Run `yarn dev` from the repository root, sign in as a guest and open [UI Showcase](http://localhost:3000/ui-kit/showcase). Choose **Code** to copy a working component import and example.
 
 ## Compose a service view
 
