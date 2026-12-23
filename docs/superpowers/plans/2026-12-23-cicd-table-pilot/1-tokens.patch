@@ -1,0 +1,209 @@
+diff --git a/plugins/ui-kit-react/src/blocks/tokens/tokens.css b/plugins/ui-kit-react/src/blocks/tokens/tokens.css
+new file mode 100644
+index 0000000..67bd027
+--- /dev/null
++++ b/plugins/ui-kit-react/src/blocks/tokens/tokens.css
+@@ -0,0 +1,41 @@
++/*
++ * DevEx design tokens. Blocks read only these names, never the Backstage UI ones.
++ * The `tokens` layer sits below `theme`, where Theme Customizer writes, so a
++ * saved theme always wins over these defaults.
++ */
++@layer tokens {
++  :root,
++  [data-theme-mode='light'] {
++    --devex-surface: #ffffff;
++    --devex-surface-raised: #f3f3f5;
++    --devex-text: #17171c;
++    --devex-text-muted: #5c5c66;
++    --devex-border: #d9d9df;
++    --devex-accent: #5741bd;
++    --devex-accent-hover: #4834a8;
++    --devex-accent-fg: #ffffff;
++    --devex-focus: #5741bd;
++    --devex-danger: #c4290a;
++    --devex-success: #12813a;
++    --devex-info: #0d6cbf;
++    --devex-warning: #a85d00;
++    --devex-control-radius: 8px;
++    --devex-panel-radius: 12px;
++    --devex-font-mono: ui-monospace, Menlo, Consolas, monospace;
++  }
++  [data-theme-mode='dark'] {
++    --devex-surface: #424141;
++    --devex-surface-raised: #504f4f;
++    --devex-text: #ffffff;
++    --devex-text-muted: #dedede;
++    --devex-border: #6b6b6b;
++    --devex-accent: #c0b5ff;
++    --devex-accent-hover: #d3cbff;
++    --devex-accent-fg: #17171c;
++    --devex-focus: #c0b5ff;
++    --devex-danger: #ff9d85;
++    --devex-success: #1ed760;
++    --devex-info: #70b8ff;
++    --devex-warning: #ffb454;
++  }
++}
+diff --git a/plugins/ui-kit-react/src/blocks/tokens/tokens.test.ts b/plugins/ui-kit-react/src/blocks/tokens/tokens.test.ts
+new file mode 100644
+index 0000000..9478a7b
+--- /dev/null
++++ b/plugins/ui-kit-react/src/blocks/tokens/tokens.test.ts
+@@ -0,0 +1,53 @@
++import { readFileSync } from 'node:fs';
++import { resolve } from 'node:path';
++import { contrastRatio } from '../../theme/contrast';
++
++const css = readFileSync(resolve(__dirname, 'tokens.css'), 'utf8');
++
++const palette = (selector: string) => {
++  const body = css.split(`${selector} {`)[1].split('}')[0];
++  return Object.fromEntries(
++    [...body.matchAll(/--devex-([\w-]+):\s*(#[0-9a-f]{6});/g)].map(m => [
++      m[1],
++      m[2],
++    ]),
++  );
++};
++const light = palette("[data-theme-mode='light']");
++const dark = palette("[data-theme-mode='dark']");
++
++describe('design tokens', () => {
++  it('stay below the theme layer so a saved theme wins', () => {
++    expect(css).toContain('@layer tokens {');
++    expect(css).not.toContain('var(--bui-');
++  });
++
++  it('define the same colors in both modes', () => {
++    expect(Object.keys(dark).sort()).toEqual(Object.keys(light).sort());
++  });
++
++  it.each([
++    ['light', light],
++    ['dark', dark],
++  ])('keep readable contrast in %s mode', (_mode, colors) => {
++    for (const background of [colors.surface, colors['surface-raised']]) {
++      expect(contrastRatio(colors.text, background)).toBeGreaterThanOrEqual(
++        4.5,
++      );
++      expect(
++        contrastRatio(colors['text-muted'], background),
++      ).toBeGreaterThanOrEqual(4.5);
++      // Focus rings and status dots are graphics, which need 3:1.
++      for (const name of ['focus', 'danger', 'success', 'info', 'warning']) {
++        expect(contrastRatio(colors[name], background)).toBeGreaterThanOrEqual(
++          3,
++        );
++      }
++    }
++    for (const background of [colors.accent, colors['accent-hover']]) {
++      expect(
++        contrastRatio(colors['accent-fg'], background),
++      ).toBeGreaterThanOrEqual(4.5);
++    }
++  });
++});
+diff --git a/plugins/ui-kit-react/src/theme/apply-theme.test.ts b/plugins/ui-kit-react/src/theme/apply-theme.test.ts
+index 9cfaf08..5dcae00 100644
+--- a/plugins/ui-kit-react/src/theme/apply-theme.test.ts
++++ b/plugins/ui-kit-react/src/theme/apply-theme.test.ts
+@@ -18,8 +18,11 @@ describe('themeToCss', () => {
+     expect(css.startsWith('@layer theme')).toBe(true);
+     expect(css).toContain("[data-theme-mode='light']");
+     expect(css).toContain("[data-theme-mode='dark']");
+-    expect(css).toContain(`--bui-accent-bg: ${DEFAULT_THEME.light.accent};`);
+-    expect(css).toContain(`--bui-accent-bg: ${DEFAULT_THEME.dark.accent};`);
++    expect(css).toContain(`--devex-accent: ${DEFAULT_THEME.light.accent};`);
++    expect(css).toContain(`--devex-accent: ${DEFAULT_THEME.dark.accent};`);
++    expect(css).toContain(`--devex-surface: ${DEFAULT_THEME.light.surface};`);
++    expect(css).toContain('--bui-accent-bg: var(--devex-accent);');
++    expect(css).toContain('--bui-bg-neutral-1: var(--devex-surface);');
+     expect(css).toContain('Atkinson Hyperlegible');
+     expect(css).toContain('JetBrains Mono');
+     expect(css).toContain('--bui-space: 0.2rem;');
+diff --git a/plugins/ui-kit-react/src/theme/apply-theme.ts b/plugins/ui-kit-react/src/theme/apply-theme.ts
+index a21bf0d..e898096 100644
+--- a/plugins/ui-kit-react/src/theme/apply-theme.ts
++++ b/plugins/ui-kit-react/src/theme/apply-theme.ts
+@@ -61,39 +61,42 @@ const paletteDeclarations = (palette: Palette): string => {
+   const secondary = deriveSecondary(palette);
+   const border = mixHex(palette.background, palette.text, 0.18);
+   const raised = mixHex(palette.surface, palette.background, 0.4);
+-  // @backstage/ui@0.20 primary Button still paints from the solid tokens.
+-  const legacySolid = [
+-    `--bui-bg-solid: ${palette.accent};`,
+-    `--bui-bg-solid-hover: ${accentHover};`,
+-    `--bui-bg-solid-pressed: ${accentHover};`,
+-    `--bui-bg-solid-disabled: ${accentDisabled};`,
+-    `--bui-fg-solid: ${accentFg};`,
+-    `--bui-fg-solid-disabled: ${mixHex(accentFg, palette.accent, 0.45)};`,
+-  ];
+   const lines = [
+-    `--bui-accent-bg: ${palette.accent};`,
+-    `--bui-accent-bg-hover: ${accentHover};`,
+-    `--bui-accent-bg-disabled: ${accentDisabled};`,
+-    `--bui-accent-fg: ${accentFg};`,
+-    `--bui-accent-fg-disabled: ${mixHex(accentFg, palette.accent, 0.45)};`,
+-    ...legacySolid,
+-    `--bui-bg-app: ${palette.background};`,
+-    `--bui-bg-neutral-1: ${palette.surface};`,
+-    `--bui-bg-neutral-2: ${raised};`,
+-    `--bui-bg-neutral-3: ${palette.surface};`,
+-    `--bui-bg-neutral-4: ${raised};`,
+-    `--bui-fg-primary: ${palette.text};`,
+-    `--bui-fg-secondary: ${secondary};`,
+-    `--bui-border-1: ${border};`,
+-    `--bui-ring: ${palette.accent};`,
+-    // Opt-in aliases let standalone blocks keep their original visual defaults.
+-    `--devex-accent: var(--bui-accent-bg);`,
+-    `--devex-accent-fg: var(--bui-accent-fg);`,
+-    `--devex-accent-hover: var(--bui-accent-bg-hover);`,
+-    `--devex-canvas: var(--bui-bg-app);`,
+-    `--devex-text: var(--bui-fg-primary);`,
++    // DevEx tokens are the source of truth.
++    `--devex-accent: ${palette.accent};`,
++    `--devex-accent-hover: ${accentHover};`,
++    `--devex-accent-fg: ${accentFg};`,
++    `--devex-canvas: ${palette.background};`,
++    `--devex-surface: ${palette.surface};`,
++    `--devex-surface-raised: ${raised};`,
++    `--devex-text: ${palette.text};`,
++    `--devex-text-muted: ${secondary};`,
++    `--devex-border: ${border};`,
++    `--devex-focus: ${palette.accent};`,
+     `--devex-sidebar-bg: ${palette.sidebar};`,
+     `--devex-sidebar-fg: ${palette.sidebarText};`,
++    // Bridge for Backstage pages and plugins that render @backstage/ui.
++    `--bui-accent-bg: var(--devex-accent);`,
++    `--bui-accent-bg-hover: var(--devex-accent-hover);`,
++    `--bui-accent-bg-disabled: ${accentDisabled};`,
++    `--bui-accent-fg: var(--devex-accent-fg);`,
++    `--bui-accent-fg-disabled: ${mixHex(accentFg, palette.accent, 0.45)};`,
++    // @backstage/ui@0.20 primary Button still paints from the solid tokens.
++    `--bui-bg-solid: var(--devex-accent);`,
++    `--bui-bg-solid-hover: var(--devex-accent-hover);`,
++    `--bui-bg-solid-pressed: var(--devex-accent-hover);`,
++    `--bui-bg-solid-disabled: ${accentDisabled};`,
++    `--bui-fg-solid: var(--devex-accent-fg);`,
++    `--bui-fg-solid-disabled: ${mixHex(accentFg, palette.accent, 0.45)};`,
++    `--bui-bg-app: var(--devex-canvas);`,
++    `--bui-bg-neutral-1: var(--devex-surface);`,
++    `--bui-bg-neutral-2: var(--devex-surface-raised);`,
++    `--bui-bg-neutral-3: var(--devex-surface);`,
++    `--bui-bg-neutral-4: var(--devex-surface-raised);`,
++    `--bui-fg-primary: var(--devex-text);`,
++    `--bui-fg-secondary: var(--devex-text-muted);`,
++    `--bui-border-1: var(--devex-border);`,
++    `--bui-ring: var(--devex-focus);`,
+   ];
+   return lines.join('\n  ');
+ };
+@@ -112,6 +115,7 @@ const sharedDeclarations = (theme: ThemePreferences): string => {
+     `--bui-font-monospace: ${MONO_STACK};`,
+     `--bui-space: ${DENSITY[theme.density]};`,
+     `--devex-font: var(--bui-font-regular);`,
++    `--devex-font-mono: var(--bui-font-monospace);`,
+     `--devex-body-size: var(--bui-font-size-3);`,
+     `--devex-control-radius: var(--bui-radius-3);`,
+     `--devex-panel-radius: var(--bui-radius-4);`,
