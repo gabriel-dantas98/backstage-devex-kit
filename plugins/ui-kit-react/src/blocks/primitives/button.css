@@ -1,0 +1,35 @@
+.dx-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 12px;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--devex-text);
+  background: var(--devex-surface);
+  border: 1px solid var(--devex-border);
+  border-radius: var(--devex-control-radius);
+  cursor: pointer;
+}
+.dx-button:hover:not(:disabled) {
+  background: var(--devex-surface-raised);
+}
+.dx-button[data-variant='primary'] {
+  color: var(--devex-accent-fg);
+  background: var(--devex-accent);
+  border-color: transparent;
+}
+.dx-button[data-variant='primary']:hover:not(:disabled) {
+  background: var(--devex-accent-hover);
+}
+.dx-button:focus-visible {
+  outline: 2px solid var(--devex-focus);
+  outline-offset: 2px;
+}
+.dx-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

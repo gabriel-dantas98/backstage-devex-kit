@@ -1,0 +1,21 @@
+.dx-search {
+  width: 100%;
+  max-width: 24rem;
+  min-height: 40px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--devex-text);
+  background: var(--devex-surface);
+  border: 1px solid var(--devex-border);
+  border-radius: var(--devex-control-radius);
+  box-sizing: border-box;
+}
+.dx-search::placeholder {
+  color: var(--devex-text-muted);
+  opacity: 1;
+}
+.dx-search:focus-visible {
+  outline: 2px solid var(--devex-focus);
+  outline-offset: 1px;
+}
