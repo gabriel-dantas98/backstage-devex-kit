@@ -32,7 +32,7 @@
     "postpack": "backstage-cli package postpack"
   },
   "dependencies": {
-    "@backstage/ui": "^0.20.0",
+    "@backstage/ui": "^0.20.1",
     "@fontsource/atkinson-hyperlegible": "5.3.1",
     "@fontsource/ibm-plex-sans": "5.3.1",
     "@fontsource/inter": "5.3.2",
