@@ -1,0 +1,41 @@
+/*
+ * DevEx design tokens. Blocks read only these names, never the Backstage UI ones.
+ * The `tokens` layer sits below `theme`, where Theme Customizer writes, so a
+ * saved theme always wins over these defaults.
+ */
+@layer tokens {
+  :root,
+  [data-theme-mode='light'] {
+    --devex-surface: #ffffff;
+    --devex-surface-raised: #f3f3f5;
+    --devex-text: #17171c;
+    --devex-text-muted: #5c5c66;
+    --devex-border: #d9d9df;
+    --devex-accent: #5741bd;
+    --devex-accent-hover: #4834a8;
+    --devex-accent-fg: #ffffff;
+    --devex-focus: #5741bd;
+    --devex-danger: #c4290a;
+    --devex-success: #12813a;
+    --devex-info: #0d6cbf;
+    --devex-warning: #a85d00;
+    --devex-control-radius: 8px;
+    --devex-panel-radius: 12px;
+    --devex-font-mono: ui-monospace, Menlo, Consolas, monospace;
+  }
+  [data-theme-mode='dark'] {
+    --devex-surface: #424141;
+    --devex-surface-raised: #504f4f;
+    --devex-text: #ffffff;
+    --devex-text-muted: #dedede;
+    --devex-border: #6b6b6b;
+    --devex-accent: #c0b5ff;
+    --devex-accent-hover: #d3cbff;
+    --devex-accent-fg: #17171c;
+    --devex-focus: #c0b5ff;
+    --devex-danger: #ff9d85;
+    --devex-success: #1ed760;
+    --devex-info: #70b8ff;
+    --devex-warning: #ffb454;
+  }
+}

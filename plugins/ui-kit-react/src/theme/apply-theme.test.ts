@@ -18,8 +18,11 @@ describe('themeToCss', () => {
     expect(css.startsWith('@layer theme')).toBe(true);
     expect(css).toContain("[data-theme-mode='light']");
     expect(css).toContain("[data-theme-mode='dark']");
-    expect(css).toContain(`--bui-accent-bg: ${DEFAULT_THEME.light.accent};`);
-    expect(css).toContain(`--bui-accent-bg: ${DEFAULT_THEME.dark.accent};`);
+    expect(css).toContain(`--devex-accent: ${DEFAULT_THEME.light.accent};`);
+    expect(css).toContain(`--devex-accent: ${DEFAULT_THEME.dark.accent};`);
+    expect(css).toContain(`--devex-surface: ${DEFAULT_THEME.light.surface};`);
+    expect(css).toContain('--bui-accent-bg: var(--devex-accent);');
+    expect(css).toContain('--bui-bg-neutral-1: var(--devex-surface);');
     expect(css).toContain('Atkinson Hyperlegible');
     expect(css).toContain('JetBrains Mono');
     expect(css).toContain('--bui-space: 0.2rem;');

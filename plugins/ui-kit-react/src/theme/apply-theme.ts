@@ -61,39 +61,42 @@ const paletteDeclarations = (palette: Palette): string => {
   const secondary = deriveSecondary(palette);
   const border = mixHex(palette.background, palette.text, 0.18);
   const raised = mixHex(palette.surface, palette.background, 0.4);
-  // @backstage/ui@0.20 primary Button still paints from the solid tokens.
-  const legacySolid = [
-    `--bui-bg-solid: ${palette.accent};`,
-    `--bui-bg-solid-hover: ${accentHover};`,
-    `--bui-bg-solid-pressed: ${accentHover};`,
-    `--bui-bg-solid-disabled: ${accentDisabled};`,
-    `--bui-fg-solid: ${accentFg};`,
-    `--bui-fg-solid-disabled: ${mixHex(accentFg, palette.accent, 0.45)};`,
-  ];
   const lines = [
-    `--bui-accent-bg: ${palette.accent};`,
-    `--bui-accent-bg-hover: ${accentHover};`,
-    `--bui-accent-bg-disabled: ${accentDisabled};`,
-    `--bui-accent-fg: ${accentFg};`,
-    `--bui-accent-fg-disabled: ${mixHex(accentFg, palette.accent, 0.45)};`,
-    ...legacySolid,
-    `--bui-bg-app: ${palette.background};`,
-    `--bui-bg-neutral-1: ${palette.surface};`,
-    `--bui-bg-neutral-2: ${raised};`,
-    `--bui-bg-neutral-3: ${palette.surface};`,
-    `--bui-bg-neutral-4: ${raised};`,
-    `--bui-fg-primary: ${palette.text};`,
-    `--bui-fg-secondary: ${secondary};`,
-    `--bui-border-1: ${border};`,
-    `--bui-ring: ${palette.accent};`,
-    // Opt-in aliases let standalone blocks keep their original visual defaults.
-    `--devex-accent: var(--bui-accent-bg);`,
-    `--devex-accent-fg: var(--bui-accent-fg);`,
-    `--devex-accent-hover: var(--bui-accent-bg-hover);`,
-    `--devex-canvas: var(--bui-bg-app);`,
-    `--devex-text: var(--bui-fg-primary);`,
+    // DevEx tokens are the source of truth.
+    `--devex-accent: ${palette.accent};`,
+    `--devex-accent-hover: ${accentHover};`,
+    `--devex-accent-fg: ${accentFg};`,
+    `--devex-canvas: ${palette.background};`,
+    `--devex-surface: ${palette.surface};`,
+    `--devex-surface-raised: ${raised};`,
+    `--devex-text: ${palette.text};`,
+    `--devex-text-muted: ${secondary};`,
+    `--devex-border: ${border};`,
+    `--devex-focus: ${palette.accent};`,
     `--devex-sidebar-bg: ${palette.sidebar};`,
     `--devex-sidebar-fg: ${palette.sidebarText};`,
+    // Bridge for Backstage pages and plugins that render @backstage/ui.
+    `--bui-accent-bg: var(--devex-accent);`,
+    `--bui-accent-bg-hover: var(--devex-accent-hover);`,
+    `--bui-accent-bg-disabled: ${accentDisabled};`,
+    `--bui-accent-fg: var(--devex-accent-fg);`,
+    `--bui-accent-fg-disabled: ${mixHex(accentFg, palette.accent, 0.45)};`,
+    // @backstage/ui@0.20 primary Button still paints from the solid tokens.
+    `--bui-bg-solid: var(--devex-accent);`,
+    `--bui-bg-solid-hover: var(--devex-accent-hover);`,
+    `--bui-bg-solid-pressed: var(--devex-accent-hover);`,
+    `--bui-bg-solid-disabled: ${accentDisabled};`,
+    `--bui-fg-solid: var(--devex-accent-fg);`,
+    `--bui-fg-solid-disabled: ${mixHex(accentFg, palette.accent, 0.45)};`,
+    `--bui-bg-app: var(--devex-canvas);`,
+    `--bui-bg-neutral-1: var(--devex-surface);`,
+    `--bui-bg-neutral-2: var(--devex-surface-raised);`,
+    `--bui-bg-neutral-3: var(--devex-surface);`,
+    `--bui-bg-neutral-4: var(--devex-surface-raised);`,
+    `--bui-fg-primary: var(--devex-text);`,
+    `--bui-fg-secondary: var(--devex-text-muted);`,
+    `--bui-border-1: var(--devex-border);`,
+    `--bui-ring: var(--devex-focus);`,
   ];
   return lines.join('\n  ');
 };
@@ -112,6 +115,7 @@ const sharedDeclarations = (theme: ThemePreferences): string => {
     `--bui-font-monospace: ${MONO_STACK};`,
     `--bui-space: ${DENSITY[theme.density]};`,
     `--devex-font: var(--bui-font-regular);`,
+    `--devex-font-mono: var(--bui-font-monospace);`,
     `--devex-body-size: var(--bui-font-size-3);`,
     `--devex-control-radius: var(--bui-radius-3);`,
     `--devex-panel-radius: var(--bui-radius-4);`,
