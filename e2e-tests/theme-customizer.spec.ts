@@ -240,9 +240,10 @@ test('applies custom styles to the rendered home and catalog after save and relo
     page.getByRole('heading', { name: 'Developer home' }),
   ).toBeVisible();
   await checkPortal();
-  await expect(
-    page.getByRole('region', { name: 'Software catalog' }),
-  ).toHaveCSS('border-radius', '0px');
+  await expect(page.getByRole('region', { name: 'Needs you' })).toHaveCSS(
+    'border-radius',
+    '0px',
+  );
   await page.reload();
   await checkPortal();
   await page.goto('/catalog');

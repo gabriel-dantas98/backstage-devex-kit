@@ -20,7 +20,11 @@ backend:
 auth:
   environment: development
   providers:
-    guest: {}
+    guest:
+      # Home shows the services this team owns.
+      ownershipEntityRefs:
+        - user:development/guest
+        - group:default/team-payments
 
 catalog:
   locations:
