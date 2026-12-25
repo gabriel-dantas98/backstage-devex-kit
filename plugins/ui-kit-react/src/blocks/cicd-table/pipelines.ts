@@ -17,6 +17,8 @@ export interface PipelineRun {
   durationSec: number;
   startedAt: string;
   url?: string;
+  /** Catalog component this run belongs to, such as `component:default/api`. */
+  entityRef?: string;
   /** Only include a short, sanitized excerpt approved for sharing. */
   evidence?: string;
 }

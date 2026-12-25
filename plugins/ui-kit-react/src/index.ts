@@ -10,6 +10,17 @@ export type {
   PipelineRunsState,
   PipelinesApi,
 } from './api/pipelines';
+export { feedApiRef, FeedSourceBlueprint } from './api/feed';
+export type { FeedApi, FeedContext, FeedResult, FeedSource } from './api/feed';
+export { feedSections, normalizeEntityRef } from './blocks/feed/sections';
+export type {
+  FeedAudience,
+  FeedEntry,
+  FeedItem,
+  FeedRow,
+  FeedSections,
+  FeedTone,
+} from './blocks/feed/sections';
 export { mockPipelineRuns } from './blocks/cicd-table/mock-pipelines';
 export { PipelinesSummary } from './blocks/pipelines-widget/pipelines-widget';
 export type { PipelinesSummaryProps } from './blocks/pipelines-widget/pipelines-widget';
