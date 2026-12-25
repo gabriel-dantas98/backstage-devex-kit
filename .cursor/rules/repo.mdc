@@ -72,7 +72,7 @@ Run from the repo root. One frontend at a time.
 
 The integrated frontend in `plugins/theme-customizer/dev/index.tsx` binds UI Kit’s optional bots route to Platform Bots. The development backend in `plugins/platform-bots-backend/dev/index.ts` registers both plugins and always runs the Backstage catalog with sample entities from `dev/catalog/entities.yaml`. The catalog works without k3d. Use **Enter** for guest access.
 
-- `/` opens **Developer home**. The `/home` alias reaches the same page. Search the catalog here or follow **Create component**.
+- `/` opens **Developer home**. The `/home` alias reaches the same page. It lists the guest team's services and a feed of what needs attention. Search the catalog here or follow **Create component**.
 - `/catalog` filters software entities by kind, owner and lifecycle. Open `/catalog/default/component/payments-api` to check the entity header and overview.
 - `/create` uses UI Kit’s `ServiceScaffold` for local YAML downloads. It does not register entities or provision infrastructure.
 - `/ui-kit/service` uses demo data. It follows `payments-api` from a latency spike to logs, a trace and an editable investigation draft.

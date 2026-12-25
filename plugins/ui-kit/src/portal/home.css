@@ -1,3 +1,6 @@
+.portal-home {
+  --hub-line: var(--devex-border);
+}
 .portal-home a {
   text-decoration: none;
 }

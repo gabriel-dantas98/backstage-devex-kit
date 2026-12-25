@@ -61,7 +61,7 @@ const app = createApp({
 });
 ```
 
-The sample assumes standard `/catalog` and `/catalog/:namespace/:kind/:name` paths and an existing catalog backend. It replaces the content of `page:home` and `page:catalog` and preserves the catalog route refs, tabs and native YAML inspector. The supplied Home renders its own panels, including the pipelines summary. Use the original Home extension if your host needs its configurable widget layout. The integrated sample also registers Platform Bots and Theme Customizer for the shortcuts on Home.
+The sample assumes standard `/catalog` and `/catalog/:namespace/:kind/:name` paths and an existing catalog backend. It replaces the content of `page:home` and `page:catalog` and preserves the catalog route refs, tabs and native YAML inspector. The supplied Home renders the signed-in user's services, the feed and the developer tools. Use the original Home extension if your host needs its configurable widget layout. The integrated sample also registers Platform Bots and Theme Customizer for the shortcuts on Home.
 
 `devexStarterPages` adds `/home` as an alias of `/` and a local generator at `/create`. Omit this module when Scaffolder or another plugin already owns those paths. The generator produces draft files only. It never submits a task.
 
@@ -124,7 +124,7 @@ empty data source.
 
 ## Connect your CI provider
 
-The Pipelines page, the Home panel and the Home widget read one Utility API.
+The Pipelines page, the Home feed and the Home widget read one Utility API.
 It returns labelled sample runs until the host replaces it. Register a module
 with the same extension name:
 
@@ -162,7 +162,77 @@ export const ciModule = createFrontendModule({
 
 `my-ci` is your own backend plugin. Keep provider tokens there and return only
 runs the signed-in user may read. A failed request shows an error with a retry.
-It never falls back to sample data.
+It never falls back to sample data. Set `entityRef` on each run to show its
+failures to the team that owns the component.
+
+## Add a source to the Home feed
+
+Developer home sorts feed items into **Needs you**, **Changed in your services**
+and **Across engineering**. Register one extension from any plugin to add a
+source. UI Kit does not change.
+
+```tsx
+import { createFrontendPlugin } from '@backstage/frontend-plugin-api';
+import { FeedSourceBlueprint } from '@devex-kit/backstage-plugin-ui-kit-react';
+import { deploysApiRef } from './api';
+
+const deploysSource = FeedSourceBlueprint.make({
+  params: {
+    source: {
+      id: 'deploys',
+      title: 'Deploys',
+      async load({ apis, signal, ownedEntityRefs }) {
+        const waiting = await apis
+          .get(deploysApiRef)!
+          .listWaiting({ entityRefs: ownedEntityRefs, signal });
+        return {
+          items: waiting.map(deploy => ({
+            id: deploy.id,
+            title: `${deploy.name} is waiting for approval`,
+            audience: { type: 'entity', entityRef: deploy.entityRef },
+            needsAction: true,
+            occurredAt: deploy.requestedAt,
+            action: { label: 'Review deploy', href: `/deploys/${deploy.id}` },
+          })),
+        };
+      },
+    },
+  },
+});
+
+export default createFrontendPlugin({
+  pluginId: 'deploys',
+  extensions: [deploysSource],
+});
+```
+
+- `entity` items reach the owning team and people who starred the component. `needsAction` puts them in **Needs you** for the owning team only.
+- `user` items always go to **Needs you** and need a `reason`. Return them only for the signed-in user.
+- `everyone` items go to **Across engineering**.
+- `href` accepts a path in the portal or an http(s) or mailto URL. An item with any other link appears without its action.
+- A source has 10 seconds. A failure names the source and offers a retry without hiding the others.
+
+UI Kit includes three sources. Pipeline failures ask for action on `main` and
+`master` unless `branches` says otherwise. Catalog problems cover orphaned and
+failing components. Announcements come from configuration, which every browser
+can read, so keep secrets out of it:
+
+```yaml
+app:
+  extensions:
+    - feed-source:ui-kit/pipelines:
+        config:
+          branches: [main, release]
+    - feed-source:ui-kit/announcements:
+        config:
+          items:
+            - title: Node 22 leaves internal support in January
+              href: https://example.com/node-24
+              publishedAt: '2026-12-23T12:00:00Z'
+              expiresAt: '2027-01-31T00:00:00Z'
+```
+
+Set a source to `false` to remove it, such as `feed-source:ui-kit/catalog: false`.
 
 The bundled page uses the optional `bots` route. Register both plugins in the
 host app and call `bind(uiKit.externalRoutes, { bots: platformBots.routes.root })`
