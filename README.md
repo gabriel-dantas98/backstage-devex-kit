@@ -4,7 +4,7 @@ A developer portal built on Backstage. Search the software catalog, find a servi
 
 [Watch the 42-second portal tour](docs/media/portal.mp4) · [Investigate an incident](docs/media/developer-hub.mp4) · Portuguese captions &nbsp; · &nbsp; [Run locally](#develop) · [Install the page overrides](plugins/ui-kit/README.md#replace-backstage-pages) · [Browse the registry](docs/registry.md)
 
-[![Developer home with a searchable Backstage catalog, starred components, pipeline activity and developer tools](docs/media/home.png)](docs/media/home.png)
+[![Developer home with the user's services, a feed of what needs attention and developer tools](docs/media/home.png)](docs/media/home.png)
 
 ## Inside the portal
 
@@ -49,7 +49,7 @@ With the local demo running and Playwright Chromium installed, run `node scripts
 
 Run `yarn dev` and choose **Enter** to sign in as a guest. These examples use local fixtures. You can explore the complete workflow without cloud credentials or a cluster.
 
-- [Home](http://localhost:3000/) opens the developer workspace. Star a service or search for `payments-api`. Follow its owner to the team, open an API definition or use **Inspect YAML**. The [catalog](http://localhost:3000/catalog) supports grid and list views.
+- [Home](http://localhost:3000/) opens the developer workspace. See what needs `team-payments`, then search for `payments-api`. Follow its owner to the team, open an API definition or use **Inspect YAML**. The [catalog](http://localhost:3000/catalog) supports grid and list views.
 - [Create component](http://localhost:3000/create) generates a catalog entry and an illustrative infrastructure request for an HTTP API, queue worker or scheduled job.
 - [Developer hub](http://localhost:3000/ui-kit/service) opens a latency incident for `payments-api`. Choose **Inspect logs**, search for `504`, expand the timeout and choose **Open trace**. Compare the rollout, PR and test results before drafting a handoff.
 - [Demo service grid](http://localhost:3000/ui-kit/service?view=catalog) shows six services with health and owner filters. Choose **New service** to download a catalog entry and an illustrative infrastructure request. Nothing is provisioned.

@@ -49,23 +49,39 @@ test('finds a component from home and follows its catalog ownership and YAML', a
   );
 });
 
-test('stars a service on home, finds it in Starred and opens component creation', async ({
+test('shows what needs the team, opens the pipelines and starts a component', async ({
   page,
 }) => {
-  const panel = page.getByRole('region', { name: 'Software catalog' });
-  const star = panel.getByRole('button', {
-    name: 'Star payments-api',
-    exact: true,
-  });
-  await expect(star).toHaveAttribute('aria-pressed', 'false');
+  const needsYou = page.getByRole('region', { name: 'Needs you' });
+  await expect(
+    needsYou.getByText('payments / build-and-test failed 2 times on main'),
+  ).toBeVisible();
+  await expect(needsYou.getByText('Your team owns payments-api')).toBeVisible();
+  await expect(needsYou.getByText('Demo data')).toBeVisible();
+  await expect(
+    page
+      .getByRole('region', { name: 'Your services' })
+      .getByRole('link', { name: /payments-api.*Needs you/ }),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole('region', { name: 'Across engineering' })
+      .getByRole('listitem'),
+  ).toHaveCount(2);
   await expectNoSeriousA11yViolations(page);
-  await star.click();
-  await expect(star).toHaveAttribute('aria-pressed', 'true');
-  await panel.getByRole('button', { name: 'Starred' }).click();
-  await expect(panel.getByRole('listitem')).toHaveCount(1);
-  await expect(panel.getByRole('link', { name: /payments-api/ })).toBeVisible();
-  await star.click();
-  await expect(panel.getByText(/Select the star/)).toBeVisible();
+  await page.evaluate(() => {
+    document.body.setAttribute('data-theme-mode', 'dark');
+    document.documentElement.setAttribute('data-theme-mode', 'dark');
+  });
+  await expectNoSeriousA11yViolations(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expectNoSeriousA11yViolations(page);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+  await needsYou.getByRole('link', { name: /^Review pipelines/ }).click();
+  await expect(page).toHaveURL(/\/ui-kit\/pipelines$/);
+  await page.goto('/');
   await page
     .getByRole('link', { name: 'Create component', exact: true })
     .click();
@@ -142,7 +158,7 @@ test('shares catalog favorites with Home and filters them before pagination', as
     page.getByRole('button', { name: /^Components/ }),
   ).toHaveAttribute('aria-current', 'page');
   const star = page.getByRole('button', {
-    name: 'Star payments-api',
+    name: 'Star identity',
     exact: true,
   });
   await star.click();
@@ -150,8 +166,11 @@ test('shares catalog favorites with Home and filters them before pagination', as
   await page.getByRole('button', { name: /^Starred/ }).click();
   const list = page.getByRole('list', { name: 'Catalog entities' });
   await expect(list.getByRole('listitem')).toHaveCount(1);
-  await expect(list).toContainText('payments-api');
+  await expect(list).toContainText('identity');
   await page.getByRole('link', { name: 'Home', exact: true }).click();
-  await page.getByRole('button', { name: 'Starred', exact: true }).click();
-  await expect(star).toHaveAttribute('aria-pressed', 'true');
+  await expect(
+    page
+      .getByRole('region', { name: 'Your services' })
+      .getByRole('link', { name: /^identity/ }),
+  ).toBeVisible();
 });

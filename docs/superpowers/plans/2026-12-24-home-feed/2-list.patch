@@ -1,0 +1,363 @@
+diff --git a/plugins/ui-kit-react/src/blocks/feed/feed-list.css b/plugins/ui-kit-react/src/blocks/feed/feed-list.css
+new file mode 100644
+index 0000000..e0b909b
+--- /dev/null
++++ b/plugins/ui-kit-react/src/blocks/feed/feed-list.css
+@@ -0,0 +1,109 @@
++.dx-feed {
++  container-type: inline-size;
++  display: grid;
++  grid-template-columns: minmax(0, 1fr);
++  gap: 24px;
++  color: var(--devex-text);
++}
++.dx-feed-section {
++  background: var(--devex-surface);
++  border: 1px solid var(--devex-border);
++  border-radius: var(--devex-panel-radius);
++}
++.dx-feed-section > h2 {
++  margin: 0;
++  padding: 16px 22px;
++  font-size: 17px;
++  font-weight: 600;
++  line-height: 1.4;
++  letter-spacing: -0.025em;
++}
++.dx-feed-section ul {
++  list-style: none;
++  margin: 0;
++  padding: 0;
++}
++.dx-feed-section li {
++  --tone: var(--devex-text-muted);
++  display: grid;
++  grid-template-columns: 8px minmax(0, 1fr) auto;
++  align-items: center;
++  gap: 6px 14px;
++  padding: 14px 22px;
++  border-top: 1px solid var(--devex-border);
++}
++.dx-feed-section li::before {
++  content: '';
++  width: 8px;
++  height: 8px;
++  border-radius: 50%;
++  background: var(--tone);
++}
++.dx-feed-section li[data-tone='danger'] {
++  --tone: var(--devex-danger);
++}
++.dx-feed-section li[data-tone='warning'] {
++  --tone: var(--devex-warning);
++}
++.dx-feed-section li[data-tone='info'] {
++  --tone: var(--devex-info);
++}
++.dx-feed-section li[data-tone='success'] {
++  --tone: var(--devex-success);
++}
++.dx-feed-section strong {
++  font-size: 15px;
++  font-weight: 600;
++  overflow-wrap: anywhere;
++}
++.dx-feed-section li p {
++  display: flex;
++  flex-wrap: wrap;
++  gap: 2px 14px;
++  margin: 3px 0 0;
++  font-size: 12px;
++  color: var(--devex-text-muted);
++}
++.dx-feed-demo {
++  font-weight: 600;
++}
++.dx-feed-section li a {
++  color: var(--devex-accent);
++  font-size: 13px;
++  font-weight: 600;
++  border-radius: var(--devex-control-radius);
++}
++.dx-feed-section li a:hover {
++  color: var(--devex-accent-hover);
++  text-decoration: underline;
++}
++.dx-feed-section li a:focus-visible {
++  outline: 2px solid var(--devex-focus);
++  outline-offset: 2px;
++}
++.dx-feed-section > button {
++  margin: 0 22px 16px;
++}
++.dx-feed-note {
++  margin: 0;
++  font-size: 13px;
++  color: var(--devex-text-muted);
++}
++.dx-feed-section > .dx-feed-note {
++  padding: 0 22px 18px;
++}
++@container (max-width: 530px) {
++  .dx-feed-section > h2,
++  .dx-feed-section li {
++    padding-inline: 14px;
++  }
++  .dx-feed-section li a {
++    grid-column: 2;
++  }
++  .dx-feed-section > button {
++    margin-inline: 14px;
++  }
++  .dx-feed-section > .dx-feed-note {
++    padding-inline: 14px;
++  }
++}
+diff --git a/plugins/ui-kit-react/src/blocks/feed/feed-list.test.tsx b/plugins/ui-kit-react/src/blocks/feed/feed-list.test.tsx
+new file mode 100644
+index 0000000..0d147e3
+--- /dev/null
++++ b/plugins/ui-kit-react/src/blocks/feed/feed-list.test.tsx
+@@ -0,0 +1,93 @@
++import { render, screen, within } from '@testing-library/react';
++import userEvent from '@testing-library/user-event';
++import { MemoryRouter } from 'react-router-dom';
++import { FeedList, type FeedListProps } from './feed-list';
++import type { FeedRow } from './sections';
++
++const row = (key: string, over: Partial<FeedRow> = {}): FeedRow => ({
++  key,
++  title: `Item ${key}`,
++  reason: 'For all of engineering',
++  source: 'Pipelines',
++  demo: false,
++  tone: 'neutral',
++  ...over,
++});
++const none = { needsYou: [], yourServices: [], engineering: [] };
++const show = (props: Partial<FeedListProps>) =>
++  render(
++    <MemoryRouter>
++      <FeedList sections={none} {...props} />
++    </MemoryRouter>,
++  );
++
++it('shows why an item is there, its source, its time and its action', () => {
++  show({
++    sections: {
++      ...none,
++      needsYou: [
++        row('1', {
++          reason: 'Your team owns payments-api',
++          occurredAt: '2026-12-08T10:12:00Z',
++          demo: true,
++          action: {
++            label: 'Review',
++            href: '/ui-kit/pipelines',
++            external: false,
++          },
++        }),
++      ],
++    },
++  });
++  const section = within(screen.getByRole('region', { name: 'Needs you' }));
++  expect(section.getByText('Your team owns payments-api')).toBeInTheDocument();
++  expect(section.getByText('Pipelines')).toBeInTheDocument();
++  expect(section.getByText('Demo data')).toBeInTheDocument();
++  expect(section.getByText(/Dec 8, 2026/)).toBeInTheDocument();
++  expect(section.getByRole('link', { name: 'Review: Item 1' })).toHaveAttribute(
++    'href',
++    '/ui-kit/pipelines',
++  );
++});
++
++it('shows five items, then more on request', async () => {
++  show({
++    sections: { ...none, engineering: [...'abcdefg'].map(key => row(key)) },
++  });
++  expect(screen.getAllByRole('listitem')).toHaveLength(5);
++  await userEvent.click(
++    screen.getByRole('button', { name: 'Show more in Across engineering' }),
++  );
++  expect(screen.getAllByRole('listitem')).toHaveLength(7);
++  expect(screen.queryByRole('button')).not.toBeInTheDocument();
++});
++
++it('only says caught up when nothing is loading, failed or missing', () => {
++  const { unmount } = show({});
++  expect(screen.getByText("You're all caught up")).toBeInTheDocument();
++  unmount();
++  for (const props of [
++    { loading: ['Pipelines'] },
++    { failed: ['Pipelines'] },
++    { incomplete: true },
++  ]) {
++    const view = show(props);
++    expect(screen.queryByText(/caught up/)).not.toBeInTheDocument();
++    view.unmount();
++  }
++});
++
++it('names failed sources, keeps the other items and retries', async () => {
++  const onRetry = jest.fn();
++  show({
++    sections: { ...none, engineering: [row('ok')] },
++    failed: ['Pipelines', 'Deploys'],
++    onRetry,
++  });
++  expect(screen.getByRole('alert')).toHaveTextContent(
++    'Could not load Pipelines, Deploys. The feed is incomplete.',
++  );
++  expect(screen.getByText('Item ok')).toBeInTheDocument();
++  await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
++  expect(onRetry).toHaveBeenCalledTimes(1);
++});
+diff --git a/plugins/ui-kit-react/src/blocks/feed/feed-list.tsx b/plugins/ui-kit-react/src/blocks/feed/feed-list.tsx
+new file mode 100644
+index 0000000..577ecdd
+--- /dev/null
++++ b/plugins/ui-kit-react/src/blocks/feed/feed-list.tsx
+@@ -0,0 +1,130 @@
++import { useState } from 'react';
++import { Link } from 'react-router-dom';
++import { Button } from '../primitives/button';
++import type { FeedRow, FeedSections } from './sections';
++import './feed-list.css';
++
++const PAGE = 5;
++const dates = new Intl.DateTimeFormat('en', {
++  dateStyle: 'medium',
++  timeStyle: 'short',
++});
++
++function Row({ row }: { row: FeedRow }) {
++  const { action } = row;
++  const name = action && `${action.label}: ${row.title}`;
++  return (
++    <li data-tone={row.tone}>
++      <div>
++        <strong>{row.title}</strong>
++        <p>
++          <span>{row.reason}</span>
++          <span>{row.source}</span>
++          {row.occurredAt && (
++            <time dateTime={row.occurredAt}>
++              {dates.format(new Date(row.occurredAt))}
++            </time>
++          )}
++          {row.demo && <span className="dx-feed-demo">Demo data</span>}
++        </p>
++      </div>
++      {action &&
++        (action.external ? (
++          <a href={action.href} aria-label={name}>
++            {action.label}
++          </a>
++        ) : (
++          <Link to={action.href} aria-label={name}>
++            {action.label}
++          </Link>
++        ))}
++    </li>
++  );
++}
++
++function Section({
++  title,
++  rows,
++  empty,
++}: {
++  title: string;
++  rows: FeedRow[];
++  empty?: string;
++}) {
++  const [limit, setLimit] = useState(PAGE);
++  if (!rows.length && !empty) return null;
++  return (
++    <section className="dx-feed-section" aria-label={title}>
++      <h2>{title}</h2>
++      {rows.length ? (
++        <ul>
++          {rows.slice(0, limit).map(row => (
++            <Row key={row.key} row={row} />
++          ))}
++        </ul>
++      ) : (
++        <p className="dx-feed-note" role="status">
++          {empty}
++        </p>
++      )}
++      {rows.length > limit && (
++        <Button
++          aria-label={`Show more in ${title}`}
++          onClick={() => setLimit(value => value + PAGE)}
++        >
++          Show more
++        </Button>
++      )}
++    </section>
++  );
++}
++
++export interface FeedListProps {
++  sections: FeedSections;
++  /** Titles of the sources still loading. */
++  loading?: readonly string[];
++  /** Titles of the sources that failed. */
++  failed?: readonly string[];
++  /** Something else is missing, such as the viewer's services. */
++  incomplete?: boolean;
++  /** Reloads the failed sources only. */
++  onRetry?: () => void;
++}
++
++/** Presents feed sections. The host loads the sources. */
++export function FeedList({
++  sections,
++  loading = [],
++  failed = [],
++  incomplete = false,
++  onRetry,
++}: FeedListProps) {
++  const complete = !loading.length && !failed.length && !incomplete;
++  return (
++    <div className="dx-feed">
++      {failed.length > 0 && (
++        <div className="dx-feed-note" role="alert">
++          Could not load {failed.join(', ')}. The feed is incomplete.{' '}
++          {onRetry && <Button onClick={onRetry}>Try again</Button>}
++        </div>
++      )}
++      {!failed.length && incomplete && (
++        <p className="dx-feed-note" role="status">
++          The feed is incomplete.
++        </p>
++      )}
++      <Section
++        title="Needs you"
++        rows={sections.needsYou}
++        empty={complete ? "You're all caught up" : undefined}
++      />
++      <Section title="Changed in your services" rows={sections.yourServices} />
++      <Section title="Across engineering" rows={sections.engineering} />
++      {loading.length > 0 && (
++        <p className="dx-feed-note" role="status">
++          Loading {loading.join(', ')}…
++        </p>
++      )}
++    </div>
++  );
++}
+diff --git a/plugins/ui-kit-react/src/index.ts b/plugins/ui-kit-react/src/index.ts
+index c34181c..6dbae4a 100644
+--- a/plugins/ui-kit-react/src/index.ts
++++ b/plugins/ui-kit-react/src/index.ts
+@@ -21,6 +21,8 @@ export type {
+   FeedSections,
+   FeedTone,
+ } from './blocks/feed/sections';
++export { FeedList } from './blocks/feed/feed-list';
++export type { FeedListProps } from './blocks/feed/feed-list';
+ export { mockPipelineRuns } from './blocks/cicd-table/mock-pipelines';
+ export { PipelinesSummary } from './blocks/pipelines-widget/pipelines-widget';
+ export type { PipelinesSummaryProps } from './blocks/pipelines-widget/pipelines-widget';

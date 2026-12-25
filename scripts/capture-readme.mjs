@@ -87,8 +87,9 @@ try {
     await capture('catalog', '.dxp-root');
     await page.setViewportSize({ width: 1440, height: 880 });
     await page.goto('/');
-    await button('Star payments-api').waitFor();
-    await expect(page.locator('.home-component')).toHaveCount(7);
+    await expect(
+      page.getByRole('region', { name: 'Needs you' }).getByRole('listitem'),
+    ).not.toHaveCount(0);
     await capture('home');
     await page.getByRole('link', { name: 'View catalog' }).click();
     await button(/^Components/).click();

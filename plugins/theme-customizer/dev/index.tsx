@@ -1,5 +1,6 @@
 import bots from '@devex-kit/backstage-plugin-platform-bots';
 import { createApp } from '@backstage/frontend-defaults';
+import { createFrontendModule } from '@backstage/frontend-plugin-api';
 import { createRoot } from 'react-dom/client';
 import homePlugin from '@backstage/plugin-home/alpha';
 import authPlugin from '@backstage/plugin-auth';
@@ -10,6 +11,7 @@ import uiKitPlugin, {
   devexEntityHeader,
   devexStarterPages,
 } from '@devex-kit/backstage-plugin-ui-kit';
+import { FeedSourceBlueprint } from '@devex-kit/backstage-plugin-ui-kit-react';
 import plugin from '../src';
 
 // eslint-disable-next-line @backstage/no-ui-css-imports-in-non-frontend
@@ -34,10 +36,43 @@ const catalog = catalogPlugin.withOverrides({
   ],
 });
 
+// One extension adds a source to Developer home. UI Kit is not edited.
+const sampleNews = createFrontendModule({
+  pluginId: 'ui-kit',
+  extensions: [
+    FeedSourceBlueprint.make({
+      name: 'sample-news',
+      params: {
+        source: {
+          id: 'sample-news',
+          title: 'Platform team',
+          load: async () => ({
+            demo: true,
+            items: [
+              {
+                id: 'node-24',
+                title: 'Node 22 leaves internal support in January',
+                audience: { type: 'everyone' },
+                tone: 'info',
+                occurredAt: '2026-12-08T12:00:00Z',
+                action: {
+                  label: 'Read more',
+                  href: 'https://nodejs.org/en/about/previous-releases',
+                },
+              },
+            ],
+          }),
+        },
+      },
+    }),
+  ],
+});
+
 const app = createApp({
   features: [
     plugin,
     uiKitPlugin,
+    sampleNews,
     home,
     catalog,
     devexNavigation,

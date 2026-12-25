@@ -14,7 +14,7 @@ test('CI/CD table renders, paginates and filters', async ({ page }) => {
 
   await expect(page.getByText('api / build-and-test')).toBeVisible();
   expect(startupWarnings).toEqual([]);
-  await expect(page.getByText('1 - 5 of 7')).toBeVisible();
+  await expect(page.getByText('1 - 5 of 9')).toBeVisible();
 
   await page.getByText('api / build-and-test').hover();
   await expectNoSeriousA11yViolations(page);
@@ -35,9 +35,10 @@ test('reviews a failed run with Deploy and reads its report on mobile', async ({
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/ui-kit/pipelines');
   await loginAsGuest(page);
-  await page.getByRole('button', { name: /Failed 1/ }).click();
+  await page.getByRole('button', { name: /Failed 3/ }).click();
   await expect(page.getByText('web / build-and-test')).toBeVisible();
   await expectNoSeriousA11yViolations(page);
+  await page.getByRole('searchbox').fill('web / build-and-test');
   await page.getByRole('button', { name: 'Investigate' }).click();
   const draft = page.getByRole('textbox', { name: 'Mensagem' });
   await expect(draft).toHaveValue(/feat\/home · commit 9f8e7d6/);
