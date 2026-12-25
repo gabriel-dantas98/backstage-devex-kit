@@ -14,6 +14,7 @@ import {
 } from '@backstage/frontend-plugin-api';
 import type { BotDraft } from '@devex-kit/backstage-plugin-platform-bots-common';
 import { pipelinesApi } from './extensions/pipelinesApi';
+import { feedExtensions } from './feed/extensions';
 import { pipelinesWidget } from './extensions/pipelinesWidget';
 import {
   CicdTable,
@@ -161,6 +162,7 @@ export const uiKitPlugin = createFrontendPlugin({
   externalRoutes: { bots },
   extensions: [
     pipelinesApi,
+    ...feedExtensions,
     servicePage,
     showcasePage,
     pipelinesPage,
