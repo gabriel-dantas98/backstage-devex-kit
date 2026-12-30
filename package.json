@@ -51,15 +51,15 @@
     "@eslint/compat": "^2.1.1",
     "@eslint/eslintrc": "^3.3.7",
     "@jest/environment-jsdom-abstract": "^30.5.0",
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@types/jest": "^30.0.0",
     "concurrently": "^9.0.0",
     "eslint": "^10.17.0",
     "jest": "^30.5.0",
-    "jsdom": "^31.2.0",
+    "jsdom": "^31.3.0",
     "prettier": "^2.3.2",
     "shadcn": "^4.24.1",
-    "typescript": "~7.0.2"
+    "typescript": "~7.1.2"
   },
   "resolutions": {
     "@types/react": "^18",
