@@ -28,8 +28,8 @@
     "postpack": "backstage-cli package postpack"
   },
   "dependencies": {
-    "@backstage/frontend-plugin-api": "^1.0.0",
-    "@backstage/ui": "^0.20.0",
+    "@backstage/frontend-plugin-api": "^1.1.0",
+    "@backstage/ui": "^0.20.1",
     "@devex-kit/backstage-plugin-ui-kit-react": "workspace:^"
   },
   "peerDependencies": {
@@ -39,10 +39,10 @@
   },
   "devDependencies": {
     "@backstage/cli": "^0.37.0",
-    "@backstage/frontend-defaults": "^0.5.8",
-    "@backstage/plugin-auth": "^0.1.14",
-    "@backstage/plugin-catalog": "^2.1.0",
-    "@backstage/plugin-home": "^0.9.12",
+    "@backstage/frontend-defaults": "^0.5.9",
+    "@backstage/plugin-auth": "^0.1.15",
+    "@backstage/plugin-catalog": "^2.2.0",
+    "@backstage/plugin-home": "^0.9.13",
     "@devex-kit/backstage-plugin-platform-bots": "workspace:^",
     "@devex-kit/backstage-plugin-ui-kit": "workspace:^",
     "@testing-library/dom": "^10.4.2",
